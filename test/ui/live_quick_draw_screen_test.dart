@@ -75,10 +75,14 @@ void main() {
     WidgetTester tester,
     Future<TargetCamera> Function() camera, {
     List<String?> names = const [],
+    bool lightCheck = false,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          // These grey recordings have no real board, so the light check
+          // would never pass: tested on its own (lightCheck: true).
+          quickDrawLightCheckProvider.overrideWithValue(lightCheck),
           playerNamesStoreProvider.overrideWithValue(MemoryPlayerNamesStore(names)),
           liveQuickDrawCameraProvider.overrideWith((ref) => camera()),
           // Play's camera never starts in a test.
@@ -209,6 +213,28 @@ void main() {
       expect(find.byKey(const Key('quickDrawAdjust')), findsNothing);
       await tester.tap(find.byKey(const Key('quickDrawStop')));
       await tester.pump();
+    });
+
+    // Light-check story, Task 4.
+    testWidgets('light check: Start waits for it; on a plain grey picture, Throw anyway', (tester) async {
+      late RecordedCamera camera;
+      await pumpHome(tester, () async => camera = await clockCamera(), lightCheck: true);
+      await lockBoth(tester);
+      FilledButton start() => tester.widget<FilledButton>(find.byKey(const Key('quickDrawStart')));
+      expect(find.byKey(const Key('lightMarker')), findsOneWidget);
+      expect(start().onPressed, isNull, reason: 'Start waits for the light check');
+      // A grey picture has no rings to see: poor light after ~1 s.
+      for (var i = 0; i < 30; i++) {
+        await wait(tester, const Duration(milliseconds: 100));
+        camera.tick();
+        await tester.pump();
+      }
+      expect(tester.widget<Text>(find.byKey(const Key('lightMarkerText'))).data, startsWith('Light: '));
+      expect(start().onPressed, isNull);
+      await tester.tap(find.byKey(const Key('throwAnyway')));
+      await tester.pump();
+      await tester.pump();
+      expect(start().onPressed, isNotNull);
     });
 
     testWidgets('locked, Start appears; it lights the 5 lights a second apart with a beep each', (tester) async {

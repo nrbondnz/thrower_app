@@ -145,6 +145,10 @@ class BoardsDrawnNotifier extends Notifier<bool> {
 
 final boardsDrawnProvider = NotifierProvider<BoardsDrawnNotifier, bool>(BoardsDrawnNotifier.new);
 
+/// Whether Quick draw checks the light before Start (light-check story):
+/// always in the app; tests whose recordings have no real board turn it off.
+final quickDrawLightCheckProvider = Provider<bool>((ref) => true);
+
 /// The picture size a board drawn round by finger is in; tests replace it.
 final pictureSizerProvider = Provider<PictureSizer>((ref) => uprightPictureSize);
 

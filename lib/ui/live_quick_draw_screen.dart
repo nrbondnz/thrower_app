@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../camera/target_camera.dart';
+import '../game/play_boards_watcher.dart';
 import '../game/quick_draw_judge.dart';
 import '../game/quick_draw_targets.dart';
 import '../game/quick_draw_watcher.dart';
@@ -13,7 +14,9 @@ import '../game/start_signal.dart';
 import '../providers.dart';
 import '../scoring/match.dart';
 import '../scoring/quick_draw_match.dart';
+import '../vision/light_meter.dart';
 import 'camera_view.dart';
+import 'light_check.dart';
 import 'quick_draw_boards.dart';
 import 'theme/app_theme.dart';
 
@@ -66,6 +69,39 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
   var _dropped = 0;
   Timer? _resultCheck;
 
+  /// The light check (story-checkpoint-light-check): while the boards are
+  /// locked and no round is under way, held watchers measure the light on
+  /// them (they score nothing). Not during a round: Quick draw looks at every
+  /// frame then, and the marker keeps the last verdict.
+  PlayBoardsWatcher? _lightWatch;
+  QuickDrawTargets? _lightWatched;
+  final _light = ValueNotifier(LightReading.unknown);
+
+  /// Whether Start can be pressed: the light was good, or Throw anyway.
+  var _lightOk = false;
+
+  void _ensureLightWatch(TargetCamera? camera, QuickDrawTargets targets) {
+    final wanted = camera != null && targets.locked && _signal == null;
+    if (!wanted) {
+      if (!targets.locked) _stopLightWatch();
+      return;
+    }
+    if (_lightWatch != null && identical(targets, _lightWatched)) return;
+    _stopLightWatch();
+    _lightWatched = targets;
+    final watch = PlayBoardsWatcher(camera, targets.boards)
+      ..start()
+      ..held = true;
+    watch.light.addListener(() => _light.value = watch.light.value);
+    _lightWatch = watch;
+  }
+
+  void _stopLightWatch() {
+    _lightWatch?.dispose();
+    _lightWatch = null;
+    _lightWatched = null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +110,7 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
 
   @override
   void dispose() {
+    _stopLightWatch();
     _endDuel();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
@@ -82,6 +119,7 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
   /// Start: run the start signal; watch from 1 s before go.
   void _start(TargetCamera camera) {
     _endDuel();
+    _stopLightWatch();
     final targets = ref.read(quickDrawTargetsProvider);
     final sounds = ref.read(signalSoundsProvider);
     late final StartSignal signal;
@@ -206,6 +244,9 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
     final signal = _signal, watcher = _watcher, verdict = _verdict, match = _match;
     final duelOn = signal != null;
     final drawn = ref.watch(boardsDrawnProvider);
+    final lightCheck = ref.watch(quickDrawLightCheckProvider);
+    if (lightCheck) _ensureLightWatch(camera, targets);
+    final canStart = !lightCheck || _lightOk;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -251,6 +292,16 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
                         _WatchDebugLine(watcher: watcher),
                         const SizedBox(height: 8),
                       ],
+                      if (lightCheck && targets.locked && camera != null) ...[
+                        LightCheck(
+                          light: _light,
+                          ranked: false,
+                          onDetectingChanged: (ok) => WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted && ok != _lightOk) setState(() => _lightOk = ok);
+                          }),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
                       if (verdict == null && !match.isOver) quickDrawLine(_line(targets)),
                       const SizedBox(height: 12),
                       Wrap(
@@ -293,7 +344,8 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
                                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                                 textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                               ),
-                              onPressed: () => _start(camera),
+                              // Not until the light check passes, or Throw anyway.
+                              onPressed: canStart ? () => _start(camera) : null,
                               child: const Text('Start'),
                             ),
                           // Stop for the whole duel, until the result.
