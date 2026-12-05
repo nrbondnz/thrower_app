@@ -67,3 +67,5 @@ assets/config/amplify_outputs.json
 # ~40 MB each; regenerate with `dart run tool/render_game.dart <script.json>`.
 test/fixtures/virtual_games/*/game.tfrm
 test/fixtures/virtual_games/*/preview.gif
+prototype/simulator/out/
+prototype/simulator/__pycache__/
