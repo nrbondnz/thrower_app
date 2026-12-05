@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../camera/target_camera.dart';
 import '../game/throw_watcher.dart';
 import '../vision/entry_point.dart';
+import '../vision/light_meter.dart';
 import '../vision/motion_detector.dart';
 import '../vision/target_calibration.dart';
 import '../vision/throw_classifier.dart';
@@ -65,16 +66,46 @@ class _WatchStatusState extends State<WatchStatus> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: _watcher.state,
-      builder: (context, state, _) => Text(
-        watchStatusText(state, _watcher.lastEpisode, outcome: _watcher.lastOutcome),
-        key: const Key('watchStatus'),
-        textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.white70),
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ValueListenableBuilder(
+          valueListenable: _watcher.state,
+          builder: (context, state, _) => Text(
+            watchStatusText(state, _watcher.lastEpisode, outcome: _watcher.lastOutcome),
+            key: const Key('watchStatus'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70),
+          ),
+        ),
+        // The light check's numbers (story-checkpoint-light-check, Task 1):
+        // for collecting day and night readings.
+        ValueListenableBuilder(
+          valueListenable: _watcher.light,
+          builder: (context, light, _) => Text(
+            lightStatusText(light),
+            key: const Key('lightStatus'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
+          ),
+        ),
+      ],
     );
   }
+}
+
+/// The light verdict and its numbers, for the calibration screen's debug
+/// status.
+String lightStatusText(LightReading light) {
+  if (light.measuring) return 'Light: measuring…';
+  final verdict = switch (light.problem) {
+    null => 'good',
+    LightProblem.tooDark => 'too dark',
+    LightProblem.glare => 'glare',
+    LightProblem.flicker => 'flickering',
+    LightProblem.ringsHardToSee => 'rings hard to see',
+  };
+  return 'Light: $verdict (${light.numbers})';
 }
 
 /// The detector's state, what the last episode was, and its numbers.

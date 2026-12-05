@@ -7,6 +7,7 @@ import '../camera/target_camera.dart';
 import '../vision/camera_move.dart';
 import '../vision/entry_point.dart';
 import '../vision/frame_to_rgb.dart';
+import '../vision/light_meter.dart';
 import '../vision/luma_image.dart';
 import '../vision/motion_detector.dart';
 import '../vision/rgb_image.dart';
@@ -47,7 +48,8 @@ class ThrowWatcher {
   ThrowWatcher(this.camera, this.calibration, {this.interval = const Duration(milliseconds: 60), this.findEntry = true})
       : _detector = MotionDetector(WatchRegion.fromCalibration(calibration), minThreshold: camera.minChange),
         _tracker = ThrowTracker(calibration),
-        _debug = WatchDebugLog(calibration);
+        _debug = WatchDebugLog(calibration),
+        _lightMeter = LightMeter(calibration.shape.rescaled(1 / calibration.imageWidth));
 
   final TargetCamera camera;
   final TargetCalibration calibration;
@@ -63,8 +65,14 @@ class ThrowWatcher {
   final bool findEntry;
   static const beforeRefresh = Duration(seconds: 1);
 
+  final LightMeter _lightMeter;
+
   final _events = StreamController<ThrowEvent>.broadcast();
   final state = ValueNotifier(WatchState.watching);
+
+  /// Whether the light on the board is good enough to score throws
+  /// ([LightMeter], story-checkpoint-light-check), from the same frames.
+  final light = ValueNotifier(LightReading.unknown);
   StreamSubscription<CameraFrame>? _frames;
   Duration? _lastProcessed;
 
@@ -157,6 +165,10 @@ class ThrowWatcher {
     final luma = frameToLuma(frame, rotation: rotation);
     if (luma == null) return;
     final update = _detector.add(luma, frame.timestamp);
+    // The light is judged only while the board is in view: not while
+    // someone moves in front of it or stands at it.
+    light.value = _lightMeter.add(luma, frame.timestamp,
+        boardInView: update.state == WatchState.watching || update.state == WatchState.settling);
     _debug.onUpdate(update, _detector.threshold);
     state.value = update.state;
     _lastLuma = luma;
