@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../camera/cropped_camera.dart';
 import '../camera/target_camera.dart';
+import '../vision/light_meter.dart';
 import '../vision/motion_detector.dart';
 import '../vision/target_calibration.dart';
 import 'board_crop.dart';
@@ -50,12 +51,32 @@ class PlayBoardsWatcher {
   /// Each board's watch state (watching, motion, …), in player order.
   List<ValueListenable<WatchState>> get states => [for (final w in _watchers) w.state];
 
+  /// The light on both boards, as one reading (story-checkpoint-light-check):
+  /// good only when every board's light is good; otherwise the first poor
+  /// board's reading; measuring until every board has a verdict.
+  final light = ValueNotifier(LightReading.unknown);
+
+  void _updateLight() {
+    final readings = [for (final w in _watchers) w.light.value];
+    light.value = readings.any((r) => r.measuring)
+        ? LightReading.unknown
+        : readings.firstWhere((r) => !r.good, orElse: () => readings.first);
+  }
+
+  /// Holds every board's watcher ([ThrowWatcher.held]).
+  set held(bool value) {
+    for (final w in _watchers) {
+      w.held = value;
+    }
+  }
+
   void start() {
     if (_watchers.isNotEmpty) return;
     for (final (board, b) in boards.indexed) {
       final (camera: crop, :calibration) = cropToBoard(camera, b, cropRadii: cropRadii);
       crops.add(crop);
       final watcher = ThrowWatcher(crop, calibration)..start();
+      watcher.light.addListener(_updateLight);
       _watchers.add(watcher);
       _subscriptions.add(watcher.events.listen((event) {
         if (!_events.isClosed) _events.add(BoardThrowEvent(board, event, calibration));
@@ -88,6 +109,7 @@ class PlayBoardsWatcher {
       await s.cancel();
     }
     for (final w in _watchers) {
+      w.light.removeListener(_updateLight);
       await w.dispose();
     }
     await _events.close();

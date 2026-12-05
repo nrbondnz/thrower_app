@@ -187,7 +187,24 @@ class ThrowWatcher {
     }
 
     final episode = update.finished;
-    if (episode != null) _onEpisode(episode);
+    if (episode != null && !_held) _onEpisode(episode);
+  }
+
+  var _held = false;
+
+  /// While true, the board is watched and the [light] measured, but nothing
+  /// is reported: before the light check passes, and in a ranked session
+  /// while the light is poor (`LightGate`). Releasing starts the motion
+  /// detection afresh, so something that began while held isn't reported.
+  bool get held => _held;
+
+  set held(bool value) {
+    if (_held == value) return;
+    _held = value;
+    if (!value) {
+      _detector.restart();
+      _awaitingAfter = null;
+    }
   }
 
   void _onEpisode(MotionEpisode episode) {

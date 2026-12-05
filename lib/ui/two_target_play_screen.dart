@@ -9,12 +9,14 @@ import '../game/play_boards_watcher.dart';
 import '../game/quick_draw_targets.dart';
 import '../game/throw_watcher.dart';
 import '../providers.dart';
+import '../scoring/game_type.dart';
 import '../scoring/match.dart';
 import '../vision/ellipse.dart';
 import '../vision/motion_detector.dart';
 import '../vision/target_calibration.dart';
 import '../vision/throw_classifier.dart';
 import 'camera_view.dart';
+import 'light_check.dart';
 import 'play_screen.dart';
 import 'quick_draw_boards.dart';
 import 'round_marks.dart';
@@ -64,7 +66,10 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
     _stopWatcher();
     _camera = camera;
     _watched = targets;
-    _watcher = PlayBoardsWatcher(camera, targets.boards)..start();
+    // Held until the light check passes (LightCheck releases it).
+    _watcher = PlayBoardsWatcher(camera, targets.boards)
+      ..start()
+      ..held = true;
     _events = _watcher!.events.listen(_onEvent);
     _moves = _watcher!.moves.listen(
       (board) => setState(() => _message = boardMovedMessage(ref.read(gameProvider).nameOf(board))),
@@ -269,6 +274,14 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
                     quickDrawLine(choosingInstruction(targets, locked: '')),
                     const SizedBox(height: 12),
                   ] else ...[
+                    if (watcher != null) ...[
+                      LightCheck(
+                        light: watcher.light,
+                        ranked: match.type == GameType.ranked,
+                        onDetectingChanged: (detecting) => watcher.held = !detecting,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     if (watcher != null)
                       ListenableBuilder(
                         listenable: Listenable.merge(watcher.states),

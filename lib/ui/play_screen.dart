@@ -17,6 +17,7 @@ import '../vision/target_calibration.dart';
 import '../vision/throw_classifier.dart';
 import 'calibration_screen.dart';
 import 'camera_view.dart';
+import 'light_check.dart';
 import 'post_score_panel.dart';
 import 'round_marks.dart';
 import 'score_corrections.dart';
@@ -51,7 +52,10 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
     _stopWatcher();
     _camera = camera;
     _calibration = calibration;
-    _watcher = ThrowWatcher(camera, calibration)..start();
+    // Held until the light check passes (LightCheck releases it).
+    _watcher = ThrowWatcher(camera, calibration)
+      ..held = true
+      ..start();
     _events = _watcher!.events.listen((event) => _onEvent(event, calibration));
     _moves = _watcher!.moves.listen((_) => setState(() => _message = phoneMovedMessage));
     // A Live test recording waits on its first frame until play starts.
@@ -229,6 +233,14 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                       child: Column(
                 children: [
+                  if (watcher != null) ...[
+                    LightCheck(
+                      light: watcher.light,
+                      ranked: match.type == GameType.ranked,
+                      onDetectingChanged: (detecting) => watcher.held = !detecting,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   if (watcher != null)
                     ValueListenableBuilder(
                       valueListenable: watcher.state,
