@@ -57,6 +57,9 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
           'the app zooms in on the target, and can zoom closer when it is centred.',
       'Turn off auto-lock (screen timeout) while playing, so the screen stays on.',
       if (!paper) 'Even light helps. Avoid shadows moving across the board.',
+      // Light-check story (Nigel and Mark, 2026-12-05).
+      'Throw in daylight or a well-lit place: in poor light (at night, for example) the camera can miss throws '
+          'or score them wrongly.',
     ]),
     const InstructionSection('Calibrating the target', [
       'Tap Calibrate target (on Play, or under Setup), then Find target. The camera zooms in on the target and the rings are outlined.',
@@ -67,6 +70,12 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
           'is throwing.',
       'Tap Lock target when the outline matches the rings.',
       'Calibrate again (Re-calibrate) whenever the phone or the target moves.',
+      'The light check: once the target is locked, Play shows Checking the light…, then Light: Good (green) '
+          'and throwing starts. If it says Light: Too dark (or Glare, Flickering, Rings hard to see) in red, '
+          'it says what to do; throwing starts once the light is good, or tap Throw anyway. Set up lights or '
+          'shade the board only when no one is throwing.',
+      'The light marker stays on screen while you throw. If it turns red, scores may be wrong until the light '
+          'is good again.',
     ]),
     InstructionSection('Playing a game', [
       'Tap Start throwing on Home (or Throw, then Rounds), choose how many players (and, for two, how many targets) and how many rounds '
@@ -170,6 +179,8 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
           'one player, scored by the camera. Choose it under Which game? and confirm you are throwing from 3 m, '
           'measured from the board to the throwing line.',
       'After 3 knives the next round starts by itself; collect your knives before throwing again.',
+      'Ranked needs good light: there is no Throw anyway, and if the light turns poor (Light: … · paused), '
+          'throws are not scored until it is good again.',
       'Strict mode: a score can only be changed to 0, to mark a bounce-out, or a knife the camera missed added '
           "as 0. No score can be raised by hand, not even a knife the camera saw stick but couldn't place (?): "
           'it scores 0.',
@@ -234,6 +245,8 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
             'board along its edges and it gets four corners, which you can drag into place.',
         'Choose and lock the boards before anyone throws. Tap Names to change the throwers\' names (the same '
             'names as Play).',
+        'Once the boards are locked, the light is checked: Start can be tapped when it says Light: Good, or after '
+            'Throw anyway.',
         'A third person, the starter, standing behind the throwers, taps Start. Throwers do not start their own '
             'duel: be at your line, ready, before Start is tapped.',
         'Five beeps, a light coming on with each, then a pause that changes every time, then the long beep: '

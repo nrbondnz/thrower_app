@@ -14,6 +14,15 @@ void main() {
   final text = allText(const GameSession(), TargetModel.katta());
   final paper = allText(const GameSession(), TargetModel.katta(), kind: InstructionTarget.paper);
 
+  // Light-check story, Task 5.
+  test('explains the light check, Throw anyway, and Ranked pausing, safely', () {
+    expect(text, contains('Throw in daylight or a well-lit place'));
+    expect(text, contains('Light: Good'));
+    expect(text, contains('Throw anyway'));
+    expect(text, contains('throws are not scored until it is good again'));
+    expect(text, contains('shade the board only when no one is throwing'));
+  });
+
   test('states the game length from the rules: 9 rounds of 3 throws', () {
     expect(text, contains('A game is 9 rounds of 3 throws for each player.'));
     expect(text, contains('After round 9 the game is over'));
