@@ -59,7 +59,10 @@ Each event has `board` and `kind`:
   `entryImage` (pixels, middle of the cut), `entryRingRadius` (normalised: 1 = ring 1's outer
   edge, measured at the cut's point nearest the bull), `lineTouch` (true if the cut crosses a
   ring line). The score follows the higher-ring rule (KATTA): the best ring any part of the
-  cut touches; 0 if the cut is wholly outside ring 1.
+  cut touches; 0 if the cut is wholly outside ring 1. `knife` (optional): `slim` (a slim
+  one-piece knife), `straight` (in within 4° of square to the board), `pitchDegrees`,
+  `yawDegrees` (from square), `footprintPx` (roughly how many image pixels the stuck knife
+  covers, before compression): for measuring the app on small footprints.
 - `bounceOut`: `round`, `throw`, `time`, `settled`, `score` 0.
 - `visit`: `round`, `time` (thrower leaves the line), `settled` (back at the line),
   `knivesRemoved`.

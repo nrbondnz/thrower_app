@@ -11,7 +11,9 @@
 // beside the recording. A measurement, not a pass/fail test.
 //
 //   flutter test test/prototype/sim_replay_test.dart
-//   (SIM_SCENE=<name> to run one scene)
+//   (SIM_SCENE=<name> to run one scene; SIM_RINGS=key to skip the tap and
+//   give the watcher the answer key's true rings, which separates a ring-finder
+//   error from a detection one; written to app_results_key_rings.json)
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show pow, sqrt;
@@ -43,6 +45,7 @@ String _light(LightReading r) => r.measuring ? 'checking' : (r.problem?.name ?? 
 
 void main() {
   final only = Platform.environment['SIM_SCENE'];
+  final keyRings = Platform.environment['SIM_RINGS'] == 'key';
   final dirs = Directory(_outDir).existsSync()
       ? (Directory(_outDir).listSync().whereType<Directory>().toList()..sort((a, b) => a.path.compareTo(b.path)))
       : <Directory>[];
@@ -75,7 +78,16 @@ void main() {
       for (final b in boards) {
         final c = (b['image']['centre'] as List).cast<num>();
         final tap = Point2(c[0].toDouble(), c[1].toDouble());
-        final found = locateTargetAt(first, tap, radii);
+        Ellipse fitKey(String ring) =>
+            fitEllipse([for (final p in b['image']['ringEdges'][ring] as List) Point2((p[0] as num).toDouble(), (p[1] as num).toDouble())])!;
+        final found = keyRings
+            ? TargetFound(
+                boundaries: {0.2: fitKey('5'), 0.4: fitKey('4'), 0.6: fitKey('3'), 0.8: fitKey('2')},
+                outer: fitKey('1'),
+                confidence: 1,
+                boundaryPoints: const {},
+              )
+            : locateTargetAt(first, tap, radii);
         switch (found) {
           case TargetFound(:final boundaries, :final outer):
             calibrations.add(TargetCalibration(imageWidth: first.width, imageHeight: first.height, boundaries: boundaries, outer: outer));
@@ -188,7 +200,7 @@ void main() {
         'light': lightLog,
         'seen': [for (final s in seen) {'board': s.board, 'kind': s.kind, 'start': s.start, 'settled': s.settled, 'score': s.score}],
       };
-      File('${dir.path}/app_results.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert(results));
+      File('${dir.path}/${keyRings ? 'app_results_key_rings.json' : 'app_results.json'}').writeAsStringSync(const JsonEncoder.withIndent(' ').convert(results));
       // ignore: avoid_print
       print('[$name] calibration: $calibrationReport\n[$name] $summary\n[$name] light: ${lightLog.toSet()}');
     }, timeout: const Timeout(Duration(minutes: 40)));

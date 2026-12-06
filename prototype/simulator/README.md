@@ -44,8 +44,13 @@ SIM_SCENE=day_3m_red flutter test test/prototype/sim_replay_test.dart   # ~10 mi
 python prototype/simulator/report.py
 ```
 
-Scenes: `day_3m_red`, `day_3m_reference`, `overcast_4m_marks`, `dusk_3m_black`,
-`night_lamp_3m_flicker` (see `presets()` in `scene.py`). `out/` is gitignored.
+Scenes: `day_3m_red`, `day_3m_reference`, `day_4m_reference`, `overcast_4m_marks`, `dusk_3m_black`,
+`night_lamp_3m_flicker`, and slim knives going in straight (the smallest footprint):
+`day_3m_slim_straight`, `day_4m_slim_straight`, `overcast_4m_marks_slim`, `dusk_3m_black_slim`
+(see `presets()` in `scene.py`). `out/` is gitignored.
+
+`SIM_RINGS=key` gives the app the answer key's true rings instead of a tap on the bull
+(`app_results_key_rings.json`), to separate a ring-finder error from a detection one.
 
 ## Assumptions (not settled with Nigel)
 

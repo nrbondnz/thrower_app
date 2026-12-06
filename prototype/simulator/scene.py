@@ -105,6 +105,8 @@ class Scene:
     line_touch_chance: float = 0.2
     seed: int = 1
     jpeg_quality: int = 85
+    slim_share: float = 0.0  # share of knives that are slim one-piece throwing knives
+    straight_share: float = 0.0  # share that go in straight (0-4 degrees from square to the board)
 
 
 def two_boards(distance: float, spacing: float = 1.5, height: float = 1.55, **kw) -> list[Board]:
@@ -140,6 +142,25 @@ def presets() -> dict[str, Scene]:
                 seed=5,
             ),
             Scene(
+                "day_3m_slim_straight",
+                "Sunny day, reference boards 3 m from the line; every knife slim (16 mm, one piece) and in straight, "
+                "so from the line it shows little more than its end: the smallest footprint the camera gets.",
+                two_boards(3.0, scheme="red_on_wood", outer_paint="red"),
+                rounds=3,
+                seed=7,
+                slim_share=1.0,
+                straight_share=1.0,
+            ),
+            Scene(
+                "day_4m_slim_straight",
+                "As day_3m_slim_straight but 4 m from the line: slim, straight-in knives at the far end of the supported setup.",
+                two_boards(4.0, scheme="red_on_wood", outer_paint="red"),
+                rounds=3,
+                seed=7,
+                slim_share=1.0,
+                straight_share=1.0,
+            ),
+            Scene(
                 "overcast_4m_marks",
                 "Overcast day, Mark's stencilled red/wood/black rounds 4 m from the line.",
                 two_boards(4.0, scheme="marks", style="stencil", wear=0.35),
@@ -155,6 +176,27 @@ def presets() -> dict[str, Scene]:
                       ambient=0.16, ambient_colour=(0.6, 0.65, 0.9), exposure_seconds=1 / 60),
                 rounds=2,
                 seed=3,
+            ),
+            Scene(
+                "overcast_4m_marks_slim",
+                "As overcast_4m_marks (Mark's stencilled rounds, overcast, 4 m) but every knife slim and in straight.",
+                two_boards(4.0, scheme="marks", style="stencil", wear=0.35),
+                Light(condition="overcast", sun=0.6, ambient=1.1, exposure_seconds=1 / 120),
+                rounds=3,
+                seed=2,
+                slim_share=1.0,
+                straight_share=1.0,
+            ),
+            Scene(
+                "dusk_3m_black_slim",
+                "As dusk_3m_black (low warm sun, black-on-wood rounds, 3.5 m) but every knife slim and in straight.",
+                two_boards(3.5, scheme="black_on_wood", wear=0.4),
+                Light(condition="dusk", sun_direction=(-0.8, 0.18, -0.55), sun=0.45, sun_colour=(1.0, 0.7, 0.45),
+                      ambient=0.16, ambient_colour=(0.6, 0.65, 0.9), exposure_seconds=1 / 60),
+                rounds=3,
+                seed=3,
+                slim_share=1.0,
+                straight_share=1.0,
             ),
             Scene(
                 "night_lamp_3m_flicker",
@@ -200,6 +242,8 @@ class Throw:
     score: int = 0
     ring_radius: float = 0.0
     line_touch: bool = False
+    slim: bool = False
+    straight: bool = False
 
 
 @dataclass
@@ -270,6 +314,10 @@ def session(scene: Scene):
                     kind = "bounceOut"  # at least one per scene
                 bounced = bounced or kind == "bounceOut"
                 knife = Knife(handle_colour=rng.choice([(0.05, 0.04, 0.035), (0.28, 0.13, 0.06), (0.55, 0.56, 0.58)]))
+                # Extra draws only when asked, so the older scenes stay as they were.
+                slim = scene.slim_share > 0 and rng.random() < scene.slim_share
+                if slim:
+                    knife = slim_knife(rng)
                 # Where it lands: a ring, then a spot inside it.
                 ring = rng.choices(range(6), ring_weights)[0]
                 rr = [0.0] + board.ring_radii + [board.wood_radius * 0.97]
@@ -283,7 +331,11 @@ def session(scene: Scene):
                 s, tt = radius * math.cos(angle), radius * math.sin(angle)
                 pitch = math.radians(rng.uniform(8, 42)) * rng.choice([-1, 1])
                 yaw = math.radians(rng.uniform(-12, 12))
-                th = Throw(b, r, k, release, arrive, kind, s, tt, pitch, yaw, knife)
+                straight = scene.straight_share > 0 and rng.random() < scene.straight_share
+                if straight:
+                    pitch = math.radians(rng.uniform(0, 4)) * rng.choice([-1, 1])
+                    yaw = math.radians(rng.uniform(-3, 3))
+                th = Throw(b, r, k, release, arrive, kind, s, tt, pitch, yaw, knife, slim=slim, straight=straight)
                 if kind == "stuck":
                     th.settled = arrive + WOBBLE_SECONDS
                     th.score, th.ring_radius, th.line_touch = score_cut(board, s, tt, pitch, yaw, knife)
@@ -308,6 +360,13 @@ def session(scene: Scene):
         t = latest + 1.5
     duration = t + 0.5
     return throws, visits, duration
+
+
+def slim_knife(rng: random.Random) -> Knife:
+    """A slim one-piece throwing knife: 16 mm wide, 3 mm steel, the handle the
+    blade's own steel (sometimes cord-wrapped), so there is no wide handle to see."""
+    return Knife(blade_width=0.016, blade_thickness=0.003, handle_width=0.016, handle_thickness=0.006,
+                 handle_colour=rng.choice([(0.55, 0.56, 0.58), (0.55, 0.56, 0.58), (0.06, 0.06, 0.07)]))
 
 
 def thrower_x(board: int) -> float:

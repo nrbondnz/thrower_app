@@ -175,6 +175,29 @@ def worker(args):
     return i1 - i0
 
 
+def hull_area(pts):
+    """Area of the convex hull of 2D points (monotone chain)."""
+    pts = sorted(map(tuple, pts))
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower, upper = [], []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    h = lower[:-1] + upper[:-1]
+    return 0.5 * abs(sum(h[i][0] * h[i - 1][1] - h[i - 1][0] * h[i][1] for i in range(len(h))))
+
+
+def footprint_px(cam, boxes):
+    """Roughly how many image pixels a stuck knife covers (blade + handle hulls)."""
+    return sum(hull_area(cam.project(np.array(bx.corners()))) for bx in boxes)
+
+
 def answer_key(scene, renderer, timeline, frames, scale, gain):
     cam = renderer.cam
     boards = []
@@ -202,7 +225,10 @@ def answer_key(scene, renderer, timeline, frames, scale, gain):
             events.append({"board": board_id, "kind": "stuck", "round": th.round, "throw": th.index,
                            "time": round(th.arrive, 3), "settled": round(th.settled, 3), "score": th.score,
                            "entryImage": [round(float(v), 2) for v in cam.project(timeline.entry(th))[0]],
-                           "entryRingRadius": round(th.ring_radius, 4), "lineTouch": th.line_touch})
+                           "entryRingRadius": round(th.ring_radius, 4), "lineTouch": th.line_touch,
+                           "knife": {"slim": th.slim, "straight": th.straight,
+                                     "pitchDegrees": round(math.degrees(th.pitch), 1), "yawDegrees": round(math.degrees(th.yaw), 1),
+                                     "footprintPx": round(footprint_px(cam, timeline.stuck_pose(th)))}})
         else:
             events.append({"board": board_id, "kind": "bounceOut", "round": th.round, "throw": th.index,
                            "time": round(th.arrive, 3), "settled": round(th.settled, 3), "score": 0})

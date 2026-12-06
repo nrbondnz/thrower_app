@@ -169,16 +169,26 @@ def main():
             for r in throw_rows:
                 seen = r["seen"]
                 truth = f'{r["kind"]} {r["score"]}' + (" (on a line)" if r.get("lineTouch") else "")
+                kn = r.get("knife")
+                knife = "" if not kn else (("slim, " if kn["slim"] else "") + ("straight in, " if kn["straight"] else
+                                           f'{abs(kn["pitchDegrees"]):.0f}° tilt, ') + f'{kn["footprintPx"]} px')
                 if seen is None:
                     app, ok = "not seen", False
                 else:
                     app = f'{seen["kind"]} {seen["score"] if seen["score"] is not None else ""}'.strip()
                     ok = seen["kind"] == r["kind"] and (r["kind"] != "stuck" or seen["score"] == r["score"])
                 tr.append(f'<tr class="{"ok" if ok else "bad"}"><td>{r["board"]}</td><td>{r["round"]}.{r["throw"]}</td>'
-                          f'<td>{r["time"]:.1f} s</td><td>{truth}</td><td>{app}</td></tr>')
+                          f'<td>{r["time"]:.1f} s</td><td>{truth}</td><td>{knife}</td><td>{app}</td></tr>')
             body.append("<details><summary>Every throw: the answer key and what the app saw</summary>"
-                        "<table class=throws><tr><th>Board</th><th>Throw</th><th>At</th><th>Answer key</th><th>App</th></tr>"
+                        "<table class=throws><tr><th>Board</th><th>Throw</th><th>At</th><th>Answer key</th><th>Knife<br><small>footprint</small></th><th>App</th></tr>"
                         + "".join(tr) + "</table></details>")
+            sized = [r for r in throw_rows if r["kind"] == "stuck" and r.get("knife")]
+            if sized:
+                fps_ = sorted(r["knife"]["footprintPx"] for r in sized)
+                found_ = sum(1 for r in sized if r["seen"] and r["seen"]["kind"] == "stuck")
+                exact_ = sum(1 for r in sized if r["seen"] and r["seen"]["kind"] == "stuck" and r["seen"]["score"] == r["score"])
+                body.append(f"<p class=meta>Stuck knives cover {fps_[0]}–{fps_[-1]} px on screen (median {fps_[len(fps_) // 2]}); "
+                            f"{found_} of {len(sized)} found, {exact_} scored exactly.</p>")
             if false_throws:
                 ft = ", ".join(f'{f["board"]} {f["kind"]} at {f["start"]:.1f} s' for f in false_throws)
                 body.append(f"<p class=meta>Throws the app reported that didn't happen: {html.escape(ft)}.</p>")
