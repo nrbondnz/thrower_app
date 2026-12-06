@@ -221,6 +221,12 @@ def answer_key(scene, renderer, timeline, frames, scale, gain):
     events = []
     for th in timeline.throws:
         board_id = scene.boards[th.board].id
+        if th.calibration:
+            removed = timeline.removed_at.get(timeline.throws.index(th))
+            events.append({"board": board_id, "kind": "calibrationKnife", "round": 0,
+                           "time": round(th.arrive, 3), "removed": round(removed, 3) if removed else None,
+                           "knife": {"slim": th.slim, "footprintPx": round(footprint_px(cam, timeline.stuck_pose(th)))}})
+            continue
         if th.kind == "stuck":
             events.append({"board": board_id, "kind": "stuck", "round": th.round, "throw": th.index,
                            "time": round(th.arrive, 3), "settled": round(th.settled, 3), "score": th.score,
@@ -234,7 +240,8 @@ def answer_key(scene, renderer, timeline, frames, scale, gain):
                            "time": round(th.arrive, 3), "settled": round(th.settled, 3), "score": 0})
     for v in timeline.visits:
         events.append({"board": scene.boards[v.board].id, "kind": "visit", "round": v.round,
-                       "time": round(v.start, 3), "settled": round(v.end, 3), "knivesRemoved": len(v.removals)})
+                       "time": round(v.start, 3), "settled": round(v.end, 3), "knivesRemoved": len(v.removals),
+                       "calibration": v.round == 0})
     events.sort(key=lambda e: e["time"])
     L = scene.light
     return {

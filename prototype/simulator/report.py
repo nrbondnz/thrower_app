@@ -40,6 +40,8 @@ def measure(key, seen):
     used, rows = set(), []
     m = {k: 0 for k in ("stuck", "found", "exact", "bounces", "bouncesRight", "visits", "visitsSeen", "throws")}
     for e in key["events"]:
+        if e["kind"] == "calibrationKnife" or e.get("calibration"):
+            continue  # the calibration knife step isn't throwing
         if e["kind"] == "visit":
             m["visits"] += 1
             if any(s["board"] == e["board"] and s["kind"] == "boardVisit" and overlaps(s, e) for s in seen):

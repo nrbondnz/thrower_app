@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -107,6 +107,7 @@ class Scene:
     jpeg_quality: int = 85
     slim_share: float = 0.0  # share of knives that are slim one-piece throwing knives
     straight_share: float = 0.0  # share that go in straight (0-4 degrees from square to the board)
+    calibration: bool = False  # a calibration knife placed in each bull at the start, held, then taken out
 
 
 def two_boards(distance: float, spacing: float = 1.5, height: float = 1.55, **kw) -> list[Board]:
@@ -117,6 +118,19 @@ def two_boards(distance: float, spacing: float = 1.5, height: float = 1.55, **kw
 
 
 def presets() -> dict[str, Scene]:
+    base = _base_presets()
+    # The same scenes (same throws) with a calibration knife step first.
+    for name in CALIBRATED:
+        base[name + "_calib"] = replace(base[name], name=name + "_calib", calibration=True,
+                                        description=base[name].description + " With a calibration knife in each bull first.")
+    return base
+
+
+CALIBRATED = ["overcast_4m_marks_slim", "day_4m_slim_straight", "dusk_3m_black_slim", "overcast_4m_marks",
+              "day_4m_reference", "night_lamp_3m_flicker"]
+
+
+def _base_presets() -> dict[str, Scene]:
     return {
         s.name: s
         for s in [
@@ -244,6 +258,7 @@ class Throw:
     line_touch: bool = False
     slim: bool = False
     straight: bool = False
+    calibration: bool = False  # placed by hand in the bull, not thrown
 
 
 @dataclass
@@ -302,6 +317,8 @@ def session(scene: Scene):
     throws: list[Throw] = []
     visits: list[Visit] = []
     t = 2.0
+    if scene.calibration:
+        t = calibration_step(scene, random.Random(scene.seed + 101), throws, visits, t - 0.5)
     ring_weights = [0.18, 0.26, 0.24, 0.18, 0.1, 0.04]  # 5,4,3,2,1, wood outside ring 1
     bounced = False
     for r in range(1, scene.rounds + 1):
@@ -360,6 +377,41 @@ def session(scene: Scene):
         t = latest + 1.5
     duration = t + 0.5
     return throws, visits, duration
+
+
+CALIBRATION_HOLD = 4.0  # seconds still with the knife in, for the app to look at it
+
+
+def calibration_step(scene: Scene, rng: random.Random, throws: list, visits: list, t: float) -> float:
+    """Each thrower walks up, pushes a calibration knife (their usual knife,
+    straight in) into the bull, walks back; the boards are left still for
+    CALIBRATION_HOLD; then each walks up again and takes it out. Round 0.
+    Returns when throwing can start."""
+    knives = [slim_knife(rng) if scene.slim_share > 0 else Knife() for _ in scene.boards]
+    ends = []
+    for b, board in enumerate(scene.boards):
+        start = t + rng.uniform(0.0, 0.4)
+        walk = math.hypot(board.centre[0] - thrower_x(b), board.centre[2] - 0.45) / WALK_SPEED
+        arrive = start + walk
+        placed = arrive + 0.6
+        th = Throw(b, 0, 0, placed, placed, "stuck", 0.0, 0.0, math.radians(rng.uniform(-2, 2)),
+                   math.radians(rng.uniform(-2, 2)), knives[b], settled=placed, slim=scene.slim_share > 0,
+                   straight=True, calibration=True)
+        th.score, th.ring_radius, th.line_touch = score_cut(board, 0.0, 0.0, th.pitch, th.yaw, th.knife)
+        throws.append(th)
+        leave = placed + 0.4
+        visits.append(Visit(b, 0, start, arrive, leave, leave + walk, []))
+        ends.append(leave + walk)
+    t = max(ends) + CALIBRATION_HOLD
+    ends = []
+    for b, board in enumerate(scene.boards):
+        start = t + rng.uniform(0.0, 0.4)
+        walk = math.hypot(board.centre[0] - thrower_x(b), board.centre[2] - 0.45) / WALK_SPEED
+        arrive = start + walk
+        leave = arrive + 0.5 + 0.4
+        visits.append(Visit(b, 0, start, arrive, leave, leave + walk, [arrive + 0.5]))
+        ends.append(leave + walk)
+    return max(ends) + 2.0
 
 
 def slim_knife(rng: random.Random) -> Knife:

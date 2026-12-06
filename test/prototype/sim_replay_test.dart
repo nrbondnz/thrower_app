@@ -149,6 +149,8 @@ void main() {
         final board = e['board'] as String;
         final m = perBoard.putIfAbsent(board, () => {'stuck': 0, 'found': 0, 'exact': 0, 'bounces': 0, 'bouncesRight': 0, 'visits': 0, 'visitsSeen': 0, 'throws': 0});
         final kind = e['kind'] as String;
+        // PROTOTYPE (ticket 13): the calibration knife step isn't throwing.
+        if (kind == 'calibrationKnife' || e['calibration'] == true) continue;
         if (kind == 'visit') {
           m['visits'] = m['visits']! + 1;
           if (seen.any((s) => s.board == board && s.kind == 'boardVisit' && overlaps(s, e))) m['visitsSeen'] = m['visitsSeen']! + 1;
@@ -200,7 +202,7 @@ void main() {
         'light': lightLog,
         'seen': [for (final s in seen) {'board': s.board, 'kind': s.kind, 'start': s.start, 'settled': s.settled, 'score': s.score}],
       };
-      File('${dir.path}/${keyRings ? 'app_results_key_rings.json' : 'app_results.json'}').writeAsStringSync(const JsonEncoder.withIndent(' ').convert(results));
+      File('${dir.path}/${keyRings ? 'app_results_key_rings' : 'app_results'}${Platform.environment['SIM_TAG'] ?? ''}.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert(results));
       // ignore: avoid_print
       print('[$name] calibration: $calibrationReport\n[$name] $summary\n[$name] light: ${lightLog.toSet()}');
     }, timeout: const Timeout(Duration(minutes: 40)));

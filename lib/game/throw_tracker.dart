@@ -1,3 +1,8 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+import '../vision/knife_calibration.dart';
 import '../vision/motion_detector.dart';
 import '../vision/target_calibration.dart';
 import '../vision/throw_classifier.dart';
@@ -12,7 +17,18 @@ import '../vision/throw_classifier.dart';
 /// - For [visitCooldown] after a visit, people are still walking back from
 ///   the board, so anything but a stuck knife is part of the visit.
 class ThrowTracker {
-  ThrowTracker(this.calibration, {this.visitCooldown = const Duration(seconds: 3)});
+  ThrowTracker(this.calibration, {this.visitCooldown = const Duration(seconds: 3), bool? calibrate})
+      : _calibrating = calibrate ?? Platform.environment['SIM_CALIB'] == '1';
+
+  // PROTOTYPE (ticket 13): the calibration knife. While [_calibrating], the
+  // first two board visits are placing and taking out the knife in the bull;
+  // they report nothing, and the knife is measured from them.
+  bool _calibrating;
+  var _calibrationVisits = 0;
+  KnifeCalibration? knife;
+
+  bool _isVisit(MotionEpisode e) =>
+      e.wasBlocked || e.peakChange >= 0.10 || (e.peakArea != null && e.peakArea! >= 0.03);
 
   final TargetCalibration calibration;
 
@@ -30,7 +46,26 @@ class ThrowTracker {
   /// The outcome of [episode], and the knife it concerns: a new id for a
   /// stuck knife, or the id of the knife that fell out.
   (ThrowOutcome, int?) onEpisode(MotionEpisode episode) {
-    var outcome = classifyThrow(episode, calibration, knownKnives: [for (final (_, shape) in _knives) shape]);
+    if (_calibrating) {
+      if (_isVisit(episode)) {
+        _calibrationVisits++;
+        final before = episode.before, after = episode.after;
+        if (knife == null && before != null && after != null) {
+          knife = measureCalibrationKnife(before, after, calibration);
+          debugPrint('Calibration knife: $knife');
+        }
+        if (_calibrationVisits >= 2) _calibrating = false;
+      }
+      _visitEnded = episode.settled;
+      _knives.clear();
+      return (const ThrowOutcome(ThrowOutcomeKind.boardVisit), null);
+    }
+    final k = knife;
+    final use = k != null && k.usable && Platform.environment['SIM_CALIB_USE'] != '0';
+    var outcome = classifyThrow(episode, calibration,
+        knownKnives: [for (final (_, shape) in _knives) shape],
+        knifeThreshold: use ? k.threshold : null,
+        knifeMinArea: use && episode.after?.width == k.frameWidth ? k.minArea : null);
     final visitEnded = _visitEnded;
     if (visitEnded != null &&
         episode.start - visitEnded < visitCooldown &&

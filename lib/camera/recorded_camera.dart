@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -201,7 +202,7 @@ class RecordedCamera implements TargetCamera {
   /// live camera's 12, the full-resolution recordings (2026-10-12) gave false
   /// bounce-outs on board 1 (69.4 s, 129.5 s); the 140 px copy did too.
   @override
-  int get minChange => 20;
+  int get minChange => int.tryParse(Platform.environment['SIM_MIN_CHANGE'] ?? '') ?? 20; // PROTOTYPE: SIM_MIN_CHANGE
 
   /// A recording can't zoom: its pixels are all there is.
   @override
