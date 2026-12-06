@@ -26,7 +26,7 @@ class BoardThrowEvent {
 /// ([cropToBoard]), and reports every event with the board it came from.
 /// Unlike Quick draw, which keeps only each player's first throw, this keeps
 /// watching for a whole game: throws, knives falling out, collections.
-class PlayBoardsWatcher {
+class PlayBoardsWatcher implements KnifeCalibrating {
   PlayBoardsWatcher(this.camera, this.boards, {this.cropRadii = 4});
 
   final TargetCamera camera;
@@ -63,6 +63,39 @@ class PlayBoardsWatcher {
         : readings.firstWhere((r) => !r.good, orElse: () => readings.first);
   }
 
+  /// The calibration knife step on every board, as one
+  /// (story-checkpoint-calibration-knife): place the knives until every
+  /// board has seen one, take them out until every board is done.
+  @override
+  final ValueNotifier<KnifeCalibrationStep> knifeStep = ValueNotifier(KnifeCalibrationStep.off);
+
+  void _updateKnifeStep() {
+    final steps = [for (final w in _watchers) w.knifeStep.value];
+    knifeStep.value = steps.contains(KnifeCalibrationStep.placeKnife)
+        ? KnifeCalibrationStep.placeKnife
+        : steps.contains(KnifeCalibrationStep.removeKnife)
+            ? KnifeCalibrationStep.removeKnife
+            : steps.every((s) => s == KnifeCalibrationStep.done)
+                ? KnifeCalibrationStep.done
+                : KnifeCalibrationStep.off;
+  }
+
+  /// Asks every board for a calibration knife ([ThrowWatcher.startKnifeCalibration]).
+  @override
+  void startKnifeCalibration() {
+    for (final w in _watchers) {
+      w.startKnifeCalibration();
+    }
+  }
+
+  /// Stops asking on every board ([ThrowWatcher.cancelKnifeCalibration]).
+  @override
+  void cancelKnifeCalibration() {
+    for (final w in _watchers) {
+      w.cancelKnifeCalibration();
+    }
+  }
+
   /// Holds every board's watcher ([ThrowWatcher.held]).
   set held(bool value) {
     for (final w in _watchers) {
@@ -77,6 +110,7 @@ class PlayBoardsWatcher {
       crops.add(crop);
       final watcher = ThrowWatcher(crop, calibration)..start();
       watcher.light.addListener(_updateLight);
+      watcher.knifeStep.addListener(_updateKnifeStep);
       _watchers.add(watcher);
       _subscriptions.add(watcher.events.listen((event) {
         if (!_events.isClosed) _events.add(BoardThrowEvent(board, event, calibration));
@@ -110,6 +144,7 @@ class PlayBoardsWatcher {
     }
     for (final w in _watchers) {
       w.light.removeListener(_updateLight);
+      w.knifeStep.removeListener(_updateKnifeStep);
       await w.dispose();
     }
     await _events.close();

@@ -7,6 +7,7 @@ import '../camera/target_camera.dart';
 import '../vision/camera_move.dart';
 import '../vision/entry_point.dart';
 import '../vision/frame_to_rgb.dart';
+import '../vision/knife_calibration.dart';
 import '../vision/light_meter.dart';
 import '../vision/luma_image.dart';
 import '../vision/motion_detector.dart';
@@ -31,6 +32,29 @@ class ThrowEvent {
   final int? knifeId;
 }
 
+/// The calibration knife step (story-checkpoint-calibration-knife).
+enum KnifeCalibrationStep {
+  /// Not asked for (or skipped).
+  off,
+
+  /// Waiting for a knife pushed into the bull.
+  placeKnife,
+
+  /// The knife was seen; waiting for it to be taken out.
+  removeKnife,
+
+  /// Measured: thrown knives down to its smallest size count.
+  done,
+}
+
+/// Something that can ask for a calibration knife: one board's
+/// [ThrowWatcher], or both boards' `PlayBoardsWatcher`.
+abstract interface class KnifeCalibrating {
+  ValueListenable<KnifeCalibrationStep> get knifeStep;
+  void startKnifeCalibration();
+  void cancelKnifeCalibration();
+}
+
 /// Watches the locked target in the live camera stream and turns what happens
 /// into [ThrowEvent]s:
 /// - brightness frames (~320 px, at most every [interval]) → [MotionDetector];
@@ -44,7 +68,7 @@ class ThrowEvent {
 /// Knives are remembered until a board visit (someone collecting them).
 /// Without [findEntry] (a Quick draw board drawn round by finger: never
 /// scored), a stuck knife is reported at once, with no entry.
-class ThrowWatcher {
+class ThrowWatcher implements KnifeCalibrating {
   ThrowWatcher(this.camera, this.calibration, {this.interval = const Duration(milliseconds: 60), this.findEntry = true})
       : _detector = MotionDetector(WatchRegion.fromCalibration(calibration), minThreshold: camera.minChange),
         _tracker = ThrowTracker(calibration),
@@ -73,6 +97,88 @@ class ThrowWatcher {
   /// Whether the light on the board is good enough to score throws
   /// ([LightMeter], story-checkpoint-light-check), from the same frames.
   final light = ValueNotifier(LightReading.unknown);
+
+  /// The calibration knife step ([startKnifeCalibration]).
+  @override
+  final ValueNotifier<KnifeCalibrationStep> knifeStep = ValueNotifier(KnifeCalibrationStep.off);
+
+  /// What the calibration knife showed, once [knifeStep] is done.
+  KnifeCalibration? get knifeCalibration => _tracker.knife;
+
+  LumaImage? _emptyBoard;
+  KnifeCalibration? _seenKnife;
+  var _sightings = 0;
+  Duration? _lastKnifeCheck;
+
+  /// How often a still board is looked at for the calibration knife, and how
+  /// many looks in a row settle it (in, then out).
+  static const knifeCheckInterval = Duration(milliseconds: 400);
+  static const knifeSightings = 2;
+
+  /// Asks for a calibration knife: the next still picture is kept as the
+  /// empty board; a knife then seen in the bull ([knifeSightings] looks in a
+  /// row) is measured, and once it's gone again the tracker uses it. Nothing
+  /// is reported meanwhile. Starting again replaces an earlier calibration
+  /// only when the new one is done.
+  @override
+  void startKnifeCalibration() {
+    _emptyBoard = null;
+    _seenKnife = null;
+    _sightings = 0;
+    _lastKnifeCheck = null;
+    knifeStep.value = KnifeCalibrationStep.placeKnife;
+  }
+
+  /// Stops asking (Skip): throwing goes on with the last calibration, if any.
+  @override
+  void cancelKnifeCalibration() {
+    if (!_calibratingKnife) return;
+    knifeStep.value = _tracker.knife == null ? KnifeCalibrationStep.off : KnifeCalibrationStep.done;
+    _detector.restart();
+  }
+
+  bool get _calibratingKnife =>
+      knifeStep.value == KnifeCalibrationStep.placeKnife || knifeStep.value == KnifeCalibrationStep.removeKnife;
+
+  void _lookForKnife(LumaImage luma, Duration time, WatchState state) {
+    // Only a still board in view (not someone walking up or standing there).
+    if (state != WatchState.watching) return;
+    final last = _lastKnifeCheck;
+    if (last != null && time - last < knifeCheckInterval) return;
+    _lastKnifeCheck = time;
+    final empty = _emptyBoard;
+    if (empty == null || empty.width != luma.width || empty.height != luma.height) {
+      _emptyBoard = luma;
+      return;
+    }
+    final knife = measureCalibrationKnife(empty, luma, calibration);
+    // A person standing still at the board isn't a knife.
+    final plausible = knife != null &&
+        knife.knifeArea <= minKnifeArea(calibration, luma.width, minKnifeShare: maxCalibrationKnifeShare);
+    if (knifeStep.value == KnifeCalibrationStep.placeKnife) {
+      _sightings = plausible ? _sightings + 1 : 0;
+      if (plausible) _seenKnife = knife;
+      if (_sightings >= knifeSightings) {
+        _sightings = 0;
+        knifeStep.value = KnifeCalibrationStep.removeKnife;
+      }
+    } else {
+      final seen = _seenKnife!;
+      final gone = knife == null || knife.knifeArea < 0.3 * seen.knifeArea;
+      _sightings = gone ? _sightings + 1 : 0;
+      if (_sightings >= knifeSightings) {
+        _tracker.knife = seen;
+        if (kDebugMode) debugPrint('Watch: calibration knife $seen');
+        knifeStep.value = KnifeCalibrationStep.done;
+        _detector.restart();
+        _awaitingAfter = null;
+      }
+    }
+  }
+
+  /// The largest share of the board a calibration knife may cover (larger is
+  /// someone at the board): as for a thrown knife.
+  static const maxCalibrationKnifeShare = 0.06;
   StreamSubscription<CameraFrame>? _frames;
   Duration? _lastProcessed;
 
@@ -186,6 +292,10 @@ class ThrowWatcher {
       });
     }
 
+    if (_calibratingKnife) {
+      _lookForKnife(luma, frame.timestamp, update.state);
+      return; // Episodes meanwhile are the knife going in and out.
+    }
     final episode = update.finished;
     if (episode != null && !_held) _onEpisode(episode);
   }
