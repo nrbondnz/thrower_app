@@ -16,6 +16,7 @@ import '../vision/motion_detector.dart';
 import '../vision/target_calibration.dart';
 import '../vision/throw_classifier.dart';
 import 'camera_view.dart';
+import 'knife_calibration_panel.dart';
 import 'light_check.dart';
 import 'play_screen.dart';
 import 'quick_draw_boards.dart';
@@ -58,6 +59,12 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
   final _marks = [RoundMarks(), RoundMarks()];
   String? _message;
 
+  // Throwing starts once the light is good (or Throw anyway) and the
+  // calibration knife is done (or skipped): story-checkpoint-calibration-knife.
+  var _lightLetsDetect = false;
+  var _knifeReady = false;
+  void _updateHeld() => _watcher?.held = !(_lightLetsDetect && _knifeReady);
+
   @override
   void addBoard(TargetCalibration board) => ref.read(playTargetsProvider.notifier).add(board);
 
@@ -67,6 +74,7 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
     _camera = camera;
     _watched = targets;
     // Held until the light check passes (LightCheck releases it).
+    _lightLetsDetect = _knifeReady = false;
     _watcher = PlayBoardsWatcher(camera, targets.boards)
       ..start()
       ..held = true;
@@ -278,7 +286,21 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
                       LightCheck(
                         light: watcher.light,
                         ranked: match.type == GameType.ranked,
-                        onDetectingChanged: (detecting) => watcher.held = !detecting,
+                        onDetectingChanged: (detecting) {
+                          _lightLetsDetect = detecting;
+                          _updateHeld();
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      KnifeCalibrationPanel(
+                        watcher: watcher,
+                        light: watcher.light,
+                        ranked: match.type == GameType.ranked,
+                        boards: targets.boards.length,
+                        onReadyChanged: (ready) {
+                          _knifeReady = ready;
+                          _updateHeld();
+                        },
                       ),
                       const SizedBox(height: 8),
                     ],

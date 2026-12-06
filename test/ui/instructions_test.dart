@@ -23,6 +23,15 @@ void main() {
     expect(text, contains('shade the board only when no one is throwing'));
   });
 
+  // Calibration-knife story, Task 3.
+  test('explains the calibration knife, Skip, asking again and Ranked, safely', () {
+    expect(text, contains('push one of your knives into the bull and step back'));
+    expect(text, contains('When no one is throwing'));
+    expect(text, contains('tap Skip'));
+    expect(text, contains('It asks again after an hour'));
+    expect(text, contains('Ranked needs the calibration knife too'));
+  });
+
   test('states the game length from the rules: 9 rounds of 3 throws', () {
     expect(text, contains('A game is 9 rounds of 3 throws for each player.'));
     expect(text, contains('After round 9 the game is over'));

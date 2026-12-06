@@ -17,6 +17,7 @@ import '../vision/target_calibration.dart';
 import '../vision/throw_classifier.dart';
 import 'calibration_screen.dart';
 import 'camera_view.dart';
+import 'knife_calibration_panel.dart';
 import 'light_check.dart';
 import 'post_score_panel.dart';
 import 'round_marks.dart';
@@ -47,11 +48,18 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
   final _marks = RoundMarks();
   String? _message;
 
+  // Throwing starts once the light is good (or Throw anyway) and the
+  // calibration knife is done (or skipped): story-checkpoint-calibration-knife.
+  var _lightLetsDetect = false;
+  var _knifeReady = false;
+  void _updateHeld() => _watcher?.held = !(_lightLetsDetect && _knifeReady);
+
   void _ensureWatcher(TargetCamera camera, TargetCalibration calibration) {
     if (identical(camera, _camera) && identical(calibration, _calibration)) return;
     _stopWatcher();
     _camera = camera;
     _calibration = calibration;
+    _lightLetsDetect = _knifeReady = false;
     // Held until the light check passes (LightCheck releases it).
     _watcher = ThrowWatcher(camera, calibration)
       ..held = true
@@ -237,7 +245,21 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
                     LightCheck(
                       light: watcher.light,
                       ranked: match.type == GameType.ranked,
-                      onDetectingChanged: (detecting) => watcher.held = !detecting,
+                      onDetectingChanged: (detecting) {
+                        _lightLetsDetect = detecting;
+                        _updateHeld();
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    KnifeCalibrationPanel(
+                      watcher: watcher,
+                      light: watcher.light,
+                      ranked: match.type == GameType.ranked,
+                      boards: 1,
+                      onReadyChanged: (ready) {
+                        _knifeReady = ready;
+                        _updateHeld();
+                      },
                     ),
                     const SizedBox(height: 8),
                   ],
