@@ -306,6 +306,8 @@ Thrower App runs on the phone. The only parts that reach a backend are sign-in a
 - Plugins stay in the edge layers, behind interfaces (`TargetCamera`, `RecordingSound`, `SignalSounds`; `path_provider` behind `GameHistory` and `PlayerNamesStore`; Amplify behind `AuthService`, and the backup behind `RemoteGameStore` and `PlayerNamesStore`; `games_services` behind `LeaderboardService`), so tests feed recorded frames, fake sound and temporary folders.
 - Heavy work (frame conversion, ring finding, the entry search) runs off the UI thread via `compute`, using top-level functions and plain data. See [[Known Issues]] → Isolate Fails.
 
+**The light check** (2026-12-06, [[story-checkpoint-light-check]], requirement [[Light Check]]) adds three small parts without a new layer: `LightMeter` (`lib/vision`, pure Dart) judges the light from the brightness frames `ThrowWatcher` already makes; `LightGate` (`lib/game`, pure Dart) holds the policy (checking, ready, poor light, warning, paused for Ranked); `LightCheck` and `LightMarker` (`lib/ui/light_check.dart`) show it on Play, two-target Play and the live Quick draw, and tell the watcher whether to be `held`.
+
 **Precision and Three targets** (2026-10-20, [[story-checkpoint-more-game-types]]) skip the camera, game and vision layers: `ScorePadScreen` feeds hand-tapped scores straight into `GameNotifier` → `Match` (with its `GameType`), and from there into History like any game ([[Data Flow]] → Precision and Three Targets: the Score Pad).
 
 See [[Data Flow]] for one frame's path to a score, and [[Glossary]] for the component → function tree and terms.

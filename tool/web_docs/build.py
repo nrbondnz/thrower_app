@@ -52,6 +52,8 @@ SUB = {
     'target-calibration': 'the locked rings',
     'target-mapping': 'pixel → target point',
     'motion-detector': 'episodes and impact',
+    'light-meter': 'is the light good enough?',
+    'light-gate': 'check, warn or pause',
     'entry-point': 'where the blade went in',
     'signal-sounds': 'beep · go · chime',
     'providers': 'Riverpod: each layer behind a provider, so tests swap in fakes',
@@ -184,12 +186,12 @@ def overview_svg():
     y += 36
     cols = [
         ('camera', 20, 330, ['target-camera', 'live-camera', 'recorded-camera', 'recording-analysis-feed', 'cropped-camera', 'queued-camera']),
-        ('game', 365, 330, ['throw-watcher', 'throw-classifier', 'quick-draw-watcher', 'quick-draw-judge', 'start-signal', 'play-boards-watcher']),
+        ('game', 365, 330, ['throw-watcher', 'throw-classifier', 'quick-draw-watcher', 'quick-draw-judge', 'start-signal', 'play-boards-watcher', 'light-gate']),
         ('scoring', 710, 260, ['target-model', 'game-session']),
         ('auth', 985, 195, ['auth-service', 'leaderboard-service']),
     ]
     bh, gap = 46, 10
-    h = 36 + 6 * (bh + gap) + 6
+    h = 36 + 7 * (bh + gap) + 6
     for lane, x, w, ids in cols:
         parts.append(lane_box(x, y, w, h, lane, LANES[lane][0] + ' · ' + LANES[lane][1]))
         for i, cid in enumerate(ids):
@@ -202,7 +204,8 @@ def overview_svg():
     parts.append(arrow(185, y + 2, 185, y + 34, 'CameraFrame (data only)', 195))
     parts.append(arrow(530, y + 2, 530, y + 34, 'frames, episodes', 540))
     y += 36
-    vis = ['ring-locator', 'tapped-target-locator', 'target-calibration', 'target-mapping', 'motion-detector', 'entry-point']
+    vis = ['ring-locator', 'tapped-target-locator', 'target-calibration', 'target-mapping', 'motion-detector', 'light-meter', 'entry-point']
+    bw = (W - 40 - 32 - 6 * 12) / 7
     parts.append(lane_box(20, y, W - 40, 100, 'vision', lane_label('vision')))
     for i, cid in enumerate(vis):
         parts.append(node(36 + i * (bw + 12), y + 36, bw, 48, 'vision', COMPONENTS[cid]['name'], SUB[cid], f'components/{cid}.html', title_size=11, tip=COMPONENTS[cid]['dek']))

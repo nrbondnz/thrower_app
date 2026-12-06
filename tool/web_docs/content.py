@@ -227,6 +227,41 @@ COMPONENTS = {
         ],
         flows=['play', 'score-correction', 'quick-draw-recording', 'live-quick-draw'],
     ),
+    'light-meter': dict(
+        name='LightMeter', lane='vision', type='Class (pure Dart)', files=['lib/vision/light_meter.dart', 'lib/ui/watch_status.dart'],
+        trigger='Each frame ThrowWatcher looks at, while the board is in view',
+        dek='Judges whether the light on the board is good enough to score throws: Good, Too dark, Glare, Flickering or Rings hard to see.',
+        body=[
+            'It uses the brightness frames throw detection already makes, only inside the board\'s shape. Per frame: the mean brightness, the black and white shares, the ring contrast (80th minus 20th percentile), the grain (frame-to-frame noise) and the flicker (frame-to-frame change of the mean). The verdict comes from medians over 2 s, held 1 s to turn bad and 2 s to turn good, so it doesn\'t flap.',
+            'Frames closer than 60 ms are skipped, and frames with the board out of view (someone collecting knives) are left out. The levels are first values (2026-12-05): all current footage reads Good, and Mark\'s night footage is still needed to confirm the fail side.',
+        ],
+        functions=[
+            ('add(frame, time, boardInView)', 'measure, then the medians and the held verdict'),
+            ('LightReading', 'measuring, problem, mean, shares, contrast, noise, flicker; good, numbers'),
+            ('LightLevels', 'minMean 50, minContrast 30, minSignalToNoise 8, maxFlicker 0.04 …'),
+            ('LightProblem', 'tooDark, glare, flicker, ringsHardToSee'),
+            ('lightStatusText', 'the numbers on the calibration screen\'s debug status'),
+        ],
+        flows=['light-check'],
+    ),
+    'light-gate': dict(
+        name='LightGate and LightCheck', lane='game', type='Class (pure Dart) + widget',
+        files=['lib/game/light_gate.dart', 'lib/ui/light_check.dart', 'lib/game/play_boards_watcher.dart'],
+        trigger='Each new LightReading on Play, two-target Play and the live Quick draw',
+        dek='The light-check policy and its marker: throwing starts once the light is good; later poor light only warns in a normal session, but pauses Ranked.',
+        body=[
+            '<code>LightGate</code> is the policy. A normal session can <strong>Throw anyway</strong> and keeps scoring in poor light (a red marker). Ranked: 5 × 3 at 3 m has no Throw anyway and holds throw detection while the light is poor, so posted scores stay fair.',
+            '<code>LightCheck</code> owns the gate, shows the large marker and the note under it, and tells the host whether to detect, which the host passes to its watcher\'s <code>held</code>. Advice that means going to the board says only when no one is throwing.',
+        ],
+        functions=[
+            ('update(reading)', 'checking · ready · poorLight · poorLightWarning · pausedForLight'),
+            ('throwAnyway · canThrowAnyway', 'normal sessions only'),
+            ('detecting', 'started and not paused for light'),
+            ('LightMarker', 'Light: Good · Light: Too dark … · paused · Checking the light…'),
+            ('PlayBoardsWatcher.light · held', 'both boards as one reading · hold every board'),
+        ],
+        flows=['light-check'],
+    ),
     'motion-detector': dict(
         name='MotionDetector', lane='vision', type='Class', files=['lib/vision/motion_detector.dart', 'lib/vision/luma_image.dart'],
         trigger='Each frame ThrowWatcher looks at',
@@ -643,6 +678,23 @@ FLOWS = {
         caption='A board visit (someone collecting knives) is recognised by size: people cover 4% of the region and up, knives up to 2.2%. Three bounce-outs leave nothing to collect, so since 2026-10-23 a Ranked round moves on after its 3rd throw, and other games show Round done. On two targets, PlayBoardsWatcher runs this for each board on its own crop, and each board scores for its own player.',
         files=['lib/game/throw_watcher.dart', 'lib/game/throw_tracker.dart', 'lib/scoring/game_session.dart', 'lib/scoring/match.dart', 'lib/ui/play_screen.dart', 'lib/game/play_boards_watcher.dart', 'lib/ui/two_target_play_screen.dart'],
     ),
+    'light-check': dict(
+        title='The light check: is the light good enough?', cat='flow', lane='game',
+        dek='A large marker says Light: Good or why not, checked before throwing starts; poor light warns a normal session and pauses Ranked.',
+        body=[
+            'Poor light spoils throw recognition (Mark filmed much of his footage at night), so the camera judges the light all the time it watches. Quick draw measures it between rounds only, once the boards are locked, and Start waits for it.',
+            'A held watcher keeps measuring the light but reports no throws, which is how the app knows when the light has come back. The levels are first values; Mark\'s night footage is still needed.',
+        ],
+        steps=[
+            ('game', 'ThrowWatcher', ['frameToLuma → MotionDetector (as in Play)', 'the board in view: watching or settling'], 'throw-watcher', 'brightness frames'),
+            ('vision', 'LightMeter.add', ['mean · dark and bright shares · ring contrast · grain · flicker', 'medians over 2 s; held 1 s bad, 2 s good'], 'light-meter', 'LightReading'),
+            ('game', 'LightGate.update', ['checking → ready, or poorLight', 'later: warning (normal) or pausedForLight (Ranked)', 'Throw anyway: normal sessions only'], 'light-gate', 'state, detecting'),
+            ('ui', 'LightCheck / LightMarker', ['Light: Good (green) · Light: Too dark, Glare, Flickering, Rings hard to see (red)', 'the note: what to do, only when no one is throwing'], 'light-gate', 'onDetectingChanged'),
+            ('game', 'ThrowWatcher.held', ['held: watched and measured, nothing reported', 'released: motion detection restarts, throws scored'], 'throw-watcher', None),
+        ],
+        caption='Known limit: released partway through a throw, the rest of it can be reported. Device checks LC0–LC13 in the story checkpoint.',
+        files=['lib/vision/light_meter.dart', 'lib/game/light_gate.dart', 'lib/ui/light_check.dart', 'lib/game/throw_watcher.dart', 'lib/game/play_boards_watcher.dart', 'lib/ui/live_quick_draw_screen.dart'],
+    ),
     'score-pad': dict(
         title='Precision and Three targets: the score pad', cat='flow', lane='ui',
         dek='Two more games on Play, chosen under Which game?, scored by hand for now: each knife\'s score is tapped on a pad. The game type changes only where knives are thrown from or at; the turns, rounds, corrections and History are Play\'s own.',
@@ -848,13 +900,14 @@ FLOWS = {
 }
 
 CORE_CARDS = ['frame-sources', 'scoring-a-point', 'calibration']
-FLOW_CARDS = ['play', 'score-pad', 'ranked-post', 'leaderboard-tables', 'score-correction', 'game-history', 'throw-stats', 'player-names', 'backup', 'choosing-boards', 'quick-draw-recording', 'live-quick-draw']
+FLOW_CARDS = ['play', 'light-check', 'score-pad', 'ranked-post', 'leaderboard-tables', 'score-correction', 'game-history', 'throw-stats', 'player-names', 'backup', 'choosing-boards', 'quick-draw-recording', 'live-quick-draw']
 
 CARD_TEXT = {
     'frame-sources': 'Live, recorded, cropped and queued cameras behind one interface, so the app runs on a PC and in tests.',
     'scoring-a-point': 'A pixel measured against the board\'s own painted edges, placed on the ideal rings, scored 5 to 0.',
     'calibration': 'Find the rings once in a background isolate, drag to adjust, lock for the session.',
     'play': 'Motion → episode → stuck or bounce-out → entry point → score; collecting the knives closes the round.',
+    'light-check': 'A marker, Light: Good or red with the reason, checked before throwing; Throw anyway in normal sessions, Ranked pauses in poor light.',
     'score-pad': 'Precision and Three targets: Which game?, then each knife\'s score tapped on a pad; the same turns, rounds and History.',
     'ranked-post': 'Ranked (strict) or a normal 5 × 3 with no hand change; a full session\'s total posted once to a weekly Game Center leaderboard, at the end or later from History (iPhone).',
     'leaderboard-tables': 'This week and Last week: the top 25 by Game Center nickname, your place marked; the app\'s own iPhone code (iPhone).',

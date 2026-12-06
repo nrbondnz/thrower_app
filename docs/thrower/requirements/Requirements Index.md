@@ -16,6 +16,7 @@ How these map to the build plan: [[Accounts Roadmap]] (the stages from friends o
 - [[Number of Rounds|Setting number of rounds]] ✅
 - [[Game Type|Setting game type (scoring, quick draw, Precision, Three targets)]] ✅ (Precision and Three targets scored by hand for now; their camera planned; Quick draw boards can be drawn round, timed only, round or four-cornered, 2026-10-21; Ranked: 5 × 3 at 3 m, 2026-10-22)
 - [[Board Finding|Finding the board (calibration)]] 🟡 (automatic on most boards; stencilled boards with broken rings by Tap the board, 2026-10-21; Quick draw: or draw round each board, round or four-cornered)
+- [[Light Check|Checking the light]] 🟡 (a marker, Light: Good or red with the reason, checked before throwing; Throw anyway in normal sessions, Ranked pauses in poor light; built 2026-12-06, night footage and device checks to come)
 
 ## Basic Play
 - [[Round Play|Round play]] ✅

@@ -92,6 +92,41 @@ The same mapping scores a tap on the locked target and a knife's entry point.
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+## The Light Check (Play, two-target Play, live Quick draw)
+
+Requirement [[Light Check]]; decision [[Design Decisions]] → Light Check. The light is judged from the same brightness frames throw detection already makes, so it costs no extra camera work.
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│   ThrowWatcher (per board)                                          │
+│    frameToLuma (~320 px) ──▶ MotionDetector.add (as below)          │
+│          │                                                          │
+│          │ only while the board is in view (watching / settling;    │
+│          │ not blocked by someone in front of it)                   │
+│          ▼                                                          │
+│   LightMeter.add: inside the board's shape, frames ≥ 60 ms apart:   │
+│    mean, dark and bright shares, ring contrast (80th − 20th         │
+│    percentile), grain, flicker → medians over 2 s → a verdict held  │
+│    1 s to turn bad, 2 s to turn good                                │
+│          │ LightReading  (ThrowWatcher.light; PlayBoardsWatcher.    │
+│          │ light: good only when every board is)                    │
+│          ▼                                                          │
+│   LightCheck (widget) → LightGate.update(reading, ranked?)          │
+│          │   checking · ready · poorLight                           │
+│          │   poorLightWarning (normal) · pausedForLight (Ranked)    │
+│          ├──▶ LightMarker: "Light: Good" green · red + reason ·     │
+│          │    "· paused" · grey "Checking the light…"; the note     │
+│          │    under it; Throw anyway (normal sessions only)         │
+│          └──▶ LightGate.detecting ──▶ onDetectingChanged            │
+│               ──▶ ThrowWatcher.held (true: watched and measured,    │
+│               nothing reported; false: motion detection restarts)   │
+│                                                                     │
+│   Live Quick draw: held PlayBoardsWatcher measures between rounds   │
+│   once the boards are locked; Start waits for the light or Throw    │
+│   anyway; not measured during a round (every frame is analysed).    │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
 ## A Throw → a Score (Play)
 
 ```

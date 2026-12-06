@@ -6,6 +6,22 @@ Related: [[Common Tasks]] → Ship a Build to TestFlight (the checklist this exp
 
 ---
 
+## 00000000000. Build 16 (2026-12-06): Calibration Knife, for Mark
+
+Nigel wants this on Mark's iPhone as soon as possible (Mark is in the UK). From the PC, pushed to `main` (commits `6e93eb5`, `4d898f0`, `2634d39`), on top of the light check (2026-12-05/06) and everything since build 13.
+
+### What's in it
+- **Calibration knife** ([[story-checkpoint-calibration-knife]]): after locking the target on Play or two-target Play, the app asks for a knife in the bull of each board, then for it to be taken out; slim knives thrown straight are then scored instead of taken for bounce-outs. Skip in normal sessions; required in Ranked; asks again after an hour or a big light change.
+- **Light check** ([[story-checkpoint-light-check]]): the Light: Good / red marker on Play, two-target Play and the live Quick draw.
+
+### To build (Nigel, at the Mac)
+1. `git pull`; bump `version: 1.0.0+16` in `pubspec.yaml`.
+2. `flutter build ios --config-only --release` (add `--flavor beta` once the Mac has the schemes).
+3. `open ios/Runner.xcworkspace` → **Any iOS Device (arm64)** → **Product → Archive** → **Distribute App → App Store Connect → Upload**.
+
+### What to Test (for TestFlight)
+- After locking the target, push a knife into the bull of each board when no one is throwing, step back, then take it out when it says Got it. Then throw as usual, including slim knives thrown straight. Try a session with Skip too, and tell us whether slim knives are scored.
+
 ## 0000000000. Build 15 (2026-10-23): Posting From History, Leaderboards Tab, Test Sessions
 
 Waiting for the Mac. Build 13 is the last one out (`e4a1f6c`). If build 14 (section 000000000 below) was never uploaded, build 15 carries the app design too: read that section's "What's in it" and add its What to Test notes.

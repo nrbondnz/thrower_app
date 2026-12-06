@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightMeter — Thrower App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<div class="page">
+  <nav class="breadcrumb"><a href="../index.html">← Architecture overview</a></nav>
+
+  <header class="title-block">
+    <span class="eyebrow"><span class="swatch" style="background:var(--vision);display:inline-block;margin-right:6px;border-radius:2px;width:9px;height:9px;"></span>Vision (pure Dart) · Component</span>
+    <h1>LightMeter</h1>
+    <p class="dek">Judges whether the light on the board is good enough to score throws: Good, Too dark, Glare, Flickering or Rings hard to see.</p>
+  </header>
+
+  <dl class="facts-strip">
+    <div><dt>Type</dt><dd>Class (pure Dart)</dd></div>
+    <div><dt>Defined in</dt><dd><code>lib/vision/light_meter.dart</code><br><code>lib/ui/watch_status.dart</code><br></dd></div>
+    <div><dt>Used when</dt><dd>Each frame ThrowWatcher looks at, while the board is in view</dd></div>
+  </dl>
+
+  <div class="detail-body">
+    <p>It uses the brightness frames throw detection already makes, only inside the board's shape. Per frame: the mean brightness, the black and white shares, the ring contrast (80th minus 20th percentile), the grain (frame-to-frame noise) and the flicker (frame-to-frame change of the mean). The verdict comes from medians over 2 s, held 1 s to turn bad and 2 s to turn good, so it doesn't flap.</p>
+    <p>Frames closer than 60 ms are skipped, and frames with the board out of view (someone collecting knives) are left out. The levels are first values (2026-12-05): all current footage reads Good, and Mark's night footage is still needed to confirm the fail side.</p>
+  </div>
+
+  <h2 class="section-heading">Functions</h2>
+  <dl class="functions">
+    <div><dt><code>add(frame, time, boardInView)</code></dt><dd>measure, then the medians and the held verdict</dd></div>
+    <div><dt><code>LightReading</code></dt><dd>measuring, problem, mean, shares, contrast, noise, flicker; good, numbers</dd></div>
+    <div><dt><code>LightLevels</code></dt><dd>minMean 50, minContrast 30, minSignalToNoise 8, maxFlicker 0.04 …</dd></div>
+    <div><dt><code>LightProblem</code></dt><dd>tooDark, glare, flicker, ringsHardToSee</dd></div>
+    <div><dt><code>lightStatusText</code></dt><dd>the numbers on the calibration screen&#x27;s debug status</dd></div>
+  </dl>
+
+  <h2 class="section-heading">Used in</h2>
+  <div class="used-in-grid">
+    <a class="flow-card" href="../flows/light-check.html">
+      <div class="cat"><span class="swatch" style="background:var(--game)"></span>Game flow</div>
+      <h3>The light check: is the light good enough?</h3>
+      <p>A marker, Light: Good or red with the reason, checked before throwing; Throw anyway in normal sessions, Ranked pauses in poor light.</p>
+      <span class="more">Open →</span>
+    </a>
+  </div>
+
+  <footer class="colophon">lib/vision/light_meter.dart · lib/ui/watch_status.dart</footer>
+</div>
+</body>
+</html>

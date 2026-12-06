@@ -128,6 +128,7 @@ Three kinds of thing (Docs Agent §5): **components** (system elements), the **f
 - **`ThrowWatcher`** (`lib/game/throw_watcher.dart`): `interval`: frames closer together are skipped (default 60 ms, ~15 a second; Quick draw zero)
   - per frame: `frameToLuma` → `MotionDetector.add`; while still, keep a full-resolution before (`uprightFullRgb`)
   - per episode: `ThrowTracker.onEpisode`; if stuck, the next frame is the after → `findKnifeEntry`; emits `ThrowEvent`
+  - **light** (2026-12-06, [[story-checkpoint-light-check]]): `light` (`ValueNotifier<LightReading>`, from `LightMeter.add` on the same luma frames, `boardInView` only while watching or settling), `held` (watches and measures, reports nothing; releasing restarts `MotionDetector`)
 - **`MotionDetector`** (`lib/vision/motion_detector.dart`)
   - `add`: changed share vs the previous frame (noise-adaptive threshold) → watching / motion / settling / **blocked** → `MotionEpisode` (peak, change from before, before/after frames, `impact` / `impactFrame` via `_noteImpact`)
 - **`ThrowTracker`** (`lib/game/throw_tracker.dart`)
@@ -191,6 +192,20 @@ Three kinds of thing (Docs Agent §5): **components** (system elements), the **f
 - **`PlayBoardsWatcher`** (`lib/game/play_boards_watcher.dart`) / **`cropToBoard`** (`lib/game/board_crop.dart`) / **`TwoTargetPlayScreen`** (`lib/ui/two_target_play_screen.dart`) / **`playTargetsProvider`**
   - `start`: per board `cropToBoard` (also used by `QuickDrawWatcher`) + `ThrowWatcher`; `events` → `BoardThrowEvent(board, event, calibration)`; `crops`, `states`
   - the screen: `BoardChoosing.addBoard` → `playTargetsProvider`; camera to 1×; `BoardMarksPainter`; `boardMessage`; `boardsStateText`; **Adjust boards** (`playAdjustBoards`) → `_adjustBoards`: stops watching, clears the marks, `unlock` (scores stay; locking again watches afresh)
+- **`LightMeter`** (`lib/vision/light_meter.dart`, pure Dart, 2026-12-05, [[story-checkpoint-light-check]]): whether the light on the board is good enough to score throws
+  - `add(LumaImage, Duration, {boardInView})`: skips frames closer than `minInterval` (60 ms); a frame with the board out of view clears the previous frame and is left out; measures (`_measure`: histogram, ring contrast, grain, flicker) and judges medians over `window` (2 s, at least 5 samples spanning `minSpan` 900 ms); holds the verdict (`holdBad` 1 s, `holdGood` 2 s)
+  - `reset`
+  - **`LightReading`**: `measuring`, `problem`, `mean`, `darkShare`, `brightShare`, `contrast`, `noise`, `flicker`; `good`, `signalToNoise`, `numbers`; `LightReading.unknown`
+  - **`LightLevels`**: `minMean` 50, `maxDarkShare` 0.25 (`darkLevel` 16), `maxBrightShare` 0.10 (`brightLevel` 250), `minContrast` 30, `minSignalToNoise` 8, `maxFlicker` 0.04 (first levels; Task 2)
+  - **`LightProblem`**: `tooDark`, `glare`, `flicker`, `ringsHardToSee` (checked in that order)
+  - `tool/light_report.dart` runs it over recordings; `lightStatusText` (`lib/ui/watch_status.dart`) shows the numbers on the calibration screen's debug status
+- **`LightGate`** (`lib/game/light_gate.dart`, pure Dart) / **`LightGateState`**: the light-check policy for a session (`ranked` or not)
+  - `update(LightReading)` → `checking`, `ready`, `poorLight`, `poorLightWarning` or `pausedForLight`; `throwAnyway` (normal sessions only); `started`, `detecting`, `canThrowAnyway`
+- **`LightCheck`** / **`LightMarker`** (`lib/ui/light_check.dart`) / **`PlayBoardsWatcher.light`**, **`held`**
+  - `LightCheck` (widget): owns a `LightGate`, listens to a watcher's `light`, tells the host whether to detect (`onDetectingChanged` → the watcher's `held`); on `PlayScreen`, `TwoTargetPlayScreen` and `LiveQuickDrawScreen`
+  - `LightMarker`: the large marker; `lightMarkerText` ("Light: Good", "Light: Too dark · paused", "Checking the light…"), `lightProblemName`, `lightAdvice` (anything at the board says only when no one is throwing), `lightCheckNote`
+  - `PlayBoardsWatcher.light`: both boards as one reading (good only when every board is); `held` holds every board's watcher
+  - `quickDrawLightCheckProvider` (`lib/providers.dart`): Quick draw's light check on (the app) or off (screen tests)
 - **`QuickDrawMatch`** (`lib/scoring/quick_draw_match.dart`): a Quick draw match of three rounds ([[story-checkpoint-quick-draw-match]])
   - `add(winner)` (null: a drawn round), `finish()`; `results`, `wins`, `leader`, `roundNumber`, `isExtraRound`, `isOver`, `winner`, `draw`, `scoreText`
 - **`TargetModel`** (`lib/scoring/target_model.dart`)
@@ -397,6 +412,26 @@ Three kinds of thing (Docs Agent §5): **components** (system elements), the **f
 - **Ray tracing (test renders)**
   - **Meaning:** Colouring each pixel by following a ray from the camera into a 3D scene; gives photo-like test images with exact answers.
   - **Used by:** `SyntheticScene`
+- **Simulated footage** (2026-12-06)
+  - **Meaning:** A recording rendered on the PC rather than filmed, delivered with its answer key (where each board is, which knives stuck, each score). The app's vision is built and measured against it; the simulator that makes it shares no code with the app, so the answer key can't inherit the app's mistakes. Distinct from **real footage**, which is filmed and has a truth file written by hand.
+  - **Used by:** `render_game`, `throw_scenes`, `SyntheticScene`
+- **Twin** (2026-12-06)
+  - **Meaning:** A simulated copy of a real recording or photo, built from hand measurements of the real scene, so the app's results on the two can be compared. A type of scene counts as trusted in simulation only once its twin matches the real footage; until then its results on simulated footage are not trusted.
+  - **Used by:** the simulator's twin comparison (reset plan → fidelity check)
+- **Calibration knife** (2026-12-06, built)
+  - **Meaning:** A knife the thrower pushes into the bull of each board before throwing, then takes out, so the app sees how big a knife looks on that board in the light of the moment. Thrown knives down to 40% of its size then count as stuck. Asked for again after an hour or when the light changes a lot; normal sessions can skip it, Ranked requires it.
+  - **Used by:** `measureCalibrationKnife` / `KnifeCalibration` (`lib/vision/knife_calibration.dart`), `ThrowWatcher.startKnifeCalibration`, `KnifeCalibrationPanel`; [[story-checkpoint-calibration-knife]]; reset plan → "Does a calibration knife help tell knife from shadow?"
+- **Confirmation (real-footage check)** (2026-12-06)
+  - **Meaning:** A check of work already built and passing on simulated footage, made on real footage or a real phone (often Mark's). A confirmation can find a gap and send work back, but no task waits for one before it is built.
+  - **Used by:** stories' device checks; [[Device Test Plan]]
+- **Supported setup** (2026-12-06)
+  - **Meaning:** Where scoring is promised: the phone at the throwing line (between two throwers, or beside one), 3–4 m from the boards, each board up to about 25° off-straight, filmed at 1080p and at least 30 fps, while the light check says Light: Good. Outside it the app may warn rather than promise.
+  - **Used by:** the reset plan's trust bar; the simulator's scenes
+- **Supported board** (2026-12-06)
+  - **Meaning:** A 5-ring board whose alternating rings contrast clearly, painted solid or stencilled in arcs with gaps, round or square. Scoring is promised only on supported boards.
+  - **Used by:** the reset plan's trust bar; the simulator's scenes
+- **Mark**
+  - **Meaning:** Nigel's brother; the tester who throws on stencilled boards, supplies real footage and makes iPhone checks. The docs' "Nigel's brother" is Mark.
 - **Named player**
   - **Meaning:** A name on a seat for one game ("Mark" in place of "Player 2"): a label, nothing more (Nigel, 2026-10-19). Blank is "Player N". The last names used are kept on the phone to fill in next time. Not a **friend** (another app user with a linked account: stage 3 of the [[Accounts Roadmap]]). Requirement: [[Player Names]].
   - **Used by:** `Match.nameOf`, `GameRecord.nameOf`, `playerNamesProvider`, `PlayerNamesStore`, `BoardChoosing.playerNames`, `NamesButton`
@@ -416,6 +451,7 @@ Three kinds of thing (Docs Agent §5): **components** (system elements), the **f
   - **Meaning:** A game whose total can go on a public leaderboard: **Ranked: 5 × 3 at 3 m** (5 rounds of 3 knives, one player, one target, scored by the camera, from 3 m on the thrower's word), always in strict mode; only a full game can be posted. Requirement: [[Rankings]].
   - **Used by:** `GameType.ranked`, `rankedDistance`, `Match.postable`, `PlaySetupScreen`, `playTitle`, `PostScorePanel`
   - **Since 2026-10-23** a normal Scoring session of 5 rounds of 3 with no hand change can be posted too (after "I threw from 3 m"): see **Post status**.
+  - **Since 2026-12-06** Ranked has no Throw anyway and pauses throw detection while the light is poor (`LightGate`, `pausedForLight`): see **Light check**.
 - **Strict mode**
   - **Meaning:** The correction rule for a game that can be posted: a score can be lowered to 0 (a bounce-out, or a knife the camera missed added as 0) but never set or added as anything else, so no score can be raised by hand.
   - **Used by:** `GameType.strict`, `Match.setScore` / `byHand` / `addToRound`, `ScoreCorrections` (`strictNote`)
@@ -503,3 +539,21 @@ Three kinds of thing (Docs Agent §5): **components** (system elements), the **f
 - **Changed by hand**
   - **Meaning:** A session in which any knife's score was set or added by hand. A normal session changed by hand can't be posted; Ranked can (strict mode allows only 0s). Unknown (null) for sessions kept before 2026-10-23.
   - **Used by:** `Match.changedByHand`, `GameRecord.changedByHand`, `Match.postable`, `postStatusOf`
+- **Light check**
+  - **Meaning:** The marker and the check on every watching screen: **Light: Good** or red with the reason (Too dark, Glare, Flickering, Rings hard to see), checked before throwing starts. A normal session can **Throw anyway** and keeps scoring in poor light; **Ranked** has no Throw anyway and pauses throw detection while the light is poor. Requirement: [[Light Check]].
+  - **Used by:** `LightMeter`, `LightGate`, `LightCheck`, `LightMarker`, `PlayScreen`, `TwoTargetPlayScreen`, `LiveQuickDrawScreen`
+- **Ring contrast**
+  - **Meaning:** How much brightness differs between the painted rings and bare wood on the board: the 80th minus the 20th percentile of the board's brightness (0–255). Good light gives 60–90; below 30 the rings are hard to see. Not the 5th to 95th, which counted grain. See also **Contrast stretch**.
+  - **Used by:** `LightMeter`, `LightReading.contrast`, `LightLevels.minContrast`, `minSignalToNoise`
+- **Board in view**
+  - **Meaning:** Whether the board can be seen: the motion detector is watching or settling, not **blocked** by someone standing in front. The light is measured only then, so people collecting knives don't read "too dark".
+  - **Used by:** `ThrowWatcher.light`, `LightMeter.add` (`boardInView`)
+- **Held watcher**
+  - **Meaning:** A `ThrowWatcher` (or every board of a `PlayBoardsWatcher`) with `held` on: it watches and measures the light but reports no throws. Before the light check passes, and in Ranked while the light is poor. Releasing restarts motion detection.
+  - **Used by:** `ThrowWatcher.held`, `PlayBoardsWatcher.held`, `LightCheck`, `LiveQuickDrawScreen`
+- **Hysteresis (the holds)**
+  - **Meaning:** The light verdict changes only after the new verdict has lasted: 1 s to turn bad (`holdBad`), 2 s to turn good (`holdGood`), on top of medians over 2 s, so the marker doesn't flap.
+  - **Used by:** `LightMeter`
+- **Throw anyway**
+  - **Meaning:** The button, on a normal session only, that starts throwing despite poor light. Throws are scored and the marker stays red ("Scores may be wrong in this light"). Never offered in Ranked.
+  - **Used by:** `LightGate.throwAnyway` / `canThrowAnyway`, `LightCheck`

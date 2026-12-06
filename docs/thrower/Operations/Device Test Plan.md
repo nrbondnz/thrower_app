@@ -678,6 +678,82 @@ For [[story-checkpoint-store-release-hygiene]] Task 2 (two build flavors, **beta
   - **Do:** On the iPhone, before the Xcode schemes exist: a build with no flavor, made with `THROWER_TEST_TOOLS` (or a debug run from Xcode). It has test tools but no recordings
   - **Look for:** Setup has **Scoring test target** and Test sessions, but **no Live test**. The Quick draw instructions don't mention the Live test recording. Nothing crashes
 
+## Light Check Checks (added 2026-12-06)
+
+For [[story-checkpoint-light-check]] (requirement [[Light Check]]; why in [[Design Decisions]] → Light Check). Any build with the light check (the commits of 2026-12-05 and 2026-12-06). Do the dark and glare checks only when no one is throwing; never ask anyone to go to the board to change the light while knives are being thrown.
+
+- **LC0 (daylight: Light: Good, throwing starts)**
+  - **Do:** In daylight or a well-lit place, Home → Throwing types → Scoring; Calibrate; **Lock target**
+  - **Look for:** A large grey **Checking the light…** marker for a moment, then a green **Light: Good**, readable from the throwing line. Throwing starts without any button; a knife that sticks is scored as before
+- **LC1 (too dark: red with the reason)**
+  - **Do:** Before throwing, with no one at the board: cover most of the lens with a hand, or dim the room, then lock the target
+  - **Look for:** After a second or two a red **Light: Too dark** (or Rings hard to see), and a note: "Not enough light to score throws well…" with advice that says to light the board only when no one is throwing. No throw is scored yet
+- **LC2 (Throw anyway)**
+  - **Do:** In a normal session in the poor light of LC1, tap **Throw anyway**; throw a knife
+  - **Look for:** The note changes to "Scores may be wrong in this light" and the marker stays red; throws are scored. **Throw anyway** goes away
+- **LC3 (the light comes back)**
+  - **Do:** Still in LC2, uncover the lens or bring the light back
+  - **Look for:** After about 2 s the marker turns green **Light: Good** and the warning note goes
+- **LC4 (mid-session poor light: a normal session keeps scoring)**
+  - **Do:** In good light, throw a round; then cover the lens (with no one at the board, or when the throwers are standing back); throw a knife; uncover it
+  - **Look for:** After about 1 s the marker turns red; the throw is still scored, with the warning note. Back in good light it turns green. It doesn't flap between red and green on a passing shadow
+- **LC5 (Ranked: no Throw anyway, and it pauses)**
+  - **Do:** Choose **Ranked: 5 × 3 at 3 m**; lock the target in poor light
+  - **Look for:** Red marker and the note "…Ranked starts when the light is good", and **no Throw anyway** button. In good light, throw one knife, then cover the lens: the marker says **Light: Too dark · paused** and "Ranked is paused until the light is good again: throws now aren't scored". A knife thrown while paused is not scored. Uncover: it turns green and scoring resumes
+- **LC6 (people collecting knives don't turn it red)**
+  - **Do:** In good light, finish a round and walk to the board to collect the knives, then walk back
+  - **Look for:** The marker stays green (or at most flickers briefly), not red "Too dark", while you stand in front of the board
+- **LC7 (two-board Play)**
+  - **Do:** Play with 2 players on 2 targets; lock both boards; cover one board's part of the picture only if you can do it safely, or compare the marker with both boards lit
+  - **Look for:** One marker, **Light: Good** only when both boards are good; red with the reason when either is poor. Throwing starts when both are good, or Throw anyway
+- **LC8 (Quick draw: Start waits)**
+  - **Do:** Home → Quick draw; lock both boards in poor light
+  - **Look for:** The marker above the instruction; **Start** waits (or **Throw anyway** is offered). In good light **Start** works. During a round the marker keeps its last verdict; between rounds it updates
+- **LC9 (the numbers on the calibration screen)**
+  - **Do:** Play → Calibrate, lock the target, and read the status under the picture in daylight, in shade and indoors; note the numbers
+  - **Look for:** A light line with mean, contrast, noise, S/N, dark and bright shares and flicker. Daylight should read contrast well above 30 and S/N above 8. Send Nigel the numbers for each place (and, when you can, at night): they set the levels (Task 2)
+- **LC10 (night)**
+  - **Do:** After dark, with the board lit only by a street light or a torch
+  - **Look for:** A red marker with a reason, not **Light: Good**; if it says Good and throws are missed, send the numbers from LC9
+- **LC11 (artificial light)**
+  - **Do:** Indoors under an LED or fluorescent light, then the same with a lamp behind the board
+  - **Look for:** **Flickering** only if the picture really flickers on screen; **Glare** when the board is washed out; otherwise Good
+- **LC12 (a narrow phone, large text)**
+  - **Do:** On the smallest phone with large text, in poor light before throwing, then during Ranked pause
+  - **Look for:** The marker, the note and **Throw anyway** fit without overflow; the camera and the buttons stay in sight
+- **LC13 (the Instructions)**
+  - **Do:** Setup → Instructions
+  - **Look for:** The advice to throw in daylight or a well-lit place, what the light marker means, Throw anyway, and Ranked pausing; lights are set up only when no one is throwing
+
+## Calibration Knife Checks (added 2026-12-06)
+
+For [[story-checkpoint-calibration-knife]] (why in [[Design Decisions]] → Calibration Knife). Any build from commit `2634d39` on. Go to the board only when no one is throwing.
+
+- **CK0 (asked for after locking)**
+  - **Do:** Play, one board; Calibrate; **Lock target**
+  - **Look for:** Under the light marker, a blue panel: "Calibration knife: when no one is throwing, push a knife into the bull, then step back." No throw is scored yet
+- **CK1 (seen, taken out, done)**
+  - **Do:** Push a knife into the bull, step back out of the picture
+  - **Look for:** Within a second or two: "Got it. When no one is throwing, take the knife out, then step back." Take it out and step back: "Calibration knife: done", and throwing starts (once the light is good)
+- **CK2 (a slim knife thrown straight is scored)**
+  - **Do:** After CK1, throw a slim knife that goes in straight, in dull light if you can
+  - **Look for:** Scored, not taken for a bounce-out. Compare with a session where you Skip (CK3)
+- **CK3 (Skip)**
+  - **Do:** New session; at the panel tap **Skip**
+  - **Look for:** "Calibration knife skipped: slim knives may be missed." Throwing starts. The **Calibration knife** button asks again
+- **CK4 (not seen)**
+  - **Do:** At the panel, don't put a knife in; wait 45 s
+  - **Look for:** "Can't see a knife in the bull. When no one is throwing, check the light…", with **Try again** and **Skip**
+- **CK5 (two boards)**
+  - **Do:** Two-target Play; lock both boards
+  - **Look for:** "…push a knife into the bull of each board…"; "Got them" only once both are seen; done once both are out
+- **CK6 (Ranked)**
+  - **Do:** Ranked: 5 × 3 at 3 m; lock the target
+  - **Look for:** The panel has no Skip; throwing waits until it's done
+- **CK7 (asks again when the light changes)**
+  - **Do:** After CK1, let the light change a lot (the sun going in or out, or a lamp switched off) when no one is throwing
+  - **Look for:** "The light has changed (or an hour has passed): when no one is throwing, a calibration knife again would help." A normal session keeps scoring; Ranked stops scoring until it's done again
+
 ## When Results Come Back
 
 Read them with `ArtifactData` `list` on the artifact's `results` collection, or from the pasted "Copy results" text. Also check App Store Connect → TestFlight → Feedback for his screenshots and crash reports. Record failures in [[Known Issues]] and as fixes. For a calibration failure, use his screenshot; if it needs the exact analysed frame, reproduce with a debug build attached to the Mac.

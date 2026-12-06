@@ -773,6 +773,62 @@ The camera path keeps frames at full camera resolution for this (`frameToRgb(max
 - **Results:** rings found right every 10 s at 17 of 19 times (board 1) and 10 of 19 (board 2), against 13 and 8 on the copy. Knives scored exactly as Nigel did: **12 of 19** (11 on the copy). Nearest-the-bull is still the best entry rule (the middle of the shape: 9; the axis end: 7). Nigel's key was read from the copy, so some of the 7 differences may be the key's.
 - **2026-10-13: the key re-scored from the original.** Nigel re-scored every stuck knife ("as close as I can get"), then reviewed the app's misses: three were his (now changed in the key), three are the app's. Now **16 of 19** exact (Target 1: 9 of 10; Target 2: 7 of 9; the replay test floors are 9 and 7). All three misses score too high: `faceOnEntry` takes the pixels nearest the bull, and a shadow pulls that in (board 1 at 2:17 and board 2 at 1:10 followed the shadow; board 2 at 1:46 put the tip in red where the board below it is white).
 - **How Nigel scores a knife (the rule the app should follow):** "find the solid shape of the knife; score where the blade goes into the wood; a shadow comes from the knife, on the side away from the light". And: *"we need the app to focus on finding the entry point. If it's obscured, it's likely the score that you can see, as the knife has gone in directly in line with the camera."* Planned in [[story-checkpoint-entry-point]]; the misses and his reasons are in the Live Camera README → Answer Key.
+## Light Check (2026-12-05)
+
+**Requirement:** [[Light Check]]. **Story:** [[story-checkpoint-light-check]] (backlog #24). Also serves [[Rankings]] (fair scores).
+
+**Nigel, 2026-12-05**, after talking to Mark (who filmed much of his footage at night): poor light spoils throw recognition, so make it obvious all the time the camera watches whether the light is good enough, and check it before throwing starts.
+
+### Decision: a marker all the time, a check before starting
+- A large marker on every watching screen: **Light: Good** (green); red **Light: Too dark**, **Glare**, **Flickering** or **Rings hard to see**; grey **Checking the light…**. Large, so it can be read from the throwing line.
+- After the board is locked, throwing starts once the light reads good.
+- **Why:** the first plan was a check before starting only. A light that goes bad half way through a session is just as harmful, so the marker is the core and the check stays.
+
+### Decision: what is measured, and the first levels
+`LightMeter` (`lib/vision/light_meter.dart`, pure Dart) uses the brightness frames throw detection already makes (no extra camera work), only the pixels inside the board's shape (`BoardShape`). Brightness is 0–255. The first levels (`LightLevels`, 2026-12-05) and their reasons:
+- **Mean** below `minMean` 50, or more than `maxDarkShare` 25% of the board at or below `darkLevel` 16: **Too dark**. The contrast-normalising fallback in ring finding was needed at half the brightness of a normal indoor frame (about 120 → 60) and failed below that.
+- **Glare:** more than `maxBrightShare` 10% of the board at or above `brightLevel` 250 (washed out).
+- **Flicker** above `maxFlicker` 4%: the board's mean moving 4% between frames, frame after frame (a knife moves it well under 1%).
+- **Ring contrast** below `minContrast` 30, or contrast ÷ grain below `minSignalToNoise` 8: **Rings hard to see**. Painted rings differ from bare wood by 60–90 levels in good light, and ring finding failed at half contrast. Motion detection treats 6 × the noise as a change, so the rings must stand clear of that.
+- **Contrast is the 80th minus the 20th percentile** of the board's brightness, not the 5th to 95th. The first version counted grain as contrast (σ 12 added 30 levels to a board's 85), so a grainy night picture passed.
+- **Grain** is a robust frame-to-frame noise (the median change, floored at 0.5).
+- **Priority** when more than one fails (`LightProblem`): tooDark, glare, flicker, ringsHardToSee.
+- **These are first values.** Task 2 sets them from real day and night footage; all current footage reads Good, so the fail side is unconfirmed until Mark's night footage arrives.
+
+### Decision: medians over 2 s, with holds
+- The numbers are medians over a 2 s window (at least 5 samples spanning 900 ms), from frames at least 60 ms apart (`minInterval`).
+- **Hysteresis:** a change of verdict must last: 1 s to turn bad (`holdBad`), 2 s to turn good (`holdGood`). So a passing shadow, or one noisy second, doesn't flap the marker.
+- **Why:** a marker that flickers between red and green is worse than none, and Ranked pauses on it.
+
+### Decision: only while the board is in view
+- `ThrowWatcher` measures the light only while the motion detector is watching or settling. While someone stands in front of the board (blocked), `boardInView: false` and the meter leaves those frames out.
+- **Why:** found in Task 2 on the Live test's Target 2. People collecting knives read "too dark" three times for a few seconds. Skipping frames out of view fixed it.
+
+### Decision: Ranked pauses, normal sessions warn
+`LightGate` (`lib/game/light_gate.dart`, pure Dart) holds the policy:
+- Before throwing: `checking`, then `ready` when good, or `poorLight` when not.
+- **Normal session:** `poorLight` offers **Throw anyway** (`throwAnyway`); later poor light is `poorLightWarning`: throws are still scored, the marker is red, "Scores may be wrong in this light."
+- **Ranked: 5 × 3 at 3 m:** no Throw anyway; poor light mid-session is `pausedForLight`: throw detection is held until the light is good again ("Ranked is paused…"), so posted scores stay fair.
+- **Why:** a normal session is practice and a thrower may have only a poor light; a ranked score goes on a public leaderboard.
+
+### Decision: a held watcher keeps measuring
+- `ThrowWatcher.held` (and `PlayBoardsWatcher.held`, for every board): the board is watched and the light measured, but no throw is reported. Releasing starts the motion detection afresh, so something that began while held isn't reported.
+- **Why:** the light has to be measured to know when it's good again. The watcher starts held and `LightCheck` releases it when `LightGate.detecting` is true.
+- **Two boards:** `PlayBoardsWatcher.light` is good only when every board's light is good; otherwise the first poor reading shows.
+- **Known limit:** released partway through a throw, the rest of it can be reported; a release needs the light to turn good within that half second. Left as it is.
+
+### Decision: Quick draw measures between rounds only
+- On the live Quick draw, once the boards are locked, held `PlayBoardsWatcher` measures the light between rounds; **Start** waits until the light is good, or Throw anyway. Once passed, the next round's check doesn't stop Start (poor light later shows red).
+- **Not during a round:** Quick draw looks at every frame then (60 fps, heat), so the light isn't measured; the marker keeps its last verdict.
+- `quickDrawLightCheckProvider` switches it on (on in the app, off in the screen tests whose grey recordings have no board).
+
+### Decision: advice that says only when no one is throwing
+- `lightAdvice` (what to do about each problem): anything that means going to the board (set lights up, shade it) says "only when no one is throwing".
+- **Why:** the phone sits beside the lane; the light advice must never invite someone to the board while others throw (Review Agent checklist 7).
+
+### Numbers for collecting readings
+- The calibration screen's debug status shows the light numbers (`lightStatusText`: mean, contrast, noise, S/N, dark and bright shares, flicker). `tool/light_report.dart` prints them over recorded footage (`dart run tool/light_report.dart`). Use both to gather Mark's night readings.
+
 ## Rounds and Scoring (Throw Detection, Task 5)
 
 **Decision:**
@@ -1205,6 +1261,25 @@ Each tone fades in and out over 5 ms so it doesn't click. Generated rather than 
 **Checked by** `test/game/start_signal_test.dart` (the schedule's times; the pauses are exactly 1.0–3.0 s in 0.2 s steps and a random schedule uses them all; a light and a beep each second, then the lights out with the go beep at the right moment and `goAt` on the camera's clock; watching from go − 1 s, once; Stop cancels).
 
 **Confirmed:** 2026-10-15 (built; Nigel's device check pending).
+
+## Calibration Knife (2026-12-06)
+
+**Requirement:** trustworthy scoring (reset plan → [[04-trustworthy-scoring-bar]]). **Story:** [[story-checkpoint-calibration-knife]]. Nigel's idea; tested in the simulator first (reset plan ticket [[13-calibration-knife]]).
+
+### Decision: the smallest knife comes from a knife in the bull
+- Before throwing, the thrower pushes a knife into the bull of each board, steps back, then takes it out. `measureCalibrationKnife` finds it: the connected changed shape reaching the bull's middle, at 4 × the board's own noise (at least 6 levels), compared with the empty board kept when the step started.
+- Thrown knives down to **40%** of its size (`KnifeCalibration.minShare`) then count as stuck, **never above** the usual floor (0.25% of the board), so a big calibration knife (in sun, with its shadow) changes nothing.
+- **Why:** slim knives going in straight are 20–50 px at the analysis size, under the usual ~50 px floor; in flat light they were scored as bounce-outs. Simulator: overcast, Mark's boards, slim knives 2 of 15 found → 15 of 15; wider knives 5 → 10 of 10; sun and dusk unchanged; no false throws in any scene.
+- **The prototype's other idea not taken:** a lower change threshold from the knife's contrast; it came out above the one already used, so it changed nothing.
+
+### Decision: how it's asked for
+- On Play and two-target Play, once the target is locked (`KnifeCalibrationPanel`); throwing starts when both the light check and the calibration knife allow it.
+- The step looks only at still frames (board in view), twice in a row 400 ms apart: in, then out. A shape over 6% of the board is someone at the board, not a knife.
+- Normal sessions: **Skip**. Ranked: required. Not seen within 45 s: says so, **Try again**.
+- **Asks again** after 1 hour, or when `LightReading.mean` moves 40% from its value at calibration: normal sessions keep scoring and are offered it; Ranked pauses detection until it's done.
+- Every line that sends someone to the board says "when no one is throwing" (Review Agent, checklist 7).
+- *Not chosen:* asking only in Ranked (slim knives are missed in every session); asking before the light check (the light decides whether throwing can start at all).
+- **Open:** checked only in the simulator; Mark's clips (each starts with a knife in each bull: [[Footage Request for Mark]]) are the real-footage check. The shadow and brightness ideas for scoring remain prototype work.
 
 ## Quick Draw: the Live Duel and the Result (2026-10-15)
 

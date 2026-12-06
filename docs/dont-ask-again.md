@@ -71,6 +71,11 @@ The same goes for signing (Xcode's *Signing & Capabilities*, with Claude explain
 **Why:** throwers don't think of themselves as playing a game.
 **Confirmed:** 2026-10-23 (Nigel, app-design story; [[Brand and Voice]]).
 
+## Dart changes: commit and push
+**Settled answer:** Commit and push Dart/Flutter changes once the tests pass and analyze is clean; no need to leave them unstaged for Nigel to test first. Docs stay unstaged as before.
+**Why:** the unstaged rule came from WhereWillWeVisit, where each frontend push rebuilt the backend. The Thrower phone app isn't built by Amplify Hosting, so that pain doesn't apply.
+**Confirmed:** 2026-12-06.
+
 ---
 
 *Add new entries above this line as they come up. Keep each entry to a few lines — link to `working-with-nigel.md` or another doc for full detail rather than duplicating it here.*

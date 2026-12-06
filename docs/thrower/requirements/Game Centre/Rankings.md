@@ -60,7 +60,7 @@ Players are ranked against throwers across the UK and further: **daily**, **week
 
 ## Open Questions
 - **What is ranked:** a game's total (per game length: 3, 5 or 9 rounds), an average per throw, Quick draw times and wins, or several tables?
-- **Fairness:** throwers' boards, distances and lighting differ, and the phone scores the throw. Should ranked games need a standard setup (KATTA distance, board size, a calibrated target)?
+- **Fairness:** throwers' boards, distances and lighting differ, and the phone scores the throw. Should ranked games need a standard setup (KATTA distance, board size, a calibrated target)? Lighting is partly answered (2026-12-06): Ranked has no Throw anyway and pauses throw detection while the light is poor ([[Light Check]]).
 - **Trust:** answered for the first step (strict mode, full games only, 3 m on the thrower's word). Still open: is video evidence needed for top places?
 - **Periods:** whose day/week/month (UK time, or each player's own)? Best game in the period, or a total?
 - **Groups:** everyone, or by country, region, club, age or level?
