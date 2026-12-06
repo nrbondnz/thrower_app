@@ -1,3 +1,4 @@
+import '../vision/knife_calibration.dart';
 import '../vision/motion_detector.dart';
 import '../vision/target_calibration.dart';
 import '../vision/throw_classifier.dart';
@@ -24,13 +25,20 @@ class ThrowTracker {
   final _knives = <(int, NewObject)>[];
   var _nextId = 0;
 
+  /// What the calibration knife showed (story-checkpoint-calibration-knife):
+  /// from then on, stuck knives down to its [KnifeCalibration.minArea] count.
+  KnifeCalibration? knife;
+
   /// Ids of the knives currently in the board.
   List<int> get knifeIds => [for (final (id, _) in _knives) id];
 
   /// The outcome of [episode], and the knife it concerns: a new id for a
   /// stuck knife, or the id of the knife that fell out.
   (ThrowOutcome, int?) onEpisode(MotionEpisode episode) {
-    var outcome = classifyThrow(episode, calibration, knownKnives: [for (final (_, shape) in _knives) shape]);
+    final knife = this.knife;
+    var outcome = classifyThrow(episode, calibration,
+        knownKnives: [for (final (_, shape) in _knives) shape],
+        knifeMinArea: knife != null && episode.after?.width == knife.frameWidth ? knife.minArea : null);
     final visitEnded = _visitEnded;
     if (visitEnded != null &&
         episode.start - visitEnded < visitCooldown &&

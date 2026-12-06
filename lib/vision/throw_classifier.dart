@@ -143,6 +143,7 @@ ThrowOutcome classifyThrow(
   double maxKnifeShare = 0.06,
   double searchMargin = 1.5,
   double fellOutOverlap = 0.5,
+  double? knifeMinArea,
 }) {
   if (episode.acceptedNewScene) return const ThrowOutcome(ThrowOutcomeKind.sceneChanged);
   final shape = episode.peakShape, area = episode.peakArea;
@@ -167,7 +168,7 @@ ThrowOutcome classifyThrow(
   final object = findNewObject(before, after, calibration, threshold: threshold, searchMargin: searchMargin);
   if (object == null ||
       object.thickness < 2 ||
-      object.area < minKnifeArea(calibration, after.width, minKnifeShare: minKnifeShare) ||
+      object.area < (knifeMinArea ?? minKnifeArea(calibration, after.width, minKnifeShare: minKnifeShare)) ||
       object.area > minKnifeArea(calibration, after.width, minKnifeShare: maxKnifeShare)) {
     return nothingNew;
   }
