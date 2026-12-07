@@ -56,7 +56,10 @@ class KnifeCalibration {
 /// pixels that changed between [emptyBoard] and [withKnife] that reaches the
 /// bull's middle. The app knows where the knife is, so it looks far more
 /// sensitively than for a thrown knife: just above the board's own noise.
-/// Null when there is nothing there, or it doesn't stand out from the noise.
+/// Null when there is nothing there, or it doesn't stand out from the noise,
+/// or it's smaller than [minShapeArea]: an 8–9 px speck of noise was taken
+/// for the knife on a simulated board (reset plan ticket 14, finding 7); a
+/// knife pushed into the bull is several times that.
 KnifeCalibration? measureCalibrationKnife(
   LumaImage emptyBoard,
   LumaImage withKnife,
@@ -64,7 +67,7 @@ KnifeCalibration? measureCalibrationKnife(
   double searchReach = 0.45,
   double bullReach = 0.12,
   int minThreshold = 6,
-  int minShapeArea = 8,
+  int minShapeArea = 16,
 }) {
   final before = emptyBoard, after = withKnife;
   final w = after.width, h = after.height;

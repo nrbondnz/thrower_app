@@ -248,11 +248,6 @@ const knownMismatches = <String, String>{
       'with or without the calibration knife and with every frame seen, so '
       "Player 1 wins outright instead of on score. Throw detection doesn't see the knife "
       '(reset plan ticket 14-quick-draw-simulation-findings, finding 1).',
-  'same-frame/morning': "The calibration knife never finishes on one board: before the knife comes in, a 8-9 px "
-      'noise blob there is taken for the knife (a thrown knife is only checked against a largest size, '
-      'there is no smallest), and "taken out" then never holds for 2 sightings in a row because the blob '
-      'comes and goes. The camera is in order (knife_out has played). A detector finding, not a camera one: '
-      'reset plan ticket 14-quick-draw-simulation-findings, finding 7.',
 };
 
 /// Plays every simulated Quick draw scene (3 scenes × 4 suns) through the
@@ -263,7 +258,13 @@ const knownMismatches = <String, String>{
 /// without the calibration knife, to show what it's for (printed, not
 /// checked).
 void main() {
-  final index = SimulationIndex.parse(File('assets/simulation/index.json').readAsStringSync());
+  final all = SimulationIndex.parse(File('assets/simulation/index.json').readAsStringSync());
+  // Quick draw scenes only (they have a throwing part); Play's round scenes
+  // are tested on their own.
+  final scenes = [
+    for (final s in all.scenes)
+      if (File('assets/simulation/${s.id}/${s.suns.first}/throwing.tfrm').existsSync()) s,
+  ];
   final summary = <String>[];
   final total = Stopwatch();
   late DebugPrintCallback shown;
@@ -278,14 +279,14 @@ void main() {
         shown('    $message', wrapWidth: wrapWidth);
       }
     };
-    for (final info in index.scenes) {
+    for (final info in scenes) {
       for (final sun in info.suns) {
         final pack = FramePack.parse(await readFromDisk('${info.id}/$sun/${ScenePart.throwing.fileName}'));
         (_throwingFrames[info.id] ??= {})[sun] = pack.frameCount;
       }
     }
     // How fast the test's decoder is, against the scenes' 30 fps.
-    final pack = FramePack.parse(await readFromDisk('${index.scenes.first.id}/${index.scenes.first.suns.first}/still.tfrm'));
+    final pack = FramePack.parse(await readFromDisk('${scenes.first.id}/${scenes.first.suns.first}/still.tfrm'));
     final sw = Stopwatch()..start();
     for (var i = 0; i < 10; i++) {
       await decodeFramePureDart(pack.jpeg(i % pack.frameCount));
@@ -300,7 +301,7 @@ void main() {
     summary.forEach(print);
   });
 
-  for (final info in index.scenes) {
+  for (final info in scenes) {
     for (final sun in info.suns) {
       final name = '${info.id}/$sun';
       test('$name with the calibration knife: the result matches the answer key', () async {

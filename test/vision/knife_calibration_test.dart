@@ -74,6 +74,10 @@ void main() {
       expect(k.frameWidth, size);
     });
 
+    test('a speck of noise in the bull (3 × 3 px) is not a knife: null', () {
+      expect(measureCalibrationKnife(board(), withKnife(board(), w: 3, h: 3), calibration), isNull);
+    });
+
     test('nothing in the bull: null', () {
       expect(measureCalibrationKnife(empty, board(seed: 2), calibration), isNull);
     });
