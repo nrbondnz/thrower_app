@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thrower_app/camera/simulated_scene.dart';
 
@@ -88,6 +90,66 @@ void main() {
 
     test('not JSON is refused', () {
       expect(() => SimulationIndex.parse('nope'), throwsFormatException);
+    });
+  });
+
+  group('round scenes (Play, Task 7)', () {
+    SimulatedScene real(String id, String sun) =>
+        SimulatedScene.parse(File('assets/simulation/$id/$sun/scene.json').readAsStringSync());
+
+    test('index.json says each scene\'s kind; Quick draw when it says none', () {
+      final index = SimulationIndex.parse(File('assets/simulation/index.json').readAsStringSync());
+      expect({for (final s in index.scenes) s.id: s.kind}, {
+        'clear-winner': SimulationKind.quickDraw,
+        'same-frame': SimulationKind.quickDraw,
+        'bounce-out': SimulationKind.quickDraw,
+        'solo': SimulationKind.solo,
+        'turns': SimulationKind.turns,
+        'two-boards': SimulationKind.twoBoards,
+      });
+      final noKind = SimulationSceneInfo.fromJson({'id': 'x', 'name': 'X', 'suns': ['morning']});
+      expect(noKind.kind, SimulationKind.quickDraw);
+    });
+
+    test('an unknown kind is refused', () {
+      expect(() => SimulationSceneInfo.fromJson({'id': 'x', 'name': 'X', 'suns': ['morning'], 'kind': 'darts'}),
+          throwsFormatException);
+    });
+
+    test('solo: one player, 3 knives a round, each round\'s throws in order', () {
+      final scene = real('solo', 'morning');
+      expect((scene.kind, scene.players, scene.throwsPerRound, scene.boards.length), (SimulationKind.solo, 1, 3, 1));
+      expect(scene.rounds.map((r) => r.part), ['round_1', 'round_2', 'round_3']);
+      expect([for (final t in scene.rounds.first.throws) t.score], [3, 5, 2]);
+      expect(scene.rounds.first.throws.first.at, const Duration(milliseconds: 533));
+      final bounce = scene.rounds[1].throws[1];
+      expect((bounce.stuck, bounce.score), (false, 0), reason: 'round 2\'s bounce-out');
+      expect(scene.throws, isEmpty, reason: 'no Quick draw throws');
+      expect(scene.winner, isNull);
+    });
+
+    test('turns: each player\'s knives, Player 1 first', () {
+      final round = real('turns', 'morning').rounds.first;
+      expect([for (final t in round.throwsOf(0)) t.score], [3, 5, 2]);
+      expect([for (final t in round.throwsOf(1)) t.score], [4, 3, 1]);
+    });
+
+    test('two boards: a board each', () {
+      final scene = real('two-boards', 'morning');
+      expect(scene.boards.length, 2);
+      expect({for (final t in scene.rounds.first.throws) (t.player, t.board)}, {(0, 0), (1, 1)});
+    });
+
+    test('a Quick draw scene still reads as before', () {
+      final scene = real('clear-winner', 'morning');
+      expect((scene.kind, scene.rounds.length, scene.throws.length), (SimulationKind.quickDraw, 0, 2));
+    });
+
+    test('a round scene with no rounds is refused', () {
+      expect(
+          () => SimulatedScene.parse('{"version": 1, "id": "solo", "kind": "solo", "sun": "morning", "fps": 15, '
+              '"width": 320, "height": 320, "players": 1, "throwsPerRound": 3, "boards": [], "rounds": []}'),
+          throwsFormatException);
     });
   });
 }

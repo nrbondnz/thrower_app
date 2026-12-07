@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "id": "solo",
+  "kind": "solo",
+  "sun": "midday",
+  "fps": 15,
+  "width": 320,
+  "height": 320,
+  "players": 1,
+  "throwsPerRound": 3,
+  "boards": [
+    {
+      "player": 0,
+      "centre": [158.1, 160.4],
+      "outerRadii": [72.0, 70.1],
+      "angleDeg": 57.55,
+      "bull": [159.5, 159.5]
+    }
+  ],
+  "calibration": [
+    {
+      "player": 0,
+      "board": 0,
+      "placedAtMs": 800,
+      "removedAtMs": 800,
+      "knife": {
+        "kind": "wide",
+        "widthMm": 26,
+        "straight": true
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "part": "round_1",
+      "frames": 104,
+      "throws": [
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 533,
+          "stuck": true,
+          "score": 3,
+          "entry": [128.8, 177.2],
+          "knife": {
+            "kind": "wide",
+            "widthMm": 26,
+            "straight": false
+          }
+        },
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 2133,
+          "stuck": true,
+          "score": 5,
+          "entry": [162.9, 153.4],
+          "knife": {
+            "kind": "slim",
+            "widthMm": 16,
+            "straight": true
+          }
+        },
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 3533,
+          "stuck": true,
+          "score": 2,
+          "entry": [202.3, 184.8],
+          "knife": {
+            "kind": "wide",
+            "widthMm": 26,
+            "straight": false
+          }
+        }
+      ],
+      "collections": [
+        {
+          "player": 0,
+          "board": 0,
+          "startedAtMs": 4333,
+          "lastKnifeOutAtMs": 6000,
+          "collectedAtMs": 6667
+        }
+      ],
+      "collectedAtMs": 6667
+    },
+    {
+      "round": 2,
+      "part": "round_2",
+      "frames": 98,
+      "throws": [
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 533,
+          "stuck": true,
+          "score": 4,
+          "entry": [148.7, 140.8],
+          "knife": {
+            "kind": "slim",
+            "widthMm": 16,
+            "straight": true
+          }
+        },
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 2000,
+          "stuck": false,
+          "score": 0,
+          "entry": [161.3, 169.3],
+          "knife": {
+            "kind": "wide",
+            "widthMm": 26,
+            "straight": false
+          }
+        },
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 3667,
+          "stuck": true,
+          "score": 1,
+          "entry": [217.7, 138.6],
+          "knife": {
+            "kind": "wide",
+            "widthMm": 26,
+            "straight": false
+          }
+        }
+      ],
+      "collections": [
+        {
+          "player": 0,
+          "board": 0,
+          "startedAtMs": 4467,
+          "lastKnifeOutAtMs": 5667,
+          "collectedAtMs": 6267
+        }
+      ],
+      "collectedAtMs": 6267
+    },
+    {
+      "round": 3,
+      "part": "round_3",
+      "frames": 102,
+      "throws": [
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 533,
+          "stuck": true,
+          "score": 4,
+          "entry": [170.3, 178.2],
+          "knife": {
+            "kind": "wide",
+            "widthMm": 26,
+            "straight": false
+          }
+        },
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 2000,
+          "stuck": true,
+          "score": 3,
+          "entry": [128.5, 141.2],
+          "knife": {
+            "kind": "slim",
+            "widthMm": 16,
+            "straight": true
+          }
+        },
+        {
+          "player": 0,
+          "board": 0,
+          "atMs": 3400,
+          "stuck": true,
+          "score": 2,
+          "entry": [196.3, 128.3],
+          "knife": {
+            "kind": "wide",
+            "widthMm": 26,
+            "straight": false
+          }
+        }
+      ],
+      "collections": [
+        {
+          "player": 0,
+          "board": 0,
+          "startedAtMs": 4200,
+          "lastKnifeOutAtMs": 5867,
+          "collectedAtMs": 6533
+        }
+      ],
+      "collectedAtMs": 6533
+    }
+  ]
+}

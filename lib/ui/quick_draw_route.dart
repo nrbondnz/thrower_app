@@ -13,10 +13,8 @@ import 'simulation_scene_picker.dart';
 /// nothing. The screen itself is the same either way.
 Future<void> openLiveQuickDraw(BuildContext context, WidgetRef ref) async {
   if (ref.read(simulationOnProvider)) {
-    final scenes = ref.read(simulationIndexProvider).value?.scenes ?? const [];
-    final scene = await Navigator.of(context).push<SimulationSceneInfo>(
-      MaterialPageRoute(builder: (_) => SimulationScenePicker(scenes: scenes)),
-    );
+    final scene =
+        await chooseSimulationScene(context, ref.read(simulationIndexProvider).value, SimulationKind.quickDraw);
     if (scene == null || !context.mounted) return;
     ref.read(simulationSceneProvider.notifier).choose(scene);
   }

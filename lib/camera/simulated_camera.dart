@@ -30,12 +30,23 @@ enum ScenePart {
   /// From the start signal's "go" (its first frame): both throwers throw.
   throwing('throwing'),
 
+  /// A round scene's round (`round_1.tfrm` … `round_N.tfrm`, which one the
+  /// camera knows): the knives thrown, then collected, from empty boards to
+  /// empty boards.
+  round('round'),
+
   /// The boards after the throws, no one in view.
   end('end', loops: true);
 
+  /// A Quick draw scene's parts.
+  static const quickDraw = [still, knifeIn, knifeHeld, knifeOut, throwing, end];
+
+  /// A round scene's parts, besides its rounds.
+  static const roundScene = [still, knifeIn, knifeHeld, knifeOut, end];
+
   const ScenePart(this.file, {this.loops = false});
 
-  /// The part's file name, without `.tfrm`.
+  /// The part's file name, without `.tfrm` (a round's is `round_N`).
   final String file;
 
   /// Loops until a cue; otherwise plays once, then [next].
@@ -64,10 +75,13 @@ Future<Uint8List> readSimulationAsset(String path) async {
 
 /// The frame on show, for the preview.
 class SimulatedFrame {
-  const SimulatedFrame(this.part, this.index, this.image);
+  const SimulatedFrame(this.part, this.index, this.image, {this.round = 0});
 
   final ScenePart part;
   final int index;
+
+  /// Which round (from 0) when [part] is [ScenePart.round].
+  final int round;
 
   /// Owned by the camera and disposed when the next frame replaces it (as
   /// [RecordedFrame.image]). Null when the decoder makes no image (tests).
@@ -84,7 +98,9 @@ class SimulatedFrame {
 /// - [placeKnife]: from `still`, play `knife_in`, then loop `knife_held`;
 /// - [removeKnife]: from `knife_held`, play `knife_out`, then loop `still`;
 /// - [go]: play `throwing` from its first frame, then loop `end`;
-/// - [reset]: back to looping `still`.
+/// - [play] (a round scene): play `round_1`, loop `still` for the [roundGap],
+///   play `round_2`, and so on, then loop `end`;
+/// - [reset]: back to looping `still` (and to round 1).
 ///
 /// A cue that comes while a part is playing once waits for it to finish,
 /// except [go] and [reset], which act at once. The knife cues then wait the
@@ -100,6 +116,7 @@ class SimulatedFrame {
 class SimulatedCamera implements TargetCamera {
   SimulatedCamera(
     Map<ScenePart, FramePack> parts, {
+    List<FramePack> rounds = const [],
     required this.scene,
     String? name,
     PlaybackClock? clock,
@@ -109,14 +126,22 @@ class SimulatedCamera implements TargetCamera {
     this.framePause = const Duration(milliseconds: 4),
   })  : _everyFrame = everyFrame,
         name = name ?? scene.id,
-        _parts = Map.of(parts),
+        _parts = Map.of(parts)..remove(ScenePart.round),
+        _rounds = List.of(rounds),
         _now = everyFrame ? (() => Duration.zero) : (clock ?? _systemClock()) {
     final first = _parts[ScenePart.still];
-    for (final p in ScenePart.values) {
+    final roundScene = scene.kind.rounds;
+    if (roundScene && _rounds.isEmpty) throw FormatException('Scene ${scene.id}/${scene.sun}: no rounds');
+    for (final p in roundScene ? ScenePart.roundScene : ScenePart.quickDraw) {
       final pack = _parts[p];
       if (pack == null) throw FormatException('Scene ${scene.id}/${scene.sun}: no ${p.fileName}');
       if (pack.width != first!.width || pack.height != first.height || pack.fps != first.fps) {
         throw FormatException('Scene ${scene.id}/${scene.sun}: ${p.fileName} differs in size or frame rate');
+      }
+    }
+    for (final (i, pack) in _rounds.indexed) {
+      if (pack.width != first!.width || pack.height != first.height || pack.fps != first.fps) {
+        throw FormatException('Scene ${scene.id}/${scene.sun}: round ${i + 1} differs in size or frame rate');
       }
     }
     fps = first!.fps;
@@ -140,6 +165,11 @@ class SimulatedCamera implements TargetCamera {
   /// keeps the next still picture as the empty board, so the knife can't
   /// come in at once.
   static const knifeWalkUp = Duration(milliseconds: 1500);
+
+  /// The empty boards between two rounds of a round scene (the throwers
+  /// walking back to their lines); the scenes need at least 0.5 s for the
+  /// boards to settle.
+  static const roundGap = Duration(seconds: 3);
 
   /// Every-frame mode (tests): the clock is the scene's own, moving one frame
   /// at a time, and the next frame is only asked for once the last has been
@@ -177,9 +207,12 @@ class SimulatedCamera implements TargetCamera {
       Duration framePause = const Duration(milliseconds: 4)}) async {
     final folder = '${info.id}/$sun';
     final scene = SimulatedScene.parse(utf8.decode(await read('$folder/scene.json')));
-    final packs = await Future.wait([for (final p in ScenePart.values) read('$folder/${p.fileName}')]);
+    final parts = scene.kind.rounds ? ScenePart.roundScene : ScenePart.quickDraw;
+    final packs = await Future.wait([for (final p in parts) read('$folder/${p.fileName}')]);
+    final rounds = await Future.wait([for (final r in scene.rounds) read('$folder/${r.part}.tfrm')]);
     return SimulatedCamera(
-      {for (final (i, p) in ScenePart.values.indexed) p: FramePack.parse(packs[i])},
+      {for (final (i, p) in parts.indexed) p: FramePack.parse(packs[i])},
+      rounds: [for (final r in rounds) FramePack.parse(r)],
       scene: scene,
       name: info.name,
       decoder: decoder,
@@ -194,6 +227,9 @@ class SimulatedCamera implements TargetCamera {
   /// The scene's name, for the preview.
   final String name;
   final Map<ScenePart, FramePack> _parts;
+
+  /// A round scene's rounds, in order.
+  final List<FramePack> _rounds;
   PlaybackClock _now;
 
   /// Turns each frame's JPEG into pixels ([decodeFrameNatively] in the app).
@@ -219,6 +255,17 @@ class SimulatedCamera implements TargetCamera {
 
   /// A knife cue, to start its part at the time ([knifeWalkUp] after the cue).
   ({_Cue cue, Duration at})? _due;
+
+  /// The round playing, or the next to play (from 0).
+  var _round = 0;
+
+  /// When the next round starts, while `still` loops between two rounds.
+  Duration? _gapEnds;
+
+  /// Which round is playing (from 0) or comes next.
+  int get round => _round;
+
+  FramePack _pack(ScenePart p, int round) => p == ScenePart.round ? _rounds[round] : _parts[p]!;
 
   Uint8List? _bgra;
   _Want? _shown, _decoding, _queued, _delivered;
@@ -254,8 +301,12 @@ class SimulatedCamera implements TargetCamera {
   /// The start signal's "go": the throws start now.
   void go() => _cue(_Cue.go);
 
-  /// Empty boards again, for the next round.
+  /// Empty boards again, for the next round (or, for a round scene, from
+  /// round 1 again).
   void reset() => _cue(_Cue.reset);
+
+  /// A round scene: throwing may start; the rounds play by themselves.
+  void play() => _cue(_Cue.play);
 
   void _cue(_Cue cue) {
     if (_disposed) return;
@@ -263,13 +314,22 @@ class SimulatedCamera implements TargetCamera {
     _finishParts(now);
     switch (cue) {
       case _Cue.go:
+        if (!_parts.containsKey(ScenePart.throwing)) break;
         _waiting.clear();
         _due = null;
         _start(ScenePart.throwing, now);
       case _Cue.reset:
         _waiting.clear();
         _due = null;
+        _gapEnds = null;
+        _round = 0;
         _start(ScenePart.still, now);
+      case _Cue.play:
+        if (part.value.loops) {
+          _startRound(now);
+        } else if (part.value != ScenePart.round) {
+          _waiting.add(cue);
+        }
       case _Cue.placeKnife || _Cue.removeKnife:
         if (part.value.loops) {
           _schedule(cue, now);
@@ -283,10 +343,27 @@ class SimulatedCamera implements TargetCamera {
   /// Plans the knife [cue] [knifeWalkUp] after [at], if it fits the looping
   /// part on show (the part keeps looping until then).
   void _schedule(_Cue cue, Duration at) {
+    if (cue == _Cue.play) {
+      _startRound(at);
+      return;
+    }
     if (_due != null) return;
     final fits = (cue == _Cue.placeKnife && part.value == ScenePart.still) ||
         (cue == _Cue.removeKnife && part.value == ScenePart.knifeHeld);
-    if (fits) _due = (cue: cue, at: at + knifeWalkUp);
+    if (fits) {
+      _due = (cue: cue, at: at + knifeWalkUp);
+      // A knife asked for between rounds (the light changed): the rounds
+      // wait, and the next play carries on from the next round.
+      _gapEnds = null;
+    }
+  }
+
+  /// [play] at [at]: the next round starts now, if the empty boards are
+  /// looping with no round, knife or gap pending, and rounds are left.
+  void _startRound(Duration at) {
+    if (_rounds.isEmpty || part.value != ScenePart.still || _due != null || _gapEnds != null) return;
+    if (_round >= _rounds.length) return;
+    _start(ScenePart.round, at);
   }
 
   /// Starts the part [cue] leads to from the looping part on show, if it
@@ -313,15 +390,31 @@ class SimulatedCamera implements TargetCamera {
   void _finishParts(Duration now) {
     while (true) {
       if (part.value.loops) {
+        final gap = _gapEnds;
+        if (gap != null && now >= gap) {
+          _gapEnds = null;
+          _start(ScenePart.round, gap);
+          continue;
+        }
         final due = _due;
         if (due == null || now < due.at) return;
         _due = null;
         _apply(due.cue, due.at);
         continue;
       }
-      final ends = _partStart + _parts[part.value]!.duration;
+      final ends = _partStart + _pack(part.value, _round).duration;
       if (now < ends) return;
-      _start(part.value.next!, ends);
+      if (part.value == ScenePart.round) {
+        _round++;
+        if (_round < _rounds.length) {
+          _start(ScenePart.still, ends);
+          _gapEnds = ends + roundGap;
+        } else {
+          _start(ScenePart.end, ends);
+        }
+      } else {
+        _start(part.value.next!, ends);
+      }
       while (_waiting.isNotEmpty && part.value.loops) {
         _schedule(_waiting.removeAt(0), ends);
       }
@@ -336,13 +429,13 @@ class SimulatedCamera implements TargetCamera {
     final now = _now();
     _finishParts(now);
     final p = part.value;
-    final pack = _parts[p]!;
+    final pack = _pack(p, _round);
     // The nearest frame (as RecordedCamera.tick): ticks come every 1 / fps
     // seconds, give or take timer jitter.
     final n = math.max(0, ((now - _partStart).inMicroseconds * fps + 500000) ~/ 1000000);
     // Played once, it holds its last frame until the next part starts.
     final frame = p.loops ? n : math.min(n, pack.frameCount - 1);
-    _request(_Want(p, frame % pack.frameCount, _serial, frame,
+    _request(_Want(p, p == ScenePart.round ? _round : 0, frame % pack.frameCount, _serial, frame,
         _partStart + Duration(microseconds: frame * 1000000 ~/ fps)));
   }
 
@@ -359,7 +452,7 @@ class SimulatedCamera implements TargetCamera {
     }
     _decoding = want;
     _queued = null;
-    decoder(_parts[want.part]!.jpeg(want.index)).then(
+    decoder(_pack(want.part, want.round).jpeg(want.index)).then(
       (decoded) => _decoded(want, decoded),
       onError: (Object e, StackTrace s) {
         _decoding = null;
@@ -378,7 +471,7 @@ class SimulatedCamera implements TargetCamera {
       _bgra = decoded.bgra;
       _shown = want;
       final previous = current.value?.image;
-      current.value = SimulatedFrame(want.part, want.index, decoded.image);
+      current.value = SimulatedFrame(want.part, want.index, decoded.image, round: want.round);
       previous?.dispose();
       _deliver(want);
     }
@@ -422,20 +515,21 @@ class SimulatedCamera implements TargetCamera {
   }
 }
 
-enum _Cue { placeKnife, removeKnife, go, reset }
+enum _Cue { placeKnife, removeKnife, go, reset, play }
 
-/// A frame wanted: which picture ([part], [index]), which moment of the
+/// A frame wanted: which picture ([part], its [round], [index]), which moment of the
 /// scene ([serial]: the part's start; [frame]: frames since then, counting
 /// on through loops), and when that moment was ([at]).
 class _Want {
-  const _Want(this.part, this.index, this.serial, this.frame, this.at);
+  const _Want(this.part, this.round, this.index, this.serial, this.frame, this.at);
 
   final ScenePart part;
+  final int round;
   final int index;
   final int serial;
   final int frame;
   final Duration at;
 
-  bool samePicture(_Want o) => part == o.part && index == o.index;
+  bool samePicture(_Want o) => part == o.part && round == o.round && index == o.index;
   bool sameMoment(_Want o) => serial == o.serial && frame == o.frame;
 }

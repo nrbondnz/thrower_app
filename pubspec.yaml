@@ -120,6 +120,44 @@ flutter:
     - path: assets/simulation/bounce-out/overcast/
       flavors:
         - beta
+    # Play's round scenes (Task 7; ~41 MB more, beta only; rendered by
+    # prototype/simulator play.py): one player, two taking turns, two boards.
+    - path: assets/simulation/solo/morning/
+      flavors:
+        - beta
+    - path: assets/simulation/solo/midday/
+      flavors:
+        - beta
+    - path: assets/simulation/solo/afternoon/
+      flavors:
+        - beta
+    - path: assets/simulation/solo/overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/turns/morning/
+      flavors:
+        - beta
+    - path: assets/simulation/turns/midday/
+      flavors:
+        - beta
+    - path: assets/simulation/turns/afternoon/
+      flavors:
+        - beta
+    - path: assets/simulation/turns/overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/two-boards/morning/
+      flavors:
+        - beta
+    - path: assets/simulation/two-boards/midday/
+      flavors:
+        - beta
+    - path: assets/simulation/two-boards/afternoon/
+      flavors:
+        - beta
+    - path: assets/simulation/two-boards/overcast/
+      flavors:
+        - beta
     # Quick draw's start signal and result chime (~60 KB; tool/make_signal_sounds.dart).
     - assets/sounds/
     # The deployed backend's settings (amplify_outputs.json), generated per

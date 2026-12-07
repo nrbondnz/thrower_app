@@ -19,8 +19,14 @@ enum SessionCue {
   go,
 
   /// Back to empty boards, ready for the next round (Quick draw's
-  /// **Next round**).
+  /// **Next round**), or a new session (Play's **New game** and **Reset
+  /// game**).
   reset,
+
+  /// Play: throwing may start (the light check and the calibration knife
+  /// are both done). Published each time throwing is allowed again; a
+  /// listener ignores it while throwing is going on.
+  play,
 }
 
 /// The app's one channel of [SessionCue]s (`sessionCuesProvider`): screens

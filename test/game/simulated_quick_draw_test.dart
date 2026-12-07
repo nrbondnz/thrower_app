@@ -259,11 +259,11 @@ const knownMismatches = <String, String>{
 /// checked).
 void main() {
   final all = SimulationIndex.parse(File('assets/simulation/index.json').readAsStringSync());
-  // Quick draw scenes only (they have a throwing part); Play's round scenes
-  // are tested on their own.
+  // Quick draw scenes only; Play's round scenes are tested on their own
+  // (simulated_play_test.dart).
   final scenes = [
     for (final s in all.scenes)
-      if (File('assets/simulation/${s.id}/${s.suns.first}/throwing.tfrm').existsSync()) s,
+      if (s.kind == SimulationKind.quickDraw) s,
   ];
   final summary = <String>[];
   final total = Stopwatch();

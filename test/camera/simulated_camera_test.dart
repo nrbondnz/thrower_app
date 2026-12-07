@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -18,8 +19,50 @@ Future<Uint8List> readFixture(String path) => File('test/fixtures/simulation/$pa
 /// The fixture's scene, built in memory, with every part's frames as in
 /// [partGreys] unless [greys] says otherwise.
 Map<ScenePart, FramePack> fixtureParts({Map<String, List<int>> greys = const {}}) => {
-      for (final p in ScenePart.values) p: FramePack.parse(partPack(greys[p.file] ?? partGreys[p.file]!)),
+      for (final p in ScenePart.quickDraw) p: FramePack.parse(partPack(greys[p.file] ?? partGreys[p.file]!)),
     };
+
+/// A round scene's rounds (Task 7): each 3 frames, greys well apart from
+/// [partGreys].
+const roundGreys = [
+  [160, 165, 170],
+  [195, 200, 205],
+];
+
+/// A round scene in memory: [partGreys]' parts but `throwing`, and
+/// [roundGreys]' rounds.
+SimulatedScene roundScene() => SimulatedScene.parse(jsonEncode({
+      'version': 1,
+      'id': 'solo',
+      'kind': 'solo',
+      'sun': 'morning',
+      'fps': fixtureFps,
+      'width': fixtureWidth,
+      'height': fixtureHeight,
+      'players': 1,
+      'throwsPerRound': 1,
+      'boards': [
+        {'player': 0, 'centre': [4.0, 3.0], 'outerRadii': [1.5, 1.2], 'angleDeg': 0.0},
+      ],
+      'calibration': [],
+      'rounds': [
+        for (final (i, g) in roundGreys.indexed)
+          {
+            'round': i + 1,
+            'part': 'round_${i + 1}',
+            'frames': g.length,
+            'throws': [
+              {'player': 0, 'board': 0, 'atMs': 100, 'stuck': true, 'score': 3 + i},
+            ],
+          },
+      ],
+    }));
+
+Map<ScenePart, FramePack> roundSceneParts() => {
+      for (final p in ScenePart.roundScene) p: FramePack.parse(partPack(partGreys[p.file]!)),
+    };
+
+List<FramePack> roundPacks() => [for (final g in roundGreys) FramePack.parse(partPack(g))];
 
 final fixtureScene = SimulatedScene.parse(sceneJson('morning'));
 
@@ -260,7 +303,164 @@ void main() {
       expect(loaded.name, 'Clear winner');
       expect(loaded.fps, fixtureFps);
       expect(asked, containsAll(['clear-winner/midday/scene.json', 'clear-winner/midday/throwing.tfrm']));
-      expect(asked, hasLength(ScenePart.values.length + 1));
+      expect(asked, hasLength(ScenePart.quickDraw.length + 1));
+    });
+  });
+
+  group('a round scene (Play, Task 7)', () {
+    late SimulatedCamera rounds;
+    late List<CameraFrame> got;
+
+    setUp(() async {
+      now = Duration.zero;
+      rounds = SimulatedCamera(roundSceneParts(),
+          rounds: roundPacks(), scene: roundScene(), clock: () => now, autoTick: false, decoder: decodeFramePureDart);
+      got = [];
+      rounds.frames().listen(got.add);
+      await pumpEventQueue();
+    });
+    tearDown(() => rounds.dispose());
+
+    Future<void> roundAt(int ms) async {
+      now = Duration(milliseconds: ms);
+      rounds.tick();
+      await pumpEventQueue();
+      rounds.tick();
+      await pumpEventQueue();
+    }
+
+    Future<void> roundTo(int toMs) async {
+      for (var t = now.inMilliseconds + 100; t <= toMs; t += 100) {
+        await roundAt(t);
+      }
+    }
+
+    /// The delivered greys, each the nearest of the fixture's.
+    List<int> roundGreysGot() {
+      final all = [...partGreys.values.expand((g) => g), ...roundGreys.expand((g) => g)];
+      return [
+        for (final f in got)
+          all.reduce((a, b) => (greyOf(f) - a).abs() <= (greyOf(f) - b).abs() ? a : b),
+      ];
+    }
+
+    test('loads with no throwing part', () {
+      expect(rounds.part.value, ScenePart.still);
+      expect(rounds.scene.rounds, hasLength(2));
+    });
+
+    test('play: round 1 at once, the round gap on the empty boards, round 2, then the end loops', () async {
+      await roundAt(100);
+      got.clear();
+      rounds.play();
+      await pumpEventQueue();
+      await roundTo(400);
+      expect(roundGreysGot(), [160, 165, 170, 20], reason: 'round_1 from its first frame, at once, then still');
+      expect(rounds.part.value, ScenePart.still, reason: 'the gap after round 1');
+      got.clear();
+      // Round 1 ended at 400 ms; the gap runs to 3400 ms.
+      await roundTo(3300);
+      expect(rounds.part.value, ScenePart.still);
+      expect(roundGreysGot().toSet(), {20, 30}, reason: 'the empty boards between the rounds');
+      got.clear();
+      await roundTo(3700);
+      expect(roundGreysGot(), [195, 200, 205, 230], reason: 'round_2, after the round gap, then the end');
+      await roundTo(3900);
+      expect(rounds.part.value, ScenePart.end);
+      expect(rounds.round, 2);
+    });
+
+    test('a play while the rounds are on, in the gap, or once the end loops is ignored', () async {
+      rounds.play();
+      await roundAt(100);
+      rounds.play(); // during round 1
+      await roundTo(1000);
+      rounds.play(); // in the gap
+      expect(rounds.part.value, ScenePart.still);
+      expect(rounds.round, 1);
+      await roundTo(3400);
+      expect(rounds.part.value, ScenePart.round, reason: 'round 2 on time, not moved by the play in the gap');
+      await roundTo(4000);
+      expect(rounds.part.value, ScenePart.end);
+      rounds.play();
+      await roundAt(4100);
+      expect(rounds.part.value, ScenePart.end);
+    });
+
+    test('reset: the empty boards at once, and the next play starts from round 1', () async {
+      rounds.play();
+      await roundTo(1000);
+      expect(rounds.round, 1);
+      rounds.reset();
+      expect(rounds.part.value, ScenePart.still);
+      expect(rounds.round, 0);
+      await roundTo(5000);
+      expect(rounds.part.value, ScenePart.still, reason: 'the gap was cancelled');
+      got.clear();
+      rounds.play();
+      await pumpEventQueue();
+      await roundTo(5300);
+      expect(roundGreysGot(), [160, 165, 170, 20]);
+    });
+
+    test('a play during knife_out waits for the knife to be out', () async {
+      rounds.placeKnife();
+      await roundTo(1800); // walk-up 1500, knife_in 300 ms
+      expect(rounds.part.value, ScenePart.knifeHeld);
+      rounds.removeKnife();
+      await roundTo(3400); // walk-up, then knife_out starts
+      expect(rounds.part.value, ScenePart.knifeOut);
+      rounds.play();
+      await roundTo(3600);
+      expect(rounds.part.value, ScenePart.round, reason: 'round 1 straight after knife_out');
+    });
+
+    test('a knife asked for in the gap: the rounds wait for the next play, which carries on at round 2', () async {
+      rounds.play();
+      await roundTo(500);
+      rounds.placeKnife();
+      await roundTo(5000);
+      expect(rounds.part.value, ScenePart.knifeHeld, reason: 'the knife, not round 2');
+      rounds.removeKnife();
+      await roundTo(7000);
+      expect(rounds.part.value, ScenePart.still);
+      got.clear();
+      rounds.play();
+      await pumpEventQueue();
+      await roundTo(7300);
+      expect(roundGreysGot(), [195, 200, 205, 230], reason: 'round 2, then the end');
+    });
+
+    test('go does nothing in a round scene', () async {
+      rounds.go();
+      await roundAt(100);
+      expect(rounds.part.value, ScenePart.still);
+    });
+
+    test('every-frame mode plays every frame of each round', () async {
+      final every = SimulatedCamera(roundSceneParts(),
+          rounds: roundPacks(), scene: roundScene(), everyFrame: true, framePause: Duration.zero, decoder: decodeFramePureDart);
+      addTearDown(every.dispose);
+      final levels = <int>[];
+      every.frames().listen((f) => levels.add(greyOf(f)));
+      every.play();
+      while (every.part.value != ScenePart.end) {
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+      final roundFrames = [
+        for (final l in levels)
+          ?roundGreys.expand((g) => g).where((g) => (g - l).abs() < 4).firstOrNull,
+      ];
+      // Round 1's first frame is the moment of the play (the empty boards,
+      // already on show); every frame after it is delivered.
+      expect(roundFrames, [165, 170, 195, 200, 205], reason: 'both rounds, none skipped');
+    });
+
+    test('a round scene with no rounds is refused', () {
+      expect(
+          () => SimulatedCamera(roundSceneParts(),
+              scene: roundScene(), autoTick: false, decoder: decodeFramePureDart),
+          throwsFormatException);
     });
   });
 }

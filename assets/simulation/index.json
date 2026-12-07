@@ -10,7 +10,8 @@
         "midday",
         "afternoon",
         "overcast"
-      ]
+      ],
+      "kind": "quickDraw"
     },
     {
       "id": "same-frame",
@@ -21,12 +22,50 @@
         "midday",
         "afternoon",
         "overcast"
-      ]
+      ],
+      "kind": "quickDraw"
     },
     {
       "id": "bounce-out",
       "name": "Bounce-out",
       "description": "Player 1 is faster but bounces out; Player 2 sticks",
+      "suns": [
+        "morning",
+        "midday",
+        "afternoon",
+        "overcast"
+      ],
+      "kind": "quickDraw"
+    },
+    {
+      "id": "solo",
+      "kind": "solo",
+      "name": "Play: one player",
+      "description": "One board, one player: 3 rounds of 3 knives, a bounce-out in round 2",
+      "suns": [
+        "morning",
+        "midday",
+        "afternoon",
+        "overcast"
+      ]
+    },
+    {
+      "id": "turns",
+      "kind": "turns",
+      "name": "Play: two players, one target",
+      "description": "One board, two players taking turns: 3 rounds, each Player 1's 3 knives then Player 2's, collected after each turn; a bounce-out in round 2",
+      "suns": [
+        "morning",
+        "midday",
+        "afternoon",
+        "overcast"
+      ]
+    },
+    {
+      "id": "two-boards",
+      "kind": "twoBoards",
+      "name": "Play: two players, two targets",
+      "description": "Two boards, a player at each, throwing at once: 3 rounds of 3 knives each, a bounce-out in round 2",
       "suns": [
         "morning",
         "midday",

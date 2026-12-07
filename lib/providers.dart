@@ -175,7 +175,8 @@ final liveQuickDrawCameraProvider = FutureProvider.autoDispose<TargetCamera>(
   (ref) async {
     if (ref.watch(simulationOnProvider)) {
       final index = ref.read(simulationIndexProvider).value!;
-      final info = ref.read(simulationSceneProvider) ?? index.scenes.first;
+      final info = ref.read(simulationSceneProvider) ??
+          index.scenes.firstWhere((s) => s.kind == SimulationKind.quickDraw);
       final camera = await SimulatedCamera.load(info, ref.read(sunTurnsProvider).take(info.suns),
           read: ref.read(simulationFilesProvider), decoder: ref.read(simulationDecoderProvider));
       ref.onDispose(camera.dispose);
@@ -217,6 +218,8 @@ StreamSubscription<SessionCue> followCues(SessionCues cues, SimulatedCamera came
           camera.go();
         case SessionCue.reset:
           camera.reset();
+        case SessionCue.play:
+          camera.play();
       }
     });
 
