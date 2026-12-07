@@ -342,7 +342,7 @@ bool rgbChanged(Frame a, Frame b, int i, int thr) {
 /// what is kept (a knife and its shadow are one object, but the knife can hide
 /// the start of its shadow, or match the board's brightness).
 Set<int> newShapeMerged(Frame before, Frame after, TargetCalibration cal,
-    {int thr = 20, required double gap, (int, int, int, int)? box, int minPart = 3}) {
+    {int thr = 20, required double gap, (int, int, int, int)? box, int minPart = 3, double? smoothThr}) {
   final w = after.rgb.width, h = after.rgb.height;
   final board = cal.shape.rescaled(w / cal.imageWidth);
   final c = board.centre;
@@ -360,7 +360,9 @@ Set<int> newShapeMerged(Frame before, Frame after, TargetCalibration cal,
     for (var x = x0; x < x1; x++) {
       final i = y * w + x;
       if (board.reach(Point2(x.toDouble(), y.toDouble())) > 1.5) continue;
-      if (rgbChanged(before, after, i, thr)) changed.add(i);
+      if (rgbChanged(before, after, i, thr) || (smoothThr != null && smoothDiff(before, after, x, y) > smoothThr)) {
+        changed.add(i);
+      }
     }
   }
   // Components.
@@ -425,7 +427,11 @@ Set<int> newShapeMerged(Frame before, Frame after, TargetCalibration cal,
 }
 
 class Learned2 {
-  Learned2(this.shadow, this.lean, this.leanLength, this.ringPx);
+  Learned2(this.shadow, this.lean, this.leanLength, this.ringPx, [this.smoothThr]);
+
+  /// The smoothed-difference level above the picture's own noise, measured
+  /// on the calibration pair away from the calibration knife (null: off).
+  final double? smoothThr;
   final Learned shadow;
 
   /// Unit vector a straight knife's own picture runs along from where it went
@@ -441,13 +447,17 @@ class Learned2 {
 Learned2 learn2(Frame before, Frame calib, TargetCalibration cal, Point2 bull) {
   final w = calib.rgb.width;
   final ringPx = cal.outer.semiMinor * calib.rgb.width / cal.imageWidth * 0.2;
-  final shape = newShapeMerged(before, calib, cal, gap: math.max(3, ringPx * 0.3));
+  // Smoothing helps only when a ring is wide in the picture (the board's size
+  // is known from locking it); on a small board it blurs the shadow's edge.
+  final smoothThr = useSmooth && ringPx >= smoothMinRing ? noiseLevel(before, calib, cal, bull) : null;
+  final shape = newShapeMerged(before, calib, cal, gap: math.max(3, ringPx * 0.3), smoothThr: smoothThr);
   // Shadow: the same learning as [learn], on the merged shape.
   final board = cal.shape.rescaled(w / cal.imageWidth);
   final sh = learnFrom(before, calib, shape, bull, ringPx,
       onBoard: boardOnly ? (i) => board.reach(Point2(px(i, w), py(i, w))) <= 1.0 : null);
-  final knife = cleanKnife({for (final i in shape) if (!sh.isShadow(before, calib, i)) i}, w, math.max(3, ringPx * 0.3));
-  if (knife.length < 3) return Learned2(sh, null, 0, ringPx);
+  final knife = cleanKnife({for (final i in shape) if (!sh.isShadow(before, calib, i) && !(faintBand > 0 && isFaint(before, calib, i))) i},
+      w, math.max(3, ringPx * 0.3));
+  if (knife.length < 3) return Learned2(sh, null, 0, ringPx, smoothThr);
   // Lean: from the bull to the knife's own pixels' centroid.
   var sx = 0.0, sy = 0.0;
   for (final i in knife) {
@@ -456,10 +466,10 @@ Learned2 learn2(Frame before, Frame calib, TargetCalibration cal, Point2 bull) {
   }
   final dx = sx / knife.length - bull.x, dy = sy / knife.length - bull.y;
   final len = math.sqrt(dx * dx + dy * dy);
-  if (len < 0.5) return Learned2(sh, null, 0, ringPx);
+  if (len < 0.5) return Learned2(sh, null, 0, ringPx, smoothThr);
   final u = Point2(dx / len, dy / len);
   final along = [for (final i in knife) (px(i, w) - bull.x) * u.x + (py(i, w) - bull.y) * u.y]..sort();
-  return Learned2(sh, u, along[(along.length * 0.98).floor()], ringPx);
+  return Learned2(sh, u, along[(along.length * 0.98).floor()], ringPx, smoothThr);
 }
 
 /// [learn]'s shadow learning on a given shape (merged, any resolution).
@@ -506,6 +516,13 @@ final widthRatio = double.parse(Platform.environment['WIDTH'] ?? '0.92');
 final cueOrder = Platform.environment['ORDER'] ?? 'cw';
 final hueFloor = int.parse(Platform.environment['HUEFLOOR'] ?? '45');
 final boardOnly = (Platform.environment['BOARDONLY'] ?? '1') == '1';
+final contactMargin = double.parse(Platform.environment['CONTACT'] ?? '0.04');
+final coreNeighbours = int.parse(Platform.environment['CORE'] ?? '3');
+final useSmooth = (Platform.environment['SMOOTH'] ?? '0') == '1';
+final faintBand = double.parse(Platform.environment['FAINT'] ?? '0');
+final smoothMinRing = double.parse(Platform.environment['SMOOTHMINRING'] ?? '0');
+final contactSkipsShadow = (Platform.environment['SKIPSHADOW'] ?? '0') == '1';
+final smoothFactor = double.parse(Platform.environment['SMOOTHK'] ?? '1.6');
 
 class Ends {
   Ends(this.a, this.b, this.length, this.axis);
@@ -578,14 +595,16 @@ Ends? endsOf(List<int> pix, int w) {
 ///        then width, before falling back to the lean
 ///   H  = G, and with no knife pixels seen, the shadow's tip minus its length
 Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal, Point2 bull, Learned2 l,
-    {(int, int, int, int)? box}) {
+    {(int, int, int, int)? box, String? order, double? straight}) {
+  final cues = order ?? cueOrder;
   final w = after.rgb.width;
-  final shape = newShapeMerged(before, after, cal, gap: math.max(3, l.ringPx * 0.3), box: box);
+  final shape = newShapeMerged(before, after, cal, gap: math.max(3, l.ringPx * 0.3), box: box, smoothThr: l.smoothThr);
   final out = <String, Point2?>{};
   if (shape.length < 4) return {'E2': null, 'F': null, 'G': null, 'H': null};
   final sh = l.shadow;
   final shadow = <int>{}, knife = <int>{};
   for (final i in shape) {
+    if (faintBand > 0 && isFaint(before, after, i)) continue; // a rim of the smoothed change: neither
     (sh.isShadow(before, after, i) ? shadow : knife).add(i);
   }
   final knifeMain = largestComponent(knife, w);
@@ -612,7 +631,7 @@ Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal,
   }
   out['F'] = againstLean(kp);
   final e = endsOf(kp, w);
-  final straightLen = l.leanLength * straightFactor + 3;
+  final straightLen = l.leanLength * (straight ?? straightFactor) + 3;
   if (e == null || e.length <= straightLen) {
     out['G'] = out['H'] = out['F'];
     return out;
@@ -623,7 +642,7 @@ Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal,
   Point2? pick;
   final u = sh.u;
   final (wa, wb, sa, sb) = endLooks(kp, w, e, after.rgb);
-  for (final cue in cueOrder.split('')) {
+  for (final cue in cues.split('')) {
     if (pick != null) break;
     if (cue == 's' && u != null && shadow.length >= 4) {
       final s0 = endOf(shadow, w, (i) => px(i, w) * u.x + py(i, w) * u.y)!;
@@ -634,6 +653,12 @@ Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal,
       pick = sa > sb ? e.a : e.b;
     } else if (cue == 'w' && math.min(wa, wb) < widthRatio * math.max(wa, wb)) {
       pick = wa < wb ? e.a : e.b;
+    } else if (cue == 'a') {
+      // Contact: the board darkens round the cut (its contact shadow, and in
+      // sun where the cast shadow starts); the handle end is in the air.
+      final skip = contactSkipsShadow ? {...knife, ...shadow} : knife;
+      final da = darkeningNear(before, after, e.a, skip, l.ringPx), db = darkeningNear(before, after, e.b, skip, l.ringPx);
+      if ((da - db).abs() > contactMargin) pick = da > db ? e.a : e.b;
     }
   }
   if (pick == null && lean != null) {
@@ -657,7 +682,7 @@ List<int> cleanKnife(Set<int> knife, int w, double gap) {
         if ((dx != 0 || dy != 0) && knife.contains(i + dy * w + dx)) n++;
       }
     }
-    if (n >= 3) core.add(i);
+    if (n >= coreNeighbours) core.add(i);
   }
   final comps = <Set<int>>[];
   final seen = <int>{};
@@ -698,4 +723,77 @@ List<int> cleanKnife(Set<int> knife, int w, double gap) {
     if (near) out.addAll(c);
   }
   return out;
+}
+
+
+/// How much darker the board got (1 - after/before brightness, mean) in a
+/// small ring round [p], leaving out the knife's own pixels.
+double darkeningNear(Frame before, Frame after, Point2 p, Set<int> knife, double ringPx) {
+  final w = after.rgb.width, h = after.rgb.height;
+  final r = math.max(3.0, ringPx * 0.18);
+  var sum = 0.0, n = 0;
+  for (var y = (p.y - r).floor(); y <= (p.y + r).ceil(); y++) {
+    for (var x = (p.x - r).floor(); x <= (p.x + r).ceil(); x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      if ((x - p.x) * (x - p.x) + (y - p.y) * (y - p.y) > r * r) continue;
+      final i = y * w + x;
+      if (knife.contains(i)) continue;
+      final b = before.luma.pixels[i] + 1, a = after.luma.pixels[i] + 1;
+      sum += 1 - a / b;
+      n++;
+    }
+  }
+  return n == 0 ? 0 : sum / n;
+}
+
+
+/// Largest channel difference of the 3x3 means round (x, y).
+double smoothDiff(Frame a, Frame b, int x, int y) {
+  final w = a.rgb.width, h = a.rgb.height;
+  var best = 0.0;
+  for (var c = 0; c < 3; c++) {
+    var sa = 0, sb = 0, n = 0;
+    for (var dy = -1; dy <= 1; dy++) {
+      final yy = y + dy;
+      if (yy < 0 || yy >= h) continue;
+      for (var dx = -1; dx <= 1; dx++) {
+        final xx = x + dx;
+        if (xx < 0 || xx >= w) continue;
+        final i = (yy * w + xx) * 3 + c;
+        sa += a.rgb.pixels[i];
+        sb += b.rgb.pixels[i];
+        n++;
+      }
+    }
+    best = math.max(best, (sa - sb).abs() / n);
+  }
+  return best;
+}
+
+/// [smoothFactor] x the 99.5th percentile of the smoothed difference between
+/// the empty board and the calibration picture, on the board away from the
+/// calibration knife and its shadow (0.75-1.4 x the outer ring's radius,
+/// leaving out anything that changed a lot): the picture's own noise.
+double noiseLevel(Frame before, Frame calib, TargetCalibration cal, Point2 bull) {
+  final w = calib.rgb.width, h = calib.rgb.height;
+  final r = cal.outer.semiMajor * w / cal.imageWidth;
+  final vals = <double>[];
+  for (var y = 1; y < h - 1; y += 2) {
+    for (var x = 1; x < w - 1; x += 2) {
+      final d = math.sqrt(math.pow(x - bull.x, 2) + math.pow(y - bull.y, 2));
+      if (d < 0.75 * r || d > 1.4 * r) continue;
+      if (rgbChanged(before, calib, y * w + x, 20)) continue;
+      vals.add(smoothDiff(before, calib, x, y));
+    }
+  }
+  vals.sort();
+  return math.max(4, vals[(vals.length * 0.995).floor()] * smoothFactor);
+}
+
+
+/// Whether a pixel's own colour hardly changed (every channel within
+/// [faintBand]): in the shape only through the smoothed change (a rim).
+bool isFaint(Frame before, Frame after, int i) {
+  final q = ratio(before, after, i);
+  return q.every((v) => (v - 1).abs() <= faintBand);
 }

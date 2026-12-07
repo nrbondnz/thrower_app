@@ -29,6 +29,7 @@ void main() {
     final bull = Point2((bl[0] as num).toDouble(), (bl[1] as num).toDouble());
     final before = load('$folder/before.jpg');
     final learned = learn(before, load('$folder/calib.jpg'), cal, bull);
+    final l2 = learn2(before, load('$folder/calib.jpg'), cal, bull);
     // ignore: avoid_print
     print('$which learned: u=${learned.u?.x.toStringAsFixed(2)},${learned.u?.y.toStringAsFixed(2)} '
         'len=${learned.length.toStringAsFixed(1)} ratio=${learned.shadowRatio} tol=${learned.tolerance.toStringAsFixed(3)}');
@@ -44,8 +45,9 @@ void main() {
       final truth = t['score'] as int;
       final after = load('$folder/${t['file']}');
       final e = estimate(before, after, cal, bull, learned, appStep);
+      e.addAll(estimate2(before, after, cal, bull, l2));
       int? sc(Point2? p) => p == null ? null : model.scoreAt(mapping.toTarget(p));
-      if (sc(e['E']) == truth) continue;
+      if (sc(e[Platform.environment['DIAG_METHOD'] ?? 'E']) == truth) continue;
       dumped++;
       final entry = t['entry'] as List;
       final te = Point2((entry[0] as num).toDouble(), (entry[1] as num).toDouble());
@@ -54,7 +56,7 @@ void main() {
       // ignore: avoid_print
       print('#${t['index']} ring ${t['ring']} ang ${(t['angleDeg'] as num).round()} $tag truth $truth entry ${p(te)} '
           'shape ${obj.area}px | A ${sc(e['A'])} ${p(e['A'])} B ${sc(e['B'])} ${p(e['B'])} C ${sc(e['C'])} ${p(e['C'])} '
-          'D ${sc(e['D'])} ${p(e['D'])} E ${sc(e['E'])} ${p(e['E'])}');
+          'D ${sc(e['D'])} ${p(e['D'])} E ${sc(e['E'])} ${p(e['E'])} G ${sc(e['G'])} ${p(e['G'])}');
       // Crop round the shape and the truth.
       var x0 = te.x, x1 = te.x, y0 = te.y, y1 = te.y;
       for (final i in obj.pixels) {
@@ -78,7 +80,7 @@ void main() {
             g = src.rgb.pixels[i * 3 + 1];
             b = src.rgb.pixels[i * 3 + 2];
             if (panel == 2 && shapeSet.contains(i)) {
-              final shadow = learned.isShadow(before, after, i);
+              final shadow = l2.shadow.isShadow(before, after, i);
               r = shadow ? 40 : 255;
               g = shadow ? 40 : 0;
               b = shadow ? 255 : 255;
@@ -107,6 +109,7 @@ void main() {
       mark(e['A'], 255, 0, 0);
       mark(e['B'], 255, 255, 0);
       mark(e['E'], 0, 255, 255);
+      mark(e['G'], 255, 0, 255);
       // bull direction marker
       final name = '${which.replaceAll('/', '_')}_${t['index']}.png';
       File('$outDir/$name').writeAsBytesSync(img.encodePng(sheet));
