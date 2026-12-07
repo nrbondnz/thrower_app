@@ -29,6 +29,8 @@ import 'package:thrower_app/vision/rgb_image.dart';
 import 'package:thrower_app/vision/target_calibration.dart';
 import 'package:thrower_app/vision/throw_classifier.dart';
 
+import 'board_geom.dart';
+
 const methods = ['O', 'A', 'Af', 'B', 'C', 'D', 'E'];
 const threshold = 12; // MotionDetector.minThreshold, the quietest a board gets
 
@@ -440,6 +442,12 @@ class Learned2 {
   final Point2? lean;
   final double leanLength;
   final double ringPx;
+
+  /// Round 5: the lean from the locked board's shape (null: the calibration
+  /// knife's lean above), for a knife standing [geomOut] x the outer ring's
+  /// radius out of the board.
+  BoardGeom? geom;
+  double geomOut = 0.6;
 }
 
 /// What the calibration knife teaches, from the merged shape: the shadow (as
@@ -633,7 +641,20 @@ Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal,
   // Knife pixels: every knife-labelled part of reasonable size (the blade and
   // handle can separate when one matches the board).
   final kp = cleanKnife(knife, w, math.max(3, l.ringPx * 0.3));
-  final lean = l.lean;
+  var lean0 = l.lean;
+  var leanLength = l.leanLength;
+  final g = l.geom;
+  if (g != null && kp.isNotEmpty) {
+    var sx = 0.0, sy = 0.0;
+    for (final i in kp) {
+      sx += px(i, w);
+      sy += py(i, w);
+    }
+    final (d, len) = g.leanAt(Point2(sx / kp.length, sy / kp.length), l.geomOut);
+    lean0 = d;
+    leanLength = len;
+  }
+  final lean = lean0;
   Point2? againstLean(List<int> pix) =>
       lean == null ? nearestBull(pix, w, bull) : endOf(pix, w, (i) => px(i, w) * lean.x + py(i, w) * lean.y);
   if (kp.isEmpty) {
@@ -651,7 +672,7 @@ Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal,
   }
   out['F'] = againstLean(kp);
   final e = endsOf(kp, w);
-  final straightLen = l.leanLength * (straight ?? straightFactor) + 3;
+  final straightLen = leanLength * (straight ?? straightFactor) + 3;
   if (e == null || e.length <= straightLen) {
     out['G'] = out['H'] = out['F'];
     return out;

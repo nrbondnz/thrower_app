@@ -6,12 +6,14 @@
 // METHODS=G scores G only (the mixed sets).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thrower_app/scoring/target_model.dart';
 import 'package:thrower_app/vision/ellipse.dart';
 import 'package:thrower_app/vision/target_mapping.dart';
 
+import 'board_geom.dart';
 import 'shadow_lib.dart';
 
 final dir3 = Platform.environment['SHADOW3_DIR'] ??
@@ -39,9 +41,26 @@ void main() {
         final calib = load('$dir3/$calibType/$framing/$sun/calib.jpg');
         final l1 = gOnly ? null : learn(before, calib, cal, bull);
         final l2 = learn2(before, calib, cal, bull);
+        // Round 5: the lean from the locked board's shape.
+        final leanMode = Platform.environment['LEANMODE'] ?? 'knife';
+        var geomNote = '';
+        if (leanMode != 'knife') {
+          final fov = double.parse(Platform.environment['BOARDFOV'] ?? '70');
+          final g = fitBoard(cal, bull, w, h, (key['appScale'] as num).toDouble() * 320, fov);
+          l2.geom = g;
+          final nominal = double.parse(Platform.environment['NOMOUT'] ?? '0.6');
+          l2.geomOut = nominal;
+          final (bd, bl1) = g.leanAt(bull, 1);
+          final kl = l2.lean;
+          final diff = kl == null ? 180.0 : math.acos((bd.x * kl.x + bd.y * kl.y).clamp(-1.0, 1.0)) * 180 / math.pi;
+          final agree = diff <= double.parse(Platform.environment['AGREE'] ?? '15');
+          if (leanMode == 'boardscale' && agree) l2.geomOut = l2.leanLength / bl1;
+          geomNote = ' board tilt ${g.tiltDeg.toStringAsFixed(1)} res ${g.residual.toStringAsFixed(4)} dir (${bd.x.toStringAsFixed(2)},${bd.y.toStringAsFixed(2)})'
+              ' knife-vs-board ${diff.toStringAsFixed(0)}° ${agree ? 'agree' : 'DISAGREE'} out ${l2.geomOut.toStringAsFixed(2)}';
+        }
         // ignore: avoid_print
         print('$knife<-$calibType $framing/$sun: lean ${l2.lean == null ? '-' : '(${l2.lean!.x.toStringAsFixed(2)},${l2.lean!.y.toStringAsFixed(2)}) ${l2.leanLength.toStringAsFixed(1)}'}'
-            ' ring ${l2.ringPx.toStringAsFixed(1)} smooth ${l2.smoothThr?.toStringAsFixed(1) ?? 'off'} shadow ${l2.shadow.u == null ? '-' : '${l2.shadow.length.toStringAsFixed(0)} px'} ratio ${l2.shadow.shadowRatio?.map((v) => v.toStringAsFixed(2)).join('/')}');
+            ' ring ${l2.ringPx.toStringAsFixed(1)} smooth ${l2.smoothThr?.toStringAsFixed(1) ?? 'off'} $geomNote shadow ${l2.shadow.u == null ? '-' : '${l2.shadow.length.toStringAsFixed(0)} px'} ratio ${l2.shadow.shadowRatio?.map((v) => v.toStringAsFixed(2)).join('/')}');
         for (final t in (key['throws'] as List).cast<Map<String, dynamic>>()) {
           final after = load('$folder/${t['file']}');
           int? sc(Point2? p) => p == null ? null : model.scoreAt(mapping.toTarget(p));
