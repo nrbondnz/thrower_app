@@ -158,6 +158,119 @@ flutter:
     - path: assets/simulation/two-boards/overcast/
       flavors:
         - beta
+    # Simulation -> Scoring check (prototype/scoring-check, reset plan ticket 15):
+    # the shadow-entry scenes as lossless PNG (~53 MB, beta only), one folder per set.
+    - path: assets/simulation/scoring-check/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-black-full-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-black-full-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-black-full-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-black-full-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-black-small-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-black-small-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-cord-full-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-cord-full-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-cord-full-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-cord-full-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-cord-small-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-cord-small-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-steel-full-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-steel-full-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-steel-full-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-steel-full-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-steel-small-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/fitted-steel-small-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-black-full-dull/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-black-full-low-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-black-full-mid-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-black-full-steep-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-black-small-mid-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-black-small-steep-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-cord-full-dull/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-cord-full-low-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-cord-full-mid-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-cord-full-steep-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-cord-small-mid-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-cord-small-steep-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-steel-full-dull/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-steel-full-low-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-steel-full-mid-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-steel-full-steep-left/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-steel-small-mid-right/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/held-out-steel-small-steep-left/
+      flavors:
+        - beta
     # Quick draw's start signal and result chime (~60 KB; tool/make_signal_sounds.dart).
     - assets/sounds/
     # The deployed backend's settings (amplify_outputs.json), generated per

@@ -11,6 +11,11 @@ import 'package:thrower_app/vision/target_mapping.dart';
 import 'shadow_lib.dart';
 
 void main() {
+  // A harness, not a check: runs only when asked (PROTOTYPE=1).
+  if (Platform.environment['PROTOTYPE'] != '1') {
+    test('shadow-entry harness (set PROTOTYPE=1 to run)', () {}, skip: 'prototype harness');
+    return;
+  }
   test('diag2', () {
     final which = Platform.environment['DIAG'] ?? 'full/overcast';
     final folder = '$dir/$which';

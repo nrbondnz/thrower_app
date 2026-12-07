@@ -20,6 +20,11 @@ final dir3 = Platform.environment['SHADOW3_DIR'] ??
     'C:/dev/flutter_projs/thrower_app-simulator-prototype/prototype/simulator/out/shadow_entry3';
 
 void main() {
+  // A harness, not a check: runs only when asked (PROTOTYPE=1).
+  if (Platform.environment['PROTOTYPE'] != '1') {
+    test('shadow-entry harness (set PROTOTYPE=1 to run)', () {}, skip: 'prototype harness');
+    return;
+  }
   test('round 3', () {
     final knife = Platform.environment['KNIFE'] ?? 'steel';
     final calibType = Platform.environment['CALIB'] ?? knife;

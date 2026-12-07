@@ -1,0 +1,441 @@
+// PROTOTYPE (reset plan ticket 15; branch prototype/scoring-check only):
+// Setup -> Camera: Simulation -> Scoring check. Steps through the
+// shadow-entry scenes one throw at a time, scoring each on the phone with
+// today's rule or the new one, against the scene's answer key.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../scoring_check/scoring_check.dart';
+import '../vision/ellipse.dart';
+
+/// The Scoring check's scenes, or null in a build without them (store flavor).
+final scoringCheckIndexProvider = FutureProvider<CheckIndex?>((ref) async {
+  try {
+    final text = await rootBundle.loadString('$scoringCheckRoot/index.json');
+    return CheckIndex.fromJson(jsonDecode(text) as Map<String, dynamic>);
+  } catch (_) {
+    return null;
+  }
+});
+
+class ScoringCheckScreen extends ConsumerStatefulWidget {
+  const ScoringCheckScreen({super.key});
+
+  @override
+  ConsumerState<ScoringCheckScreen> createState() => _ScoringCheckScreenState();
+}
+
+typedef _Item = ({CheckSet set, CheckThrow t});
+
+class _Tally {
+  int n = 0, exact = 0, high = 0, low = 0, none = 0;
+  void add(int? score, int truth) {
+    n++;
+    if (score == null) {
+      none++;
+    } else if (score == truth) {
+      exact++;
+    } else if (score > truth) {
+      high++;
+    } else {
+      low++;
+    }
+  }
+
+  String pct(int v) => n == 0 ? '-' : '${(100 * v / n).round()}%';
+}
+
+class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
+  ScoringCheckWorker? _worker;
+  String _knife = 'all', _sun = 'all', _framing = 'full';
+  CheckRule _rule = CheckRule.newRule;
+  int _pos = 0;
+  final _results = <String, ThrowResult>{};
+  final _summaries = <String, String>{};
+  final _learning = <String, Future<String>>{};
+  ui.Image? _image;
+  String? _imageKey;
+  bool _busy = false;
+  Timer? _auto;
+  int? _runDone, _runTotal;
+  bool _cancelRun = false;
+  (_Tally, _Tally)? _runTotals;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    ScoringCheckWorker.start().then((w) {
+      if (!mounted) {
+        w.dispose();
+        return;
+      }
+      _worker = w;
+      _show();
+    });
+  }
+
+  @override
+  void dispose() {
+    _auto?.cancel();
+    _cancelRun = true;
+    _worker?.dispose();
+    super.dispose();
+  }
+
+  List<_Item> _items(CheckIndex index) => [
+        for (final s in index.sets)
+          if ((_knife == 'all' || s.knife == _knife) && (_sun == 'all' || s.sun == _sun) && s.framing == _framing)
+            for (final t in s.throws) (set: s, t: t),
+      ];
+
+  String _key(_Item i) => '${i.set.id}/${i.t.index}';
+
+  Future<Uint8List> _bytes(String asset) async => (await rootBundle.load(asset)).buffer.asUint8List();
+
+  Future<void> _ensureLearned(CheckSet s) async {
+    if (_summaries.containsKey(s.id)) return;
+    final f = _learning[s.id] ??= () async {
+      final r = await _worker!.learn(s, await _bytes(s.asset('before.png')), await _bytes(s.asset('calib.png')));
+      return r;
+    }();
+    _summaries[s.id] = await f;
+  }
+
+  Future<ThrowResult> _score(_Item i) async {
+    final k = _key(i);
+    final have = _results[k];
+    if (have != null) return have;
+    await _ensureLearned(i.set);
+    final r = await _worker!.score(i.set, await _bytes(i.set.asset(i.t.file)));
+    // The worker keeps a few sets; learn again if it dropped this one.
+    return _results[k] = r;
+  }
+
+  /// Loads and scores the current throw.
+  Future<void> _show() async {
+    final index = ref.read(scoringCheckIndexProvider).value;
+    if (index == null || _worker == null) return;
+    final items = _items(index);
+    if (items.isEmpty) return;
+    _pos = _pos.clamp(0, items.length - 1);
+    final item = items[_pos];
+    setState(() => _busy = true);
+    try {
+      final k = _key(item);
+      if (_imageKey != k) {
+        final codec = await ui.instantiateImageCodec(await _bytes(item.set.asset(item.t.file)));
+        final frame = await codec.getNextFrame();
+        _image = frame.image;
+        _imageKey = k;
+      }
+      try {
+        await _score(item);
+      } on StateError {
+        _summaries.remove(item.set.id);
+        _learning.remove(item.set.id);
+        await _score(item);
+      }
+      _error = null;
+    } catch (e) {
+      _error = '$e';
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  void _step(int by, int count) {
+    if (count == 0) return;
+    setState(() => _pos = (_pos + by) % count);
+    _show();
+  }
+
+  void _toggleAuto(int count) {
+    if (_auto != null) {
+      setState(() {
+        _auto?.cancel();
+        _auto = null;
+      });
+      return;
+    }
+    setState(() => _auto = Timer.periodic(const Duration(milliseconds: 1500), (_) {
+          if (!_busy && _runTotal == null) _step(1, count);
+        }));
+  }
+
+  Future<void> _runAll(List<_Item> items) async {
+    _auto?.cancel();
+    _auto = null;
+    _cancelRun = false;
+    setState(() {
+      _runDone = 0;
+      _runTotal = items.length;
+      _runTotals = null;
+    });
+    final today = _Tally(), fresh = _Tally();
+    for (final i in items) {
+      if (_cancelRun || !mounted) break;
+      ThrowResult r;
+      try {
+        r = await _score(i);
+      } on StateError {
+        _summaries.remove(i.set.id);
+        _learning.remove(i.set.id);
+        r = await _score(i);
+      }
+      today.add(r.today.score, i.t.truth);
+      fresh.add(r.newRule.score, i.t.truth);
+      if (mounted) setState(() => _runDone = _runDone! + 1);
+    }
+    if (!mounted) return;
+    setState(() {
+      if (!_cancelRun) _runTotals = (today, fresh);
+      _runDone = _runTotal = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final index = ref.watch(scoringCheckIndexProvider).value;
+    if (index == null) {
+      return Scaffold(appBar: AppBar(title: const Text('Scoring check')), body: const Center(child: Text('Loading the scenes…')));
+    }
+    final items = _items(index);
+    final suns = {for (final s in index.sets) if (s.framing == _framing) s.sun}.toList()..sort();
+    final item = items.isEmpty ? null : items[_pos.clamp(0, items.length - 1)];
+    final result = item == null ? null : _results[_key(item)];
+    final answer = result?.of(_rule);
+    final tally = _Tally();
+    for (final i in items) {
+      final r = _results[_key(i)];
+      if (r != null) tally.add(r.of(_rule).score, i.t.truth);
+    }
+    final running = _runTotal != null;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Scoring check')),
+      body: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            DropdownButton<String>(
+              key: const Key('scKnife'),
+              value: _knife,
+              items: [
+                for (final k in const ['all', 'steel', 'cord', 'black'])
+                  DropdownMenuItem(value: k, child: Text(k == 'all' ? 'All knives' : knifeName(k))),
+              ],
+              onChanged: running ? null : (v) => _filter(() => _knife = v!),
+            ),
+            DropdownButton<String>(
+              key: const Key('scSun'),
+              value: suns.contains(_sun) ? _sun : 'all',
+              items: [
+                const DropdownMenuItem(value: 'all', child: Text('All suns')),
+                for (final s in suns) DropdownMenuItem(value: s, child: Text('Sun: $s')),
+              ],
+              onChanged: running ? null : (v) => _filter(() => _sun = v!),
+            ),
+            SegmentedButton<String>(
+              key: const Key('scBoard'),
+              segments: const [
+                ButtonSegment(value: 'full', label: Text('Full')),
+                ButtonSegment(value: 'small', label: Text('Small')),
+              ],
+              selected: {_framing},
+              onSelectionChanged: running ? null : (v) => _filter(() => _framing = v.single),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          SegmentedButton<CheckRule>(
+            key: const Key('scRule'),
+            segments: const [
+              ButtonSegment(value: CheckRule.today, label: Text("Today's rule")),
+              ButtonSegment(value: CheckRule.newRule, label: Text('New rule')),
+            ],
+            selected: {_rule},
+            onSelectionChanged: (v) => setState(() => _rule = v.single),
+          ),
+          const SizedBox(height: 8),
+          if (item == null)
+            const Padding(padding: EdgeInsets.all(24), child: Text('No throws for this choice.'))
+          else ...[
+            AspectRatio(
+              aspectRatio: 1,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: ColoredBox(
+                  color: Colors.black,
+                  child: _image == null || _imageKey != _key(item)
+                      ? const Center(child: CircularProgressIndicator())
+                      : CustomPaint(painter: _ThrowPainter(_image!, item, answer?.entry, _rule)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              answer == null
+                  ? (_busy ? 'Scoring…' : '')
+                  : '${answer.score == null ? 'No knife found' : 'Scored ${answer.score}'} · True ${item.t.truth} '
+                      '${answer.score == item.t.truth ? '✓' : '✗'}',
+              key: const Key('scVerdict'),
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            Text(_caption(item), style: Theme.of(context).textTheme.bodyMedium),
+            if (item.t.nigelCase != null)
+              Text("Nigel's case: ring ${item.t.truth} on the sunny side, ${item.t.nigelCase == 'straight' ? 'straight' : 'slanting toward the sun'}",
+                  style: Theme.of(context).textTheme.bodySmall),
+            if (_rule == CheckRule.newRule && _summaries[item.set.id] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(_summaries[item.set.id]!, style: Theme.of(context).textTheme.bodySmall),
+              ),
+            if (_rule == CheckRule.today)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text("Today's rule: the app's new-shape finder and face-on entry, on the 320-wide frame it streams.",
+                    style: Theme.of(context).textTheme.bodySmall),
+              ),
+            Text('Throw ${_pos.clamp(0, items.length - 1) + 1} of ${items.length}',
+                style: Theme.of(context).textTheme.bodySmall),
+            if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            const SizedBox(height: 8),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              IconButton.filledTonal(
+                  key: const Key('scPrev'),
+                  onPressed: running ? null : () => _step(-1, items.length),
+                  icon: const Icon(Icons.chevron_left)),
+              FilledButton.tonalIcon(
+                key: const Key('scAuto'),
+                onPressed: running ? null : () => _toggleAuto(items.length),
+                icon: Icon(_auto == null ? Icons.play_arrow : Icons.pause),
+                label: Text(_auto == null ? 'Auto play' : 'Pause'),
+              ),
+              IconButton.filledTonal(
+                  key: const Key('scNext'),
+                  onPressed: running ? null : () => _step(1, items.length),
+                  icon: const Icon(Icons.chevron_right)),
+            ]),
+          ],
+          const Divider(height: 24),
+          Text(
+            '${_rule == CheckRule.today ? "Today's rule" : 'New rule'}, scored so far: ${tally.n} of ${items.length}',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          Text('Exact ${tally.pct(tally.exact)} · too high ${tally.pct(tally.high)} · too low ${tally.pct(tally.low)}'
+              '${tally.none > 0 ? ' · no knife ${tally.pct(tally.none)}' : ''}', key: const Key('scTally')),
+          const SizedBox(height: 8),
+          if (running) ...[
+            LinearProgressIndicator(value: _runTotal == 0 ? null : _runDone! / _runTotal!),
+            Text('Scoring $_runDone of $_runTotal…'),
+            TextButton(onPressed: () => _cancelRun = true, child: const Text('Stop')),
+          ] else
+            OutlinedButton.icon(
+              key: const Key('scRunAll'),
+              onPressed: items.isEmpty || _worker == null ? null : () => _runAll(items),
+              icon: const Icon(Icons.playlist_play),
+              label: Text('Run all ${items.length}'),
+            ),
+          if (_runTotals case (final today, final fresh)) ...[
+            const SizedBox(height: 8),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Table(
+                  key: const Key('scRunTotals'),
+                  children: [
+                    const TableRow(children: [Text(''), Text("Today's"), Text('New')]),
+                    for (final (name, f) in [
+                      ('Exact', (_Tally t) => t.pct(t.exact)),
+                      ('Too high', (_Tally t) => t.pct(t.high)),
+                      ('Too low', (_Tally t) => t.pct(t.low)),
+                      ('No knife', (_Tally t) => t.pct(t.none)),
+                    ])
+                      TableRow(children: [Text(name), Text(f(today)), Text(f(fresh))]),
+                    TableRow(children: [const Text('Throws'), Text('${today.n}'), Text('${fresh.n}')]),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Text(
+            'Simulated scenes from the shadow-entry prototype: the fitted set (the scenes the new rule was tuned on) '
+            'and the held-out set (new suns, knife lengths, positions and slants). Both rules run here, on the phone. '
+            'White ring: where the blade truly went in. Dot: where the rule put it.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _filter(VoidCallback change) {
+    setState(() {
+      change();
+      _pos = 0;
+      _runTotals = null;
+    });
+    _show();
+  }
+
+  String _caption(_Item i) {
+    final t = i.t;
+    final slant = t.pitchDeg == 0 && t.yawDeg == 0
+        ? 'straight'
+        : 'slant ${[if (t.pitchDeg != 0) 'pitch ${t.pitchDeg}°', if (t.yawDeg != 0) 'yaw ${t.yawDeg}°'].join(', ')}';
+    return '${knifeName(i.set.knife)} · sun ${i.set.sun} · $slant · ${i.set.framing} board · '
+        '${i.set.heldOut ? 'held-out' : 'fitted'} set';
+  }
+}
+
+class _ThrowPainter extends CustomPainter {
+  _ThrowPainter(this.image, this.item, this.entry, this.rule);
+
+  final ui.Image image;
+  final _Item item;
+  final Point2? entry;
+  final CheckRule rule;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final b = item.set.board;
+    final c = b['centre'] as List, r = b['outerRadii'] as List;
+    final half = (r[0] as num).toDouble() * 1.3;
+    final cx = (c[0] as num).toDouble(), cy = (c[1] as num).toDouble();
+    final src = Rect.fromLTRB(
+      (cx - half).clamp(0, image.width.toDouble()),
+      (cy - half).clamp(0, image.height.toDouble()),
+      (cx + half).clamp(0, image.width.toDouble()),
+      (cy + half).clamp(0, image.height.toDouble()),
+    );
+    final scale = size.width / src.width;
+    final dst = Rect.fromLTWH(0, (size.height - src.height * scale) / 2, size.width, src.height * scale);
+    canvas.drawImageRect(image, src, dst, Paint()..filterQuality = FilterQuality.medium);
+    Offset at(Point2 p) => Offset(dst.left + (p.x - src.left) * scale, dst.top + (p.y - src.top) * scale);
+    final t = at(item.t.entry);
+    canvas.drawCircle(t, 9, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..color = Colors.black);
+    canvas.drawCircle(t, 9, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = Colors.white);
+    canvas.drawCircle(t, 2, Paint()..color = Colors.white);
+    final e = entry;
+    if (e != null) {
+      final p = at(e);
+      canvas.drawCircle(p, 6, Paint()..color = Colors.black);
+      canvas.drawCircle(p, 4.5, Paint()..color = rule == CheckRule.newRule ? Colors.cyanAccent : Colors.orangeAccent);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ThrowPainter old) =>
+      old.image != image || old.entry != entry || old.rule != rule || old.item.t != item.t;
+}

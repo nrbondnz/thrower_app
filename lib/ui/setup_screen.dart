@@ -11,6 +11,7 @@ import 'calibration_screen.dart';
 import 'debug_target_screen.dart';
 import 'instructions.dart';
 import 'live_test_screen.dart';
+import 'scoring_check_screen.dart';
 import 'support_links.dart';
 import 'theme/widgets.dart';
 
@@ -105,6 +106,17 @@ class SetupScreen extends ConsumerWidget {
               child: Text('Simulation: Quick draw and Play show simulated throwers instead of the camera, '
                   'for trying a session with no board.'),
             ),
+            // Prototype (reset plan ticket 15, branch prototype/scoring-check):
+            // the shadow-entry scenes scored on the phone by today's rule and
+            // the new one.
+            if (ref.watch(cameraChoiceProvider) == CameraChoice.simulation &&
+                ref.watch(scoringCheckIndexProvider).value != null) ...[
+              const SizedBox(height: 8),
+              Card(
+                child: tile('setupScoringCheck', Icons.rule, 'Scoring check',
+                    "Simulated throws scored by today's rule and the new one", const ScoringCheckScreen()),
+              ),
+            ],
           ],
           if (ref.watch(testToolsProvider)) ...[
             const SectionHeading('Test sessions (test build only)'),

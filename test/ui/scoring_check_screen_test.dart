@@ -1,0 +1,87 @@
+// PROTOTYPE (reset plan ticket 15, branch prototype/scoring-check): Setup ->
+// Camera: Simulation -> Scoring check, and its filters. The scoring itself is
+// checked against the harness in test/scoring_check/scoring_check_match_test.dart.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:thrower_app/camera/simulated_scene.dart';
+import 'package:thrower_app/providers.dart';
+import 'package:thrower_app/scoring_check/scoring_check.dart';
+import 'package:thrower_app/ui/scoring_check_screen.dart';
+import 'package:thrower_app/ui/setup_screen.dart';
+
+import '../fixtures/simulation/make_fixture.dart' show indexJson;
+import '../history/memory_game_history.dart';
+import '../settings/appearance_test.dart' show MemoryAppearanceStore;
+
+void main() {
+  final file = File('$scoringCheckRoot/index.json');
+  final skip = file.existsSync() ? null : 'No Scoring check scenes (beta assets)';
+  CheckIndex index() => CheckIndex.fromJson(jsonDecode(file.readAsStringSync()) as Map<String, dynamic>);
+
+  group('Setup → Scoring check', () {
+    Future<ProviderContainer> pump(WidgetTester tester, {required bool scenes}) async {
+      final c = ProviderContainer(overrides: [
+        gameHistoryProvider.overrideWithValue(MemoryGameHistory()),
+        appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
+        liveRecordingsProvider.overrideWith((ref) async => true),
+        testToolsProvider.overrideWithValue(true),
+        simulationIndexProvider.overrideWith((ref) async => SimulationIndex.parse(indexJson())),
+        scoringCheckIndexProvider.overrideWith((ref) async => scenes ? index() : null),
+      ]);
+      addTearDown(c.dispose);
+      tester.view
+        ..physicalSize = const Size(800, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const MaterialApp(home: SetupScreen())));
+      await tester.pumpAndSettle();
+      return c;
+    }
+
+    testWidgets('shown once Simulation is chosen, in a build with the scenes', (tester) async {
+      await pump(tester, scenes: true);
+      expect(find.byKey(const Key('setupScoringCheck')), findsNothing, reason: 'Real is chosen');
+      await tester.tap(find.text('Simulation'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('setupScoringCheck')), findsOneWidget);
+    }, skip: skip != null);
+
+    testWidgets('hidden in a build without the scenes', (tester) async {
+      await pump(tester, scenes: false);
+      await tester.tap(find.text('Simulation'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('setupScoringCheck')), findsNothing);
+    }, skip: skip != null);
+  });
+
+  testWidgets('the filters choose the throws: all knives at full size, then black only, then small', (tester) async {
+    final idx = index();
+    int count(bool Function(CheckSet) f) => idx.sets.where(f).fold(0, (n, s) => n + s.throws.length);
+    tester.view
+      ..physicalSize = const Size(800, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [scoringCheckIndexProvider.overrideWith((ref) async => idx)],
+      child: const MaterialApp(home: ScoringCheckScreen()),
+    ));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Run all ${count((s) => s.framing == 'full')}'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('scKnife')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Black').last);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Run all ${count((s) => s.framing == 'full' && s.knife == 'black')}'), findsOneWidget);
+    await tester.tap(find.text('Small'));
+    await tester.pump();
+    expect(find.text('Run all ${count((s) => s.framing == 'small' && s.knife == 'black')}'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, skip: skip != null);
+}

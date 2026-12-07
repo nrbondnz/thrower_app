@@ -17,6 +17,11 @@ import 'package:thrower_app/vision/throw_classifier.dart';
 import 'shadow_lib.dart';
 
 void main() {
+  // A harness, not a check: runs only when asked (PROTOTYPE=1).
+  if (Platform.environment['PROTOTYPE'] != '1') {
+    test('shadow-entry harness (set PROTOTYPE=1 to run)', () {}, skip: 'prototype harness');
+    return;
+  }
   test('diag', () {
     final which = Platform.environment['DIAG'] ?? 'full/overcast';
     final outDir = Platform.environment['DIAG_OUT']!;

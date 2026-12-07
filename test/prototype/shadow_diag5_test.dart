@@ -10,6 +10,11 @@ import 'package:thrower_app/vision/ellipse.dart';
 import 'shadow_lib.dart';
 
 void main() {
+  // A harness, not a check: runs only when asked (PROTOTYPE=1).
+  if (Platform.environment['PROTOTYPE'] != '1') {
+    test('shadow-entry harness (set PROTOTYPE=1 to run)', () {}, skip: 'prototype harness');
+    return;
+  }
   test('diag5', () {
     final which = Platform.environment['DIAG'] ?? 'full/overcast';
     final idx = (Platform.environment['IDX'] ?? '73').split(',').map(int.parse).toSet();

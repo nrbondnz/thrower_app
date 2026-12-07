@@ -36,6 +36,11 @@ class Tally {
 }
 
 void main() {
+  // A harness, not a check: runs only when asked (PROTOTYPE=1).
+  if (Platform.environment['PROTOTYPE'] != '1') {
+    test('shadow-entry harness (set PROTOTYPE=1 to run)', () {}, skip: 'prototype harness');
+    return;
+  }
   test('shadow entry prototype', () {
     final model = TargetModel.katta();
     final tallies = <String, Map<String, Tally>>{}; // group -> method -> tally

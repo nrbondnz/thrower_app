@@ -1,0 +1,5297 @@
+{
+ "format": "scoring-check-1",
+ "sets": [
+  {
+   "id": "fitted-steel-full-left",
+   "set": "fitted",
+   "knife": "steel",
+   "sun": "left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t028.png",
+     "index": 28,
+     "ring": 5,
+     "angleDeg": 133.071138744805,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      226.63,
+      225.75
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t099.png",
+     "index": 99,
+     "ring": 4,
+     "angleDeg": 135.61434207803592,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      202.57,
+      203.33
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t108.png",
+     "index": 108,
+     "ring": 4,
+     "angleDeg": 184.75403060553808,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      189.43,
+      243.27
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t114.png",
+     "index": 114,
+     "ring": 4,
+     "angleDeg": 184.85620318608525,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      190.02,
+      243.32
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t177.png",
+     "index": 177,
+     "ring": 3,
+     "angleDeg": 129.82086994189004,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      194.94,
+      186.22
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t179.png",
+     "index": 179,
+     "ring": 3,
+     "angleDeg": 137.717832957077,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      187.43,
+      192.06
+     ],
+     "worn": false,
+     "case": "to the sun"
+    }
+   ]
+  },
+  {
+   "id": "fitted-steel-full-right",
+   "set": "fitted",
+   "knife": "steel",
+   "sun": "right",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t023.png",
+     "index": 23,
+     "ring": 5,
+     "angleDeg": 90.65830114202382,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      239.29,
+      229.47
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t040.png",
+     "index": 40,
+     "ring": 5,
+     "angleDeg": 186.8464909559124,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 5,
+     "entry": [
+      228.36,
+      240.75
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t151.png",
+     "index": 151,
+     "ring": 3,
+     "angleDeg": 4.12305063229422,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      316.87,
+      234.53
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t153.png",
+     "index": 153,
+     "ring": 3,
+     "angleDeg": 43.71633491791906,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      290.97,
+      190.12
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t207.png",
+     "index": 207,
+     "ring": 3,
+     "angleDeg": 318.0739380605603,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      294.33,
+      288.85
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t223.png",
+     "index": 223,
+     "ring": 2,
+     "angleDeg": 3.3170461763935073,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 2,
+     "entry": [
+      345.96,
+      234.17
+     ],
+     "worn": true,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-steel-full-high",
+   "set": "fitted",
+   "knife": "steel",
+   "sun": "high",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t080.png",
+     "index": 80,
+     "ring": 4,
+     "angleDeg": 6.647430353982532,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 4,
+     "entry": [
+      279.37,
+      235.16
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t094.png",
+     "index": 94,
+     "ring": 4,
+     "angleDeg": 85.97711637134373,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      241.96,
+      198.74
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t221.png",
+     "index": 221,
+     "ring": 2,
+     "angleDeg": 6.059054155962457,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      337.43,
+      229.86
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t245.png",
+     "index": 245,
+     "ring": 2,
+     "angleDeg": 131.27041827267092,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      171.25,
+      161.9
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t294.png",
+     "index": 294,
+     "ring": 1,
+     "angleDeg": 2.65576926158046,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      373.04,
+      234.37
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t334.png",
+     "index": 334,
+     "ring": 1,
+     "angleDeg": 226.15597265242457,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      148.5,
+      334.7
+     ],
+     "worn": true,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-steel-full-overcast",
+   "set": "fitted",
+   "knife": "steel",
+   "sun": "overcast",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t004.png",
+     "index": 4,
+     "ring": 5,
+     "angleDeg": -0.5130407545004676,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 5,
+     "entry": [
+      257.88,
+      239.81
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t135.png",
+     "index": 135,
+     "ring": 4,
+     "angleDeg": 309.9942941846515,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      269.69,
+      275.38
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t183.png",
+     "index": 183,
+     "ring": 3,
+     "angleDeg": 184.65302078032846,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      166.42,
+      244.88
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t247.png",
+     "index": 247,
+     "ring": 2,
+     "angleDeg": 128.17266276527445,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 2,
+     "entry": [
+      172.65,
+      154.82
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t263.png",
+     "index": 263,
+     "ring": 2,
+     "angleDeg": 232.39281720323984,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      178.66,
+      319.19
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t331.png",
+     "index": 331,
+     "ring": 1,
+     "angleDeg": 173.00905143360217,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 1,
+     "entry": [
+      109.85,
+      222.54
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-cord-full-left",
+   "set": "fitted",
+   "knife": "cord",
+   "sun": "left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t014.png",
+     "index": 14,
+     "ring": 5,
+     "angleDeg": 45.225882345592225,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      250.92,
+      227.94
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t041.png",
+     "index": 41,
+     "ring": 5,
+     "angleDeg": 174.88883997518258,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      224.03,
+      237.99
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t103.png",
+     "index": 103,
+     "ring": 4,
+     "angleDeg": 142.3611346724188,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      200.26,
+      209.09
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t116.png",
+     "index": 116,
+     "ring": 4,
+     "angleDeg": 186.28716413105263,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 4,
+     "entry": [
+      189.5,
+      244.62
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t188.png",
+     "index": 188,
+     "ring": 3,
+     "angleDeg": 180.1036162590101,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      168.99,
+      239.06
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t243.png",
+     "index": 243,
+     "ring": 2,
+     "angleDeg": 136.30284383239794,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      164.8,
+      168.05
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-cord-full-right",
+   "set": "fitted",
+   "knife": "cord",
+   "sun": "right",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t079.png",
+     "index": 79,
+     "ring": 4,
+     "angleDeg": -7.188735115643672,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 4,
+     "entry": [
+      279.31,
+      244.85
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t081.png",
+     "index": 81,
+     "ring": 4,
+     "angleDeg": 38.79849186388127,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      277.67,
+      208.81
+     ],
+     "worn": true,
+     "case": "straight"
+    },
+    {
+     "file": "t147.png",
+     "index": 147,
+     "ring": 3,
+     "angleDeg": 7.948338640501019,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      315.68,
+      229.44
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t214.png",
+     "index": 214,
+     "ring": 3,
+     "angleDeg": 315.37278191945745,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      295.28,
+      294.59
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t238.png",
+     "index": 238,
+     "ring": 2,
+     "angleDeg": 91.337572016754,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 2,
+     "entry": [
+      235.97,
+      133.44
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t349.png",
+     "index": 349,
+     "ring": 1,
+     "angleDeg": 267.17806178622754,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 1,
+     "entry": [
+      234.09,
+      377.35
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-cord-full-high",
+   "set": "fitted",
+   "knife": "cord",
+   "sun": "high",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t011.png",
+     "index": 11,
+     "ring": 5,
+     "angleDeg": 37.703072127382136,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      252.21,
+      229.69
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t035.png",
+     "index": 35,
+     "ring": 5,
+     "angleDeg": 131.8067213036651,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 5,
+     "entry": [
+      228.09,
+      226.77
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t049.png",
+     "index": 49,
+     "ring": 5,
+     "angleDeg": 218.96627363528015,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 5,
+     "entry": [
+      232.33,
+      245.3
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t061.png",
+     "index": 61,
+     "ring": 5,
+     "angleDeg": 270.2080573251553,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 5,
+     "entry": [
+      239.75,
+      257.93
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t109.png",
+     "index": 109,
+     "ring": 4,
+     "angleDeg": 184.26974650781048,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      200.37,
+      242.11
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t295.png",
+     "index": 295,
+     "ring": 1,
+     "angleDeg": 1.122374957006926,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 1,
+     "entry": [
+      374.19,
+      237.94
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-cord-full-overcast",
+   "set": "fitted",
+   "knife": "cord",
+   "sun": "overcast",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t054.png",
+     "index": 54,
+     "ring": 5,
+     "angleDeg": 270.30557578393586,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      239.7,
+      252.7
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t142.png",
+     "index": 142,
+     "ring": 4,
+     "angleDeg": 310.0534112558348,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 4,
+     "entry": [
+      271.06,
+      276.93
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t154.png",
+     "index": 154,
+     "ring": 3,
+     "angleDeg": 50.50912186258389,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      281.51,
+      188.13
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t162.png",
+     "index": 162,
+     "ring": 3,
+     "angleDeg": 83.97410262844119,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      247.11,
+      159.81
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t287.png",
+     "index": 287,
+     "ring": 2,
+     "angleDeg": 307.7911571313857,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 2,
+     "entry": [
+      305.75,
+      324.56
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t332.png",
+     "index": 332,
+     "ring": 1,
+     "angleDeg": 175.43033809756528,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 1,
+     "entry": [
+      104.83,
+      227.64
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-black-full-left",
+   "set": "fitted",
+   "knife": "black",
+   "sun": "left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t051.png",
+     "index": 51,
+     "ring": 5,
+     "angleDeg": 225.3798417265677,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      229.73,
+      249.44
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t067.png",
+     "index": 67,
+     "ring": 5,
+     "angleDeg": 314.1116513543538,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 5,
+     "entry": [
+      253.74,
+      254.19
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t170.png",
+     "index": 170,
+     "ring": 3,
+     "angleDeg": 86.99569078680047,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      242.52,
+      168.32
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t184.png",
+     "index": 184,
+     "ring": 3,
+     "angleDeg": 174.8699402190113,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 3,
+     "entry": [
+      159.24,
+      231.64
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t188.png",
+     "index": 188,
+     "ring": 3,
+     "angleDeg": 180.1036162590101,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      168.99,
+      239.06
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t197.png",
+     "index": 197,
+     "ring": 3,
+     "angleDeg": 219.68225156637988,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      184.47,
+      285.19
+     ],
+     "worn": true,
+     "case": "to the sun"
+    }
+   ]
+  },
+  {
+   "id": "fitted-black-full-right",
+   "set": "fitted",
+   "knife": "black",
+   "sun": "right",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t096.png",
+     "index": 96,
+     "ring": 4,
+     "angleDeg": 91.44620588535763,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      238.17,
+      201.77
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t104.png",
+     "index": 104,
+     "ring": 4,
+     "angleDeg": 127.81135433545698,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      208.53,
+      199.76
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t142.png",
+     "index": 142,
+     "ring": 4,
+     "angleDeg": 310.0534112558348,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 4,
+     "entry": [
+      271.06,
+      276.93
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t153.png",
+     "index": 153,
+     "ring": 3,
+     "angleDeg": 43.71633491791906,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      290.97,
+      190.12
+     ],
+     "worn": true,
+     "case": "straight"
+    },
+    {
+     "file": "t210.png",
+     "index": 210,
+     "ring": 3,
+     "angleDeg": 319.3067472298901,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      296.9,
+      289.0
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t214.png",
+     "index": 214,
+     "ring": 3,
+     "angleDeg": 315.37278191945745,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      295.28,
+      294.59
+     ],
+     "worn": false,
+     "case": "to the sun"
+    }
+   ]
+  },
+  {
+   "id": "fitted-black-full-high",
+   "set": "fitted",
+   "knife": "black",
+   "sun": "high",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t078.png",
+     "index": 78,
+     "ring": 4,
+     "angleDeg": -1.627591045130071,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      281.47,
+      241.03
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t086.png",
+     "index": 86,
+     "ring": 4,
+     "angleDeg": 39.94223034415506,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      274.75,
+      209.96
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t191.png",
+     "index": 191,
+     "ring": 3,
+     "angleDeg": 218.06237149605246,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      179.64,
+      286.35
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t219.png",
+     "index": 219,
+     "ring": 2,
+     "angleDeg": -6.813422434921488,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 2,
+     "entry": [
+      342.85,
+      252.69
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t318.png",
+     "index": 318,
+     "ring": 1,
+     "angleDeg": 137.06246207126586,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 1,
+     "entry": [
+      142.47,
+      149.08
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t334.png",
+     "index": 334,
+     "ring": 1,
+     "angleDeg": 226.15597265242457,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      148.5,
+      334.7
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-black-full-overcast",
+   "set": "fitted",
+   "knife": "black",
+   "sun": "overcast",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t000.png",
+     "index": 0,
+     "ring": 5,
+     "angleDeg": 6.355420815513208,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      255.72,
+      237.82
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t009.png",
+     "index": 9,
+     "ring": 5,
+     "angleDeg": 52.82336236291016,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      249.22,
+      226.57
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t139.png",
+     "index": 139,
+     "ring": 4,
+     "angleDeg": 320.2122685072341,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      277.23,
+      271.03
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t209.png",
+     "index": 209,
+     "ring": 3,
+     "angleDeg": 310.3445985258257,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      289.89,
+      298.66
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t218.png",
+     "index": 218,
+     "ring": 2,
+     "angleDeg": 2.097166594560523,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      341.78,
+      236.57
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t320.png",
+     "index": 320,
+     "ring": 1,
+     "angleDeg": 139.12368965043714,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      139.51,
+      152.72
+     ],
+     "worn": true,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-steel-full-low-left",
+   "set": "held-out",
+   "knife": "steel",
+   "sun": "low-left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t022.png",
+     "index": 22,
+     "ring": 5,
+     "angleDeg": 33.669661077632945,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      247.27,
+      234.34
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t051.png",
+     "index": 51,
+     "ring": 5,
+     "angleDeg": 137.4431281253296,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      230.98,
+      231.66
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t085.png",
+     "index": 85,
+     "ring": 4,
+     "angleDeg": 164.9274978514242,
+     "pitchDeg": 10,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      192.09,
+      226.36
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t086.png",
+     "index": 86,
+     "ring": 4,
+     "angleDeg": 166.16523433415765,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      185.55,
+      225.78
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t170.png",
+     "index": 170,
+     "ring": 3,
+     "angleDeg": 152.67725323536825,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 3,
+     "entry": [
+      173.2,
+      204.82
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t186.png",
+     "index": 186,
+     "ring": 3,
+     "angleDeg": 159.36028005574173,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      171.35,
+      213.32
+     ],
+     "worn": false,
+     "case": "straight"
+    }
+   ]
+  },
+  {
+   "id": "held-out-steel-full-mid-right",
+   "set": "held-out",
+   "knife": "steel",
+   "sun": "mid-right",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t073.png",
+     "index": 73,
+     "ring": 4,
+     "angleDeg": 195.96488868799,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      185.05,
+      254.71
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t079.png",
+     "index": 79,
+     "ring": 4,
+     "angleDeg": 30.87960574578135,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      281.75,
+      214.37
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t116.png",
+     "index": 116,
+     "ring": 4,
+     "angleDeg": 22.462441056121577,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 4,
+     "entry": [
+      275.55,
+      224.79
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t124.png",
+     "index": 124,
+     "ring": 4,
+     "angleDeg": 160.49566253724458,
+     "pitchDeg": 10,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      188.12,
+      220.91
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t166.png",
+     "index": 166,
+     "ring": 3,
+     "angleDeg": 332.8356715672553,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 3,
+     "entry": [
+      311.52,
+      276.93
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t250.png",
+     "index": 250,
+     "ring": 2,
+     "angleDeg": 112.81110202595221,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 2,
+     "entry": [
+      197.9,
+      142.36
+     ],
+     "worn": true,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-steel-full-steep-left",
+   "set": "held-out",
+   "knife": "steel",
+   "sun": "steep-left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t076.png",
+     "index": 76,
+     "ring": 4,
+     "angleDeg": 213.29267195169888,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      204.13,
+      262.65
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t120.png",
+     "index": 120,
+     "ring": 4,
+     "angleDeg": 356.31129207387585,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      282.04,
+      242.59
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t170.png",
+     "index": 170,
+     "ring": 3,
+     "angleDeg": 152.67725323536825,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 3,
+     "entry": [
+      173.2,
+      204.82
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t186.png",
+     "index": 186,
+     "ring": 3,
+     "angleDeg": 159.36028005574173,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      171.35,
+      213.32
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t323.png",
+     "index": 323,
+     "ring": 1,
+     "angleDeg": 349.82706881191007,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      366.19,
+      263.26
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t330.png",
+     "index": 330,
+     "ring": 1,
+     "angleDeg": 297.02684729505285,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 1,
+     "entry": [
+      307.19,
+      370.47
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-steel-full-dull",
+   "set": "held-out",
+   "knife": "steel",
+   "sun": "dull",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t135.png",
+     "index": 135,
+     "ring": 4,
+     "angleDeg": 108.19846016660566,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      228.68,
+      207.4
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t140.png",
+     "index": 140,
+     "ring": 4,
+     "angleDeg": 312.52672285992213,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      263.05,
+      265.15
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t154.png",
+     "index": 154,
+     "ring": 3,
+     "angleDeg": 66.64327500194868,
+     "pitchDeg": 22,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      272.53,
+      161.31
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t200.png",
+     "index": 200,
+     "ring": 3,
+     "angleDeg": 125.52561016832051,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 3,
+     "entry": [
+      192.5,
+      174.07
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t261.png",
+     "index": 261,
+     "ring": 2,
+     "angleDeg": 345.8942152554783,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 2,
+     "entry": [
+      348.53,
+      267.77
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t313.png",
+     "index": 313,
+     "ring": 1,
+     "angleDeg": 126.56324482216978,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 1,
+     "entry": [
+      157.78,
+      129.9
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-cord-full-low-left",
+   "set": "held-out",
+   "knife": "cord",
+   "sun": "low-left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t080.png",
+     "index": 80,
+     "ring": 4,
+     "angleDeg": 136.96864840700388,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      199.66,
+      202.26
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t125.png",
+     "index": 125,
+     "ring": 4,
+     "angleDeg": 142.66159891723544,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      204.67,
+      212.79
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t131.png",
+     "index": 131,
+     "ring": 4,
+     "angleDeg": 180.60355122829657,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      201.21,
+      239.6
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t242.png",
+     "index": 242,
+     "ring": 2,
+     "angleDeg": 216.7775696371449,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 2,
+     "entry": [
+      148.69,
+      307.29
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t260.png",
+     "index": 260,
+     "ring": 2,
+     "angleDeg": 187.0291376981421,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 2,
+     "entry": [
+      148.42,
+      250.03
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t292.png",
+     "index": 292,
+     "ring": 1,
+     "angleDeg": 122.99269710758412,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 2,
+     "entry": [
+      172.98,
+      137.85
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-cord-full-mid-right",
+   "set": "held-out",
+   "knife": "cord",
+   "sun": "mid-right",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t082.png",
+     "index": 82,
+     "ring": 4,
+     "angleDeg": 188.97283569770582,
+     "pitchDeg": 10,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      203.01,
+      244.99
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t111.png",
+     "index": 111,
+     "ring": 4,
+     "angleDeg": 40.95005334877285,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      266.05,
+      216.42
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t130.png",
+     "index": 130,
+     "ring": 4,
+     "angleDeg": 19.894155327352053,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      285.8,
+      223.02
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t183.png",
+     "index": 183,
+     "ring": 3,
+     "angleDeg": 241.4503673903766,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 3,
+     "entry": [
+      205.25,
+      303.48
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t185.png",
+     "index": 185,
+     "ring": 3,
+     "angleDeg": 348.87948952579956,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 3,
+     "entry": [
+      302.07,
+      252.3
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t232.png",
+     "index": 232,
+     "ring": 2,
+     "angleDeg": 300.0087356745914,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      289.01,
+      324.34
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-cord-full-steep-left",
+   "set": "held-out",
+   "knife": "cord",
+   "sun": "steep-left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t023.png",
+     "index": 23,
+     "ring": 5,
+     "angleDeg": 249.36301093178113,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 5,
+     "entry": [
+      238.33,
+      242.7
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t163.png",
+     "index": 163,
+     "ring": 3,
+     "angleDeg": 177.30774934145768,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 3,
+     "entry": [
+      169.92,
+      235.66
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t173.png",
+     "index": 173,
+     "ring": 3,
+     "angleDeg": 180.19392649621986,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      161.65,
+      239.14
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t199.png",
+     "index": 199,
+     "ring": 3,
+     "angleDeg": 150.5679772372301,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 3,
+     "entry": [
+      183.48,
+      207.55
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t210.png",
+     "index": 210,
+     "ring": 3,
+     "angleDeg": 308.59763822581147,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 3,
+     "entry": [
+      291.17,
+      303.98
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t350.png",
+     "index": 350,
+     "ring": 1,
+     "angleDeg": 339.9273618509345,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      358.56,
+      283.9
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-cord-full-dull",
+   "set": "held-out",
+   "knife": "cord",
+   "sun": "dull",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t052.png",
+     "index": 52,
+     "ring": 5,
+     "angleDeg": 287.0328015469514,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      243.62,
+      252.58
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t067.png",
+     "index": 67,
+     "ring": 5,
+     "angleDeg": 261.47526004583284,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      238.44,
+      247.08
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t122.png",
+     "index": 122,
+     "ring": 4,
+     "angleDeg": 244.2409600970976,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 4,
+     "entry": [
+      222.89,
+      274.59
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t232.png",
+     "index": 232,
+     "ring": 2,
+     "angleDeg": 300.0087356745914,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      289.01,
+      324.34
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t295.png",
+     "index": 295,
+     "ring": 1,
+     "angleDeg": 221.1262423292904,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 1,
+     "entry": [
+      133.4,
+      332.3
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t359.png",
+     "index": 359,
+     "ring": 1,
+     "angleDeg": 122.77730316508709,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      167.05,
+      127.89
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-black-full-low-left",
+   "set": "held-out",
+   "knife": "black",
+   "sun": "low-left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t003.png",
+     "index": 3,
+     "ring": 5,
+     "angleDeg": 64.14523333194289,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 5,
+     "entry": [
+      240.37,
+      237.67
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t060.png",
+     "index": 60,
+     "ring": 5,
+     "angleDeg": 182.44088971366398,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      213.31,
+      240.41
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t095.png",
+     "index": 95,
+     "ring": 4,
+     "angleDeg": 150.70588896612776,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      205.99,
+      220.49
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t108.png",
+     "index": 108,
+     "ring": 4,
+     "angleDeg": 165.86161000662963,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      201.12,
+      229.53
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t125.png",
+     "index": 125,
+     "ring": 4,
+     "angleDeg": 224.640132729288,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      201.55,
+      277.13
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t211.png",
+     "index": 211,
+     "ring": 3,
+     "angleDeg": 328.5576076320168,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 3,
+     "entry": [
+      310.13,
+      283.08
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-black-full-mid-right",
+   "set": "held-out",
+   "knife": "black",
+   "sun": "mid-right",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t013.png",
+     "index": 13,
+     "ring": 5,
+     "angleDeg": 13.354613133197448,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      249.85,
+      237.12
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t064.png",
+     "index": 64,
+     "ring": 5,
+     "angleDeg": 24.35383262404354,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 5,
+     "entry": [
+      253.21,
+      233.36
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t172.png",
+     "index": 172,
+     "ring": 3,
+     "angleDeg": 0.36878669513704665,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 3,
+     "entry": [
+      316.43,
+      239.62
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t183.png",
+     "index": 183,
+     "ring": 3,
+     "angleDeg": 39.90452370817681,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      298.7,
+      189.95
+     ],
+     "worn": true,
+     "case": "straight"
+    },
+    {
+     "file": "t207.png",
+     "index": 207,
+     "ring": 3,
+     "angleDeg": 0.9802401214839218,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      302.22,
+      238.93
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t245.png",
+     "index": 245,
+     "ring": 2,
+     "angleDeg": 76.2556395831516,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      263.76,
+      136.1
+     ],
+     "worn": true,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-black-full-steep-left",
+   "set": "held-out",
+   "knife": "black",
+   "sun": "steep-left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t108.png",
+     "index": 108,
+     "ring": 4,
+     "angleDeg": 165.86161000662963,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      201.12,
+      229.53
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t121.png",
+     "index": 121,
+     "ring": 4,
+     "angleDeg": 188.79023350426507,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 4,
+     "entry": [
+      202.98,
+      244.87
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t125.png",
+     "index": 125,
+     "ring": 4,
+     "angleDeg": 224.640132729288,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      201.55,
+      277.13
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t143.png",
+     "index": 143,
+     "ring": 4,
+     "angleDeg": 177.04894190005172,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      196.82,
+      236.95
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t247.png",
+     "index": 247,
+     "ring": 2,
+     "angleDeg": 38.84159884077299,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 2,
+     "entry": [
+      328.34,
+      167.96
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t344.png",
+     "index": 344,
+     "ring": 1,
+     "angleDeg": 143.70615258240312,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 1,
+     "entry": [
+      120.24,
+      151.41
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-black-full-dull",
+   "set": "held-out",
+   "knife": "black",
+   "sun": "dull",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t039.png",
+     "index": 39,
+     "ring": 5,
+     "angleDeg": 162.95247261020208,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 5,
+     "entry": [
+      237.32,
+      238.82
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t049.png",
+     "index": 49,
+     "ring": 5,
+     "angleDeg": 147.38309167881877,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 5,
+     "entry": [
+      221.11,
+      227.64
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t200.png",
+     "index": 200,
+     "ring": 3,
+     "angleDeg": 287.34480327083537,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 3,
+     "entry": [
+      263.87,
+      315.47
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t276.png",
+     "index": 276,
+     "ring": 2,
+     "angleDeg": 5.772039460330927,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 2,
+     "entry": [
+      333.59,
+      230.72
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t307.png",
+     "index": 307,
+     "ring": 1,
+     "angleDeg": 179.54779242893306,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 1,
+     "entry": [
+      107.21,
+      237.39
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t308.png",
+     "index": 308,
+     "ring": 1,
+     "angleDeg": 59.38824602802525,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      300.01,
+      135.75
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-steel-small-left",
+   "set": "fitted",
+   "knife": "steel",
+   "sun": "left",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t034.png",
+     "index": 34,
+     "ring": 5,
+     "angleDeg": 130.4400645976941,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 5,
+     "entry": [
+      112.79,
+      111.65
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t064.png",
+     "index": 64,
+     "ring": 5,
+     "angleDeg": 312.53698302579966,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      123.28,
+      123.61
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t089.png",
+     "index": 89,
+     "ring": 4,
+     "angleDeg": 38.811279240403564,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 4,
+     "entry": [
+      137.96,
+      104.65
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t103.png",
+     "index": 103,
+     "ring": 4,
+     "angleDeg": 142.3611346724188,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      99.88,
+      104.29
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t108.png",
+     "index": 108,
+     "ring": 4,
+     "angleDeg": 184.75403060553808,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      94.46,
+      121.39
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t112.png",
+     "index": 112,
+     "ring": 4,
+     "angleDeg": 173.5399308420487,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      96.4,
+      116.7
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t125.png",
+     "index": 125,
+     "ring": 4,
+     "angleDeg": 225.63234654315895,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 4,
+     "entry": [
+      104.63,
+      134.77
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t156.png",
+     "index": 156,
+     "ring": 3,
+     "angleDeg": 48.546243496314595,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      143.84,
+      91.76
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t179.png",
+     "index": 179,
+     "ring": 3,
+     "angleDeg": 137.717832957077,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      93.47,
+      95.78
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t184.png",
+     "index": 184,
+     "ring": 3,
+     "angleDeg": 174.8699402190113,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 3,
+     "entry": [
+      79.37,
+      115.57
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t189.png",
+     "index": 189,
+     "ring": 3,
+     "angleDeg": 231.63929444382143,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      96.5,
+      148.8
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t197.png",
+     "index": 197,
+     "ring": 3,
+     "angleDeg": 219.68225156637988,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      91.99,
+      142.34
+     ],
+     "worn": false,
+     "case": "to the sun"
+    }
+   ]
+  },
+  {
+   "id": "fitted-steel-small-right",
+   "set": "fitted",
+   "knife": "steel",
+   "sun": "right",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t075.png",
+     "index": 75,
+     "ring": 4,
+     "angleDeg": 4.896626356193741,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 4,
+     "entry": [
+      139.79,
+      117.92
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t079.png",
+     "index": 79,
+     "ring": 4,
+     "angleDeg": -7.188735115643672,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 4,
+     "entry": [
+      139.4,
+      122.17
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t081.png",
+     "index": 81,
+     "ring": 4,
+     "angleDeg": 38.79849186388127,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      138.59,
+      104.15
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t147.png",
+     "index": 147,
+     "ring": 3,
+     "angleDeg": 7.948338640501019,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      157.59,
+      114.47
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t151.png",
+     "index": 151,
+     "ring": 3,
+     "angleDeg": 4.12305063229422,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      158.18,
+      117.02
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t160.png",
+     "index": 160,
+     "ring": 3,
+     "angleDeg": 39.367810380193035,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      150.5,
+      94.05
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t180.png",
+     "index": 180,
+     "ring": 3,
+     "angleDeg": 180.4309952008009,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      83.81,
+      119.48
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t210.png",
+     "index": 210,
+     "ring": 3,
+     "angleDeg": 319.3067472298901,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      148.2,
+      144.25
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t213.png",
+     "index": 213,
+     "ring": 3,
+     "angleDeg": 313.54513370050205,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      145.22,
+      146.54
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t214.png",
+     "index": 214,
+     "ring": 3,
+     "angleDeg": 315.37278191945745,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      147.39,
+      147.04
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t218.png",
+     "index": 218,
+     "ring": 2,
+     "angleDeg": 2.097166594560523,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      170.64,
+      118.04
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t315.png",
+     "index": 315,
+     "ring": 1,
+     "angleDeg": 140.54594582375537,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      66.95,
+      76.09
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-cord-small-left",
+   "set": "fitted",
+   "knife": "cord",
+   "sun": "left",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t104.png",
+     "index": 104,
+     "ring": 4,
+     "angleDeg": 127.81135433545698,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      104.01,
+      99.63
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t112.png",
+     "index": 112,
+     "ring": 4,
+     "angleDeg": 173.5399308420487,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      96.4,
+      116.7
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t116.png",
+     "index": 116,
+     "ring": 4,
+     "angleDeg": 186.28716413105263,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 4,
+     "entry": [
+      94.5,
+      122.06
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t117.png",
+     "index": 117,
+     "ring": 4,
+     "angleDeg": 217.42723760138057,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      103.82,
+      131.49
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t133.png",
+     "index": 133,
+     "ring": 4,
+     "angleDeg": 266.3079087947742,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 4,
+     "entry": [
+      118.11,
+      144.95
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t179.png",
+     "index": 179,
+     "ring": 3,
+     "angleDeg": 137.717832957077,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      93.47,
+      95.78
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t184.png",
+     "index": 184,
+     "ring": 3,
+     "angleDeg": 174.8699402190113,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 3,
+     "entry": [
+      79.37,
+      115.57
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t188.png",
+     "index": 188,
+     "ring": 3,
+     "angleDeg": 180.1036162590101,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      84.24,
+      119.28
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t251.png",
+     "index": 251,
+     "ring": 2,
+     "angleDeg": 134.57875220909415,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 2,
+     "entry": [
+      80.83,
+      80.25
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t292.png",
+     "index": 292,
+     "ring": 1,
+     "angleDeg": 5.295155401729142,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 1,
+     "entry": [
+      181.82,
+      114.21
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t295.png",
+     "index": 295,
+     "ring": 1,
+     "angleDeg": 1.122374957006926,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 1,
+     "entry": [
+      186.85,
+      118.72
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t322.png",
+     "index": 322,
+     "ring": 1,
+     "angleDeg": 138.59873630288664,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 1,
+     "entry": [
+      69.42,
+      75.24
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-cord-small-right",
+   "set": "fitted",
+   "knife": "cord",
+   "sun": "right",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t037.png",
+     "index": 37,
+     "ring": 5,
+     "angleDeg": 185.52118913399283,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      114.28,
+      119.96
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t063.png",
+     "index": 63,
+     "ring": 5,
+     "angleDeg": 312.81003120880564,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      123.38,
+      123.68
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t072.png",
+     "index": 72,
+     "ring": 4,
+     "angleDeg": 6.76415321869548,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      140.88,
+      117.13
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t075.png",
+     "index": 75,
+     "ring": 4,
+     "angleDeg": 4.896626356193741,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 4,
+     "entry": [
+      139.79,
+      117.92
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t081.png",
+     "index": 81,
+     "ring": 4,
+     "angleDeg": 38.79849186388127,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      138.59,
+      104.15
+     ],
+     "worn": true,
+     "case": "straight"
+    },
+    {
+     "file": "t138.png",
+     "index": 138,
+     "ring": 4,
+     "angleDeg": 318.6371964278167,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 4,
+     "entry": [
+      134.12,
+      132.4
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t151.png",
+     "index": 151,
+     "ring": 3,
+     "angleDeg": 4.12305063229422,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      158.18,
+      117.02
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t173.png",
+     "index": 173,
+     "ring": 3,
+     "angleDeg": 141.66118295957446,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      87.75,
+      94.28
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t210.png",
+     "index": 210,
+     "ring": 3,
+     "angleDeg": 319.3067472298901,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      148.2,
+      144.25
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t253.png",
+     "index": 253,
+     "ring": 2,
+     "angleDeg": 180.73422362528726,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      67.87,
+      119.75
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t261.png",
+     "index": 261,
+     "ring": 2,
+     "angleDeg": 224.62459236119406,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      83.61,
+      155.06
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t292.png",
+     "index": 292,
+     "ring": 1,
+     "angleDeg": 5.295155401729142,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 1,
+     "entry": [
+      181.82,
+      114.21
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-black-small-left",
+   "set": "fitted",
+   "knife": "black",
+   "sun": "left",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t009.png",
+     "index": 9,
+     "ring": 5,
+     "angleDeg": 52.82336236291016,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      124.36,
+      113.03
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t083.png",
+     "index": 83,
+     "ring": 4,
+     "angleDeg": 47.54840010574501,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      134.78,
+      102.7
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t091.png",
+     "index": 91,
+     "ring": 4,
+     "angleDeg": 90.37286644760283,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      119.09,
+      94.43
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t099.png",
+     "index": 99,
+     "ring": 4,
+     "angleDeg": 135.61434207803592,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      101.04,
+      101.42
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t106.png",
+     "index": 106,
+     "ring": 4,
+     "angleDeg": 137.02578910924993,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 4,
+     "entry": [
+      105.14,
+      106.1
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t108.png",
+     "index": 108,
+     "ring": 4,
+     "angleDeg": 184.75403060553808,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      94.46,
+      121.39
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t117.png",
+     "index": 117,
+     "ring": 4,
+     "angleDeg": 217.42723760138057,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      103.82,
+      131.49
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t128.png",
+     "index": 128,
+     "ring": 4,
+     "angleDeg": 274.0437141818721,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      121.05,
+      138.77
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t179.png",
+     "index": 179,
+     "ring": 3,
+     "angleDeg": 137.717832957077,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      93.47,
+      95.78
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t184.png",
+     "index": 184,
+     "ring": 3,
+     "angleDeg": 174.8699402190113,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 3,
+     "entry": [
+      79.37,
+      115.57
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t188.png",
+     "index": 188,
+     "ring": 3,
+     "angleDeg": 180.1036162590101,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 3,
+     "entry": [
+      84.24,
+      119.28
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t242.png",
+     "index": 242,
+     "ring": 2,
+     "angleDeg": 89.15806850910829,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 2,
+     "entry": [
+      119.74,
+      68.88
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "fitted-black-small-right",
+   "set": "fitted",
+   "knife": "black",
+   "sun": "right",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t075.png",
+     "index": 75,
+     "ring": 4,
+     "angleDeg": 4.896626356193741,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 4,
+     "entry": [
+      139.79,
+      117.92
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t079.png",
+     "index": 79,
+     "ring": 4,
+     "angleDeg": -7.188735115643672,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 4,
+     "entry": [
+      139.4,
+      122.17
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t081.png",
+     "index": 81,
+     "ring": 4,
+     "angleDeg": 38.79849186388127,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      138.59,
+      104.15
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t099.png",
+     "index": 99,
+     "ring": 4,
+     "angleDeg": 135.61434207803592,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      101.04,
+      101.42
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t113.png",
+     "index": 113,
+     "ring": 4,
+     "angleDeg": 182.1112755948723,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      95.9,
+      120.18
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t114.png",
+     "index": 114,
+     "ring": 4,
+     "angleDeg": 184.85620318608525,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      94.76,
+      121.41
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t138.png",
+     "index": 138,
+     "ring": 4,
+     "angleDeg": 318.6371964278167,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 4,
+     "entry": [
+      134.12,
+      132.4
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t144.png",
+     "index": 144,
+     "ring": 3,
+     "angleDeg": 6.345387692146872,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      157.94,
+      115.52
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t147.png",
+     "index": 147,
+     "ring": 3,
+     "angleDeg": 7.948338640501019,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      157.59,
+      114.47
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t162.png",
+     "index": 162,
+     "ring": 3,
+     "angleDeg": 83.97410262844119,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      123.3,
+      79.66
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t246.png",
+     "index": 246,
+     "ring": 2,
+     "angleDeg": 134.90133342262655,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 2,
+     "entry": [
+      80.31,
+      80.16
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t284.png",
+     "index": 284,
+     "ring": 2,
+     "angleDeg": 313.68152910777553,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      155.33,
+      157.0
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-steel-small-mid-right",
+   "set": "held-out",
+   "knife": "steel",
+   "sun": "mid-right",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t075.png",
+     "index": 75,
+     "ring": 4,
+     "angleDeg": 340.73589052019014,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      137.03,
+      125.76
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t078.png",
+     "index": 78,
+     "ring": 4,
+     "angleDeg": 339.9053505158284,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      136.44,
+      125.82
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t103.png",
+     "index": 103,
+     "ring": 4,
+     "angleDeg": 330.3796135702629,
+     "pitchDeg": 10,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      139.1,
+      130.76
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t152.png",
+     "index": 152,
+     "ring": 3,
+     "angleDeg": 354.27632739671446,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 3,
+     "entry": [
+      157.81,
+      123.65
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t157.png",
+     "index": 157,
+     "ring": 3,
+     "angleDeg": 347.34496778504047,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      149.8,
+      126.55
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t161.png",
+     "index": 161,
+     "ring": 3,
+     "angleDeg": 24.07884390837285,
+     "pitchDeg": 10,
+     "yawDeg": 22,
+     "truth": 3,
+     "entry": [
+      157.54,
+      102.7
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t165.png",
+     "index": 165,
+     "ring": 3,
+     "angleDeg": 264.04327547452004,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 3,
+     "entry": [
+      116.59,
+      150.38
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t166.png",
+     "index": 166,
+     "ring": 3,
+     "angleDeg": 332.8356715672553,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 3,
+     "entry": [
+      155.51,
+      138.21
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t273.png",
+     "index": 273,
+     "ring": 2,
+     "angleDeg": 67.97664728126298,
+     "pitchDeg": 10,
+     "yawDeg": 22,
+     "truth": 2,
+     "entry": [
+      136.08,
+      77.53
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t294.png",
+     "index": 294,
+     "ring": 1,
+     "angleDeg": 218.38013640857903,
+     "pitchDeg": 22,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      70.37,
+      158.41
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t306.png",
+     "index": 306,
+     "ring": 1,
+     "angleDeg": 184.1202697910962,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 1,
+     "entry": [
+      52.58,
+      123.79
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t349.png",
+     "index": 349,
+     "ring": 1,
+     "angleDeg": 264.80890937861795,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 1,
+     "entry": [
+      113.62,
+      192.36
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-steel-small-steep-left",
+   "set": "held-out",
+   "knife": "steel",
+   "sun": "steep-left",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t086.png",
+     "index": 86,
+     "ring": 4,
+     "angleDeg": 166.16523433415765,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      92.53,
+      112.64
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t105.png",
+     "index": 105,
+     "ring": 4,
+     "angleDeg": 147.60588817477546,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      96.6,
+      104.85
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t110.png",
+     "index": 110,
+     "ring": 4,
+     "angleDeg": 184.28132572908217,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      100.68,
+      120.76
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t126.png",
+     "index": 126,
+     "ring": 4,
+     "angleDeg": 222.13648977799,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      103.48,
+      134.02
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t128.png",
+     "index": 128,
+     "ring": 4,
+     "angleDeg": 303.9432336281757,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 4,
+     "entry": [
+      130.63,
+      135.91
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t131.png",
+     "index": 131,
+     "ring": 4,
+     "angleDeg": 301.8022225765245,
+     "pitchDeg": 10,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      132.44,
+      140.19
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t138.png",
+     "index": 138,
+     "ring": 4,
+     "angleDeg": 152.5282155813405,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      98.84,
+      108.62
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t149.png",
+     "index": 149,
+     "ring": 3,
+     "angleDeg": 31.79050839319541,
+     "pitchDeg": 22,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      153.06,
+      98.8
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t155.png",
+     "index": 155,
+     "ring": 3,
+     "angleDeg": 147.32308855380248,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      91.25,
+      101.23
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t241.png",
+     "index": 241,
+     "ring": 2,
+     "angleDeg": 306.40387200694187,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      151.25,
+      162.33
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t243.png",
+     "index": 243,
+     "ring": 2,
+     "angleDeg": 130.4768908045134,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 2,
+     "entry": [
+      85.8,
+      80.11
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t323.png",
+     "index": 323,
+     "ring": 1,
+     "angleDeg": 349.82706881191007,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      182.84,
+      131.38
+     ],
+     "worn": true,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-cord-small-mid-right",
+   "set": "held-out",
+   "knife": "cord",
+   "sun": "mid-right",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t100.png",
+     "index": 100,
+     "ring": 4,
+     "angleDeg": 11.397300063841778,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 4,
+     "entry": [
+      142.87,
+      114.96
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t111.png",
+     "index": 111,
+     "ring": 4,
+     "angleDeg": 40.95005334877285,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      132.78,
+      107.96
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t120.png",
+     "index": 120,
+     "ring": 4,
+     "angleDeg": 33.37907274933325,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 4,
+     "entry": [
+      135.08,
+      109.27
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t121.png",
+     "index": 121,
+     "ring": 4,
+     "angleDeg": 333.3107369472188,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 4,
+     "entry": [
+      134.48,
+      127.13
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t130.png",
+     "index": 130,
+     "ring": 4,
+     "angleDeg": 19.894155327352053,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      142.65,
+      111.26
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t133.png",
+     "index": 133,
+     "ring": 4,
+     "angleDeg": 42.05342905328638,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 4,
+     "entry": [
+      132.62,
+      107.64
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t162.png",
+     "index": 162,
+     "ring": 3,
+     "angleDeg": 196.86516727356386,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 3,
+     "entry": [
+      88.36,
+      128.74
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t177.png",
+     "index": 177,
+     "ring": 3,
+     "angleDeg": 5.659360912621811,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      162.59,
+      115.56
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t204.png",
+     "index": 204,
+     "ring": 3,
+     "angleDeg": 337.78566429102585,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 3,
+     "entry": [
+      157.69,
+      135.37
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t231.png",
+     "index": 231,
+     "ring": 2,
+     "angleDeg": 192.78379536013077,
+     "pitchDeg": -10,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      65.69,
+      131.33
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t267.png",
+     "index": 267,
+     "ring": 2,
+     "angleDeg": 354.73115703888215,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      176.61,
+      125.23
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t282.png",
+     "index": 282,
+     "ring": 2,
+     "angleDeg": 274.10579088198364,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      124.27,
+      178.01
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-cord-small-steep-left",
+   "set": "held-out",
+   "knife": "cord",
+   "sun": "steep-left",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t005.png",
+     "index": 5,
+     "ring": 5,
+     "angleDeg": 57.26405356970244,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 5,
+     "entry": [
+      126.0,
+      109.27
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t032.png",
+     "index": 32,
+     "ring": 5,
+     "angleDeg": 168.86101445898126,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 5,
+     "entry": [
+      115.48,
+      118.68
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t109.png",
+     "index": 109,
+     "ring": 4,
+     "angleDeg": 146.07782924778047,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      99.86,
+      106.2
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t125.png",
+     "index": 125,
+     "ring": 4,
+     "angleDeg": 142.66159891723544,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      102.09,
+      106.15
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t138.png",
+     "index": 138,
+     "ring": 4,
+     "angleDeg": 357.6972178947053,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      146.14,
+      120.79
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t143.png",
+     "index": 143,
+     "ring": 4,
+     "angleDeg": 187.24458331531687,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 4,
+     "entry": [
+      98.2,
+      122.05
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t148.png",
+     "index": 148,
+     "ring": 3,
+     "angleDeg": 65.86360449610116,
+     "pitchDeg": -10,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      131.89,
+      91.26
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t162.png",
+     "index": 162,
+     "ring": 3,
+     "angleDeg": 196.86516727356386,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 3,
+     "entry": [
+      88.36,
+      128.74
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t168.png",
+     "index": 168,
+     "ring": 3,
+     "angleDeg": 153.88834658274803,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 3,
+     "entry": [
+      85.62,
+      102.67
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t197.png",
+     "index": 197,
+     "ring": 3,
+     "angleDeg": 151.42936216453165,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      80.7,
+      98.13
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t198.png",
+     "index": 198,
+     "ring": 3,
+     "angleDeg": 305.8852746544737,
+     "pitchDeg": -10,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      144.19,
+      153.44
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t296.png",
+     "index": 296,
+     "ring": 1,
+     "angleDeg": 356.376431486076,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 1,
+     "entry": [
+      188.31,
+      124.42
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-black-small-mid-right",
+   "set": "held-out",
+   "knife": "black",
+   "sun": "mid-right",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t086.png",
+     "index": 86,
+     "ring": 4,
+     "angleDeg": 101.85668831545101,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 4,
+     "entry": [
+      114.92,
+      98.6
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t105.png",
+     "index": 105,
+     "ring": 4,
+     "angleDeg": 336.71376024434034,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 4,
+     "entry": [
+      144.93,
+      130.63
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t111.png",
+     "index": 111,
+     "ring": 4,
+     "angleDeg": 0.31297484060080816,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      145.85,
+      119.57
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t126.png",
+     "index": 126,
+     "ring": 4,
+     "angleDeg": 11.429819888424726,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      135.82,
+      116.32
+     ],
+     "worn": true,
+     "case": "straight"
+    },
+    {
+     "file": "t172.png",
+     "index": 172,
+     "ring": 3,
+     "angleDeg": 0.36878669513704665,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 3,
+     "entry": [
+      157.97,
+      119.56
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t180.png",
+     "index": 180,
+     "ring": 3,
+     "angleDeg": 120.37298041485667,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      98.67,
+      84.32
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t183.png",
+     "index": 183,
+     "ring": 3,
+     "angleDeg": 39.90452370817681,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      149.1,
+      94.73
+     ],
+     "worn": true,
+     "case": "straight"
+    },
+    {
+     "file": "t187.png",
+     "index": 187,
+     "ring": 3,
+     "angleDeg": 338.6967663272186,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 3,
+     "entry": [
+      151.06,
+      132.04
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t200.png",
+     "index": 200,
+     "ring": 3,
+     "angleDeg": 287.34480327083537,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 3,
+     "entry": [
+      131.69,
+      157.49
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t261.png",
+     "index": 261,
+     "ring": 2,
+     "angleDeg": 66.70737529344272,
+     "pitchDeg": 10,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      141.64,
+      66.92
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t288.png",
+     "index": 288,
+     "ring": 1,
+     "angleDeg": 89.64453016617551,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      119.26,
+      54.26
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t300.png",
+     "index": 300,
+     "ring": 1,
+     "angleDeg": 312.7601917856939,
+     "pitchDeg": 22,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      166.38,
+      170.14
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-black-small-steep-left",
+   "set": "held-out",
+   "knife": "black",
+   "sun": "steep-left",
+   "framing": "small",
+   "width": 240,
+   "height": 240,
+   "appScale": 3.0,
+   "board": {
+    "centre": [
+     118.44,
+     120.44
+    ],
+    "outerRadii": [
+     75.15,
+     73.82
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     119.5,
+     119.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t039.png",
+     "index": 39,
+     "ring": 5,
+     "angleDeg": 162.95247261020208,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 5,
+     "entry": [
+      118.41,
+      119.16
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t117.png",
+     "index": 117,
+     "ring": 4,
+     "angleDeg": 221.5838853768627,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      99.83,
+      136.99
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t124.png",
+     "index": 124,
+     "ring": 4,
+     "angleDeg": 200.8362581967145,
+     "pitchDeg": 0,
+     "yawDeg": -10,
+     "truth": 4,
+     "entry": [
+      92.49,
+      129.62
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t127.png",
+     "index": 127,
+     "ring": 4,
+     "angleDeg": 180.2388670949608,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      101.72,
+      119.43
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t143.png",
+     "index": 143,
+     "ring": 4,
+     "angleDeg": 177.04894190005172,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      98.16,
+      118.23
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t153.png",
+     "index": 153,
+     "ring": 3,
+     "angleDeg": 321.1355857525845,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      150.31,
+      144.43
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t169.png",
+     "index": 169,
+     "ring": 3,
+     "angleDeg": 185.08185987238252,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 3,
+     "entry": [
+      80.1,
+      122.7
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t182.png",
+     "index": 182,
+     "ring": 3,
+     "angleDeg": 218.2745756861523,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 3,
+     "entry": [
+      85.61,
+      146.23
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t240.png",
+     "index": 240,
+     "ring": 2,
+     "angleDeg": 97.24380389080453,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 2,
+     "entry": [
+      113.26,
+      73.84
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t305.png",
+     "index": 305,
+     "ring": 1,
+     "angleDeg": 101.75631050307724,
+     "pitchDeg": -10,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      105.21,
+      53.73
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t319.png",
+     "index": 319,
+     "ring": 1,
+     "angleDeg": 334.9466497844529,
+     "pitchDeg": -10,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      181.86,
+      149.08
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t348.png",
+     "index": 348,
+     "ring": 1,
+     "angleDeg": 277.32408972171675,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 1,
+     "entry": [
+      129.46,
+      191.62
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  }
+ ]
+}

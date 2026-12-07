@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print
 // PROTOTYPE: the calibration knife's labels.
 import 'dart:convert';
 import 'dart:io';
@@ -10,6 +11,11 @@ import 'package:thrower_app/vision/ellipse.dart';
 import 'shadow_lib.dart';
 
 void main() {
+  // A harness, not a check: runs only when asked (PROTOTYPE=1).
+  if (Platform.environment['PROTOTYPE'] != '1') {
+    test('shadow-entry harness (set PROTOTYPE=1 to run)', () {}, skip: 'prototype harness');
+    return;
+  }
   test('diag3', () {
     final which = Platform.environment['DIAG'] ?? 'full/left';
     final out = Platform.environment['DIAG_OUT']!;

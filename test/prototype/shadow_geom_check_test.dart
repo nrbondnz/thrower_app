@@ -11,6 +11,11 @@ import 'board_geom.dart';
 import 'shadow_lib.dart';
 
 void main() {
+  // A harness, not a check: runs only when asked (PROTOTYPE=1).
+  if (Platform.environment['PROTOTYPE'] != '1') {
+    test('shadow-entry harness (set PROTOTYPE=1 to run)', () {}, skip: 'prototype harness');
+    return;
+  }
   test('geom check', () {
     final sets = Platform.environment['GEOM_SETS']!.split(',');
     final truth = {
