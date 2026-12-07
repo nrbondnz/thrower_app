@@ -42,9 +42,15 @@ class KnifeCalibrationKeeper {
   /// The kept calibration if it was measured on [boards] (the same locked
   /// boards) and hasn't run out; otherwise null.
   KeptKnifeCalibration? keptFor(List<Object> boards) {
+    final kept = lastFor(boards);
+    return kept != null && timeLeft(kept) > Duration.zero ? kept : null;
+  }
+
+  /// The last calibration measured on [boards], however old (a session in
+  /// progress goes on with it after the hour), or null.
+  KeptKnifeCalibration? lastFor(List<Object> boards) {
     final kept = _kept;
-    if (kept == null || !listEquals(kept.boards, boards)) return null;
-    return timeLeft(kept) > Duration.zero ? kept : null;
+    return kept != null && listEquals(kept.boards, boards) ? kept : null;
   }
 
   /// How long [kept] still covers throwing (zero or less once run out).

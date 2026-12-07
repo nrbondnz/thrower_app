@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../camera/queued_camera.dart';
 import '../camera/target_camera.dart';
 import '../scoring/target_model.dart';
+import '../vision/knife_calibration.dart';
 import '../vision/motion_detector.dart';
 import '../vision/target_calibration.dart';
 import '../vision/target_mapping.dart';
@@ -48,7 +49,7 @@ class QuickDrawThrow {
 /// (stuck or bounce-out) in [throws], in player order.
 class QuickDrawWatcher {
   QuickDrawWatcher(this.camera, this.boards,
-      {required this.model, this.cropRadii = 4, this.queue = false, this.areas = const {}})
+      {required this.model, this.cropRadii = 4, this.queue = false, this.areas = const {}, this.knives})
       : throws = ValueNotifier(List.filled(boards.length, null));
 
   final TargetCamera camera;
@@ -72,6 +73,10 @@ class QuickDrawWatcher {
 
   final ValueNotifier<List<QuickDrawThrow?>> throws;
 
+  /// Each board's calibration knife, in player order (made before Start), or
+  /// null: a slim knife that sticks then counts as stuck, so it can win.
+  final List<KnifeCalibration>? knives;
+
   /// Each board's watch state (watching, motion, …), in player order.
   List<ValueListenable<WatchState>> get states => [for (final w in _watchers) w.state];
 
@@ -89,6 +94,8 @@ class QuickDrawWatcher {
       if (watched is QueuedCamera) queues.add(watched);
       final watcher =
           ThrowWatcher(watched, calibration, interval: Duration.zero, findEntry: !areas.contains(player))..start();
+      final knives = this.knives;
+      if (knives != null && knives.length == boards.length) watcher.useKnifeCalibrations([knives[player]]);
       _watchers.add(watcher);
       _subscriptions.add(watcher.events.listen((event) => _onEvent(player, event, calibration)));
     }

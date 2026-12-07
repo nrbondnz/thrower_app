@@ -216,7 +216,7 @@ void main() {
     });
 
     // Light-check story, Task 4.
-    testWidgets('light check: Start waits for it; on a plain grey picture, Throw anyway', (tester) async {
+    testWidgets('light check and calibration knife: Start waits for both', (tester) async {
       late RecordedCamera camera;
       await pumpHome(tester, () async => camera = await clockCamera(), lightCheck: true);
       await lockBoth(tester);
@@ -234,7 +234,11 @@ void main() {
       await tester.tap(find.byKey(const Key('throwAnyway')));
       await tester.pump();
       await tester.pump();
-      expect(start().onPressed, isNotNull);
+      // Simulation-mode story, Task 2: the calibration knife too (a grey
+      // picture has no knife to see).
+      expect(find.byKey(const Key('knifeCalibration')), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const Key('knifeCalibrationText'))).data, contains('the bull of each board'));
+      expect(start().onPressed, isNull, reason: 'Start waits for the calibration knife');
     });
 
     testWidgets('locked, Start appears; it lights the 5 lights a second apart with a beep each', (tester) async {

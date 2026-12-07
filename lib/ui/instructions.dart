@@ -77,7 +77,7 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
       'The light marker stays on screen while you throw. If it turns red, scores may be wrong until the light '
           'is good again.',
       // Calibration-knife story (Nigel, 2026-12-06).
-      'The calibration knife: before throwing, Play asks for a knife in the bull of each board. When no one is '
+      'The calibration knife: before throwing, Play and Quick draw ask for a knife in the bull of each board. When no one is '
           'throwing, push one of your knives into the bull and step back; when it says Got it, take it out and '
           "step back. The app learns how big a knife looks on your board in today's light, so slim knives that go "
           "in straight are not missed. Throwing starts once it's done; every session needs it.",
@@ -254,8 +254,10 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
             'board along its edges and it gets four corners, which you can drag into place.',
         'Choose and lock the boards before anyone throws. Tap Names to change the throwers\' names (the same '
             'names as Play).',
-        'Once the boards are locked, the light is checked: Start can be tapped when it says Light: Good, or after '
-            'Throw anyway.',
+        'Once the boards are locked, the light is checked, then the calibration knife: when no one is throwing, '
+            'push a knife into the bull of each board and step back; when it says Got them, take them out and step '
+            "back. Start can be tapped once it's done, the light says Light: Good (or after Throw anyway), and "
+            'everyone is back behind their lines.',
         'A third person, the starter, standing behind the throwers, taps Start. Throwers do not start their own '
             'duel: be at your line, ready, before Start is tapped.',
         'Five beeps, a light coming on with each, then a pause that changes every time, then the long beep: '

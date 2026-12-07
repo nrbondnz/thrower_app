@@ -185,6 +185,11 @@ void main() {
   });
 
   group('Quick draw (real board)', () {
+    test('Start waits for the calibration knife, and everyone back behind their lines', () {
+      expect(text, contains('then the calibration knife: when no one is throwing'));
+      expect(text, contains('everyone is back behind their lines'));
+    });
+
     test('how to choose the boards and play, with the button names on the screen', () {
       expect(text, contains("On the screen, tap the centre (the bull) of Player 1's board, then Player 2's, then Lock boards."));
       expect(text, contains('tap Choose boards again'));

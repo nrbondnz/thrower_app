@@ -16,6 +16,7 @@ import '../scoring/match.dart';
 import '../scoring/quick_draw_match.dart';
 import '../vision/light_meter.dart';
 import 'camera_view.dart';
+import 'knife_calibration_panel.dart';
 import 'light_check.dart';
 import 'quick_draw_boards.dart';
 import 'theme/app_theme.dart';
@@ -80,6 +81,10 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
   /// Whether Start can be pressed: the light was good, or Throw anyway.
   var _lightOk = false;
 
+  /// And the calibration knife is done on both boards (measured by the same
+  /// held watchers: story-checkpoint-simulation-mode, Task 2).
+  var _knifeReady = false;
+
   void _ensureLightWatch(TargetCamera? camera, QuickDrawTargets targets) {
     final wanted = camera != null && targets.locked && _signal == null;
     if (!wanted) {
@@ -99,6 +104,7 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
   void _stopLightWatch() {
     _lightWatch?.dispose();
     _lightWatch = null;
+    _knifeReady = false;
     _lightWatched = null;
   }
 
@@ -118,6 +124,7 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
 
   /// Start: run the start signal; watch from 1 s before go.
   void _start(TargetCamera camera) {
+    final knives = _lightWatch?.knifeCalibrations;
     _endDuel();
     _stopLightWatch();
     final targets = ref.read(quickDrawTargetsProvider);
@@ -137,6 +144,7 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
                 model: ref.read(targetModelProvider),
                 queue: true,
                 areas: targets.areas,
+                knives: knives,
               )..start(),
             );
           },
@@ -246,7 +254,8 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
     final drawn = ref.watch(boardsDrawnProvider);
     final lightCheck = ref.watch(quickDrawLightCheckProvider);
     if (lightCheck) _ensureLightWatch(camera, targets);
-    final canStart = !lightCheck || _lightOk;
+    final canStart = !lightCheck || (_lightOk && _knifeReady);
+    final lightWatch = _lightWatch;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -298,6 +307,21 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
                           ranked: false,
                           onDetectingChanged: (ok) => WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (mounted && ok != _lightOk) setState(() => _lightOk = ok);
+                          }),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      if (lightWatch != null && !duelOn) ...[
+                        KnifeCalibrationPanel(
+                          watcher: lightWatch,
+                          light: lightWatch.light,
+                          boards: targets.boards.length,
+                          keeper: ref.read(knifeCalibrationKeeperProvider),
+                          boardsKey: targets.boards,
+                          atSessionBreak: match.results.isEmpty || match.isOver,
+                          atRoundBreak: true,
+                          onReadyChanged: (ready) => WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted && ready != _knifeReady) setState(() => _knifeReady = ready);
                           }),
                         ),
                         const SizedBox(height: 8),

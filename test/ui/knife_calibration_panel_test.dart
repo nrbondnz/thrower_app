@@ -137,7 +137,20 @@ void main() {
     await tester.tap(find.byKey(const Key('knifeTryAgain')));
     await tester.pump();
     expect(watcher.starts, 2);
-    expect(text(tester), contains('push a knife'));
+    expect(text(tester), contains('collect any knives'));
+  });
+
+  testWidgets('never looks gone after Got it: says so, with Try again (a way out)', (tester) async {
+    await pump(tester);
+    watcher.knifeStep.value = KnifeCalibrationStep.removeKnife;
+    await tester.pump();
+    expect(find.byKey(const Key('knifeTryAgain')), findsNothing);
+    await tester.pump(const Duration(seconds: 46));
+    expect(text(tester), contains('Still seeing something'));
+    await tester.tap(find.byKey(const Key('knifeTryAgain')));
+    await tester.pump();
+    expect(watcher.starts, 2);
+    expect(watcher.knifeStep.value, KnifeCalibrationStep.placeKnife);
   });
 
   group('kept across sessions', () {
@@ -154,6 +167,16 @@ void main() {
       keeper.keep([Object()], [measured]);
       await pump(tester);
       expect(watcher.starts, 1);
+    });
+
+    testWidgets("over an hour old, mid-session (Quick draw's next round): used, and due", (tester) async {
+      keeper.keep([board], [measured]);
+      now = now.add(const Duration(minutes: 61));
+      await pump(tester, sessionBreak: false);
+      expect(watcher.starts, 0);
+      expect(watcher.used, [measured]);
+      expect(ready.last, isTrue);
+      expect(text(tester), contains('before the next session'));
     });
 
     testWidgets('over an hour old: asks again', (tester) async {
@@ -222,6 +245,7 @@ void main() {
       knifeCalibrationText(KnifeCalibrationStep.placeKnife, boards: 2, notSeen: true),
       knifeCalibrationText(KnifeCalibrationStep.removeKnife, boards: 1),
       knifeCalibrationText(KnifeCalibrationStep.removeKnife, boards: 2),
+      knifeCalibrationText(KnifeCalibrationStep.removeKnife, boards: 2, notSeen: true),
       for (final due in KnifeDue.values)
         for (final waiting in [false, true])
           knifeCalibrationText(KnifeCalibrationStep.done, boards: 2, due: due, waiting: waiting),

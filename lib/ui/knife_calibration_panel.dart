@@ -114,13 +114,19 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
     super.dispose();
   }
 
-  /// Uses a kept calibration for these boards if there is one, otherwise
-  /// asks for the knife.
+  /// Uses a kept calibration for these boards if there is one (after the
+  /// hour, only while a session is in progress: it finishes with it, and the
+  /// panel says one is due), otherwise asks for the knife.
   void _begin() {
-    final kept = widget.keeper.keptFor(widget.boardsKey);
-    if (kept != null && kept.calibrations.length == widget.boards) {
+    final kept = widget.keeper.lastFor(widget.boardsKey);
+    final left = kept == null ? Duration.zero : widget.keeper.timeLeft(kept);
+    if (kept != null && kept.calibrations.length == widget.boards && (left > Duration.zero || !widget.atSessionBreak)) {
       _meanAtCalibration = kept.lightMean;
-      _armHour(widget.keeper.timeLeft(kept));
+      if (left > Duration.zero) {
+        _armHour(left);
+      } else {
+        _due = KnifeDue.hour;
+      }
       _adopting = true;
       widget.watcher.useKnifeCalibrations(kept.calibrations);
       _adopting = false;
@@ -154,8 +160,13 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
   void _onStep() {
     if (!mounted) return;
     if (_step == KnifeCalibrationStep.removeKnife) {
-      _notSeenTimer?.cancel();
+      // A way out if it never looks gone (Review Agent, 2026-12-07): e.g. a
+      // thrown knife was still in the bull when the empty board was taken.
       _notSeen = false;
+      _notSeenTimer?.cancel();
+      _notSeenTimer = Timer(widget.notSeenAfter, () {
+        if (mounted && _step == KnifeCalibrationStep.removeKnife) setState(() => _notSeen = true);
+      });
     }
     if (_step == KnifeCalibrationStep.done && !_adopting) {
       _notSeenTimer?.cancel();
@@ -292,8 +303,11 @@ String knifeCalibrationText(
         return "Can't see a knife in $each. When no one is throwing, check the light and that the knife is "
             'in the bull, then step back.';
       }
-      return 'Calibration knife: when no one is throwing, push a knife into $each, then step back.';
+      return 'Calibration knife: when no one is throwing, collect any knives, push one into $each, then step back.';
     case KnifeCalibrationStep.removeKnife:
+      if (notSeen) {
+        return 'Still seeing something in $each. When no one is throwing, check it is empty, then Try again.';
+      }
       return boards > 1
           ? 'Got them. When no one is throwing, take the knives out, then step back.'
           : 'Got it. When no one is throwing, take the knife out, then step back.';
