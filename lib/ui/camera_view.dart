@@ -9,9 +9,11 @@ import '../camera/camera_source.dart';
 import '../camera/frame_rate_meter.dart';
 import '../camera/live_camera.dart';
 import '../camera/recorded_camera.dart';
+import '../camera/simulated_camera.dart';
 import '../camera/target_camera.dart';
 import '../providers.dart';
 import 'recorded_preview.dart';
+import 'simulated_preview.dart';
 
 /// The back camera's preview (or the Live test recording playing in its
 /// place), with permission errors, release on background and re-open on
@@ -78,6 +80,7 @@ class _CameraViewState extends ConsumerState<CameraView> with WidgetsBindingObse
                 child: switch (camera) {
                   LiveCamera() => CameraPreview(camera.controller, child: widget.overlayBuilder?.call(context, camera)),
                   RecordedCamera() => RecordedPreview(camera: camera, child: widget.overlayBuilder?.call(context, camera)),
+                  SimulatedCamera() => SimulatedPreview(camera: camera, child: widget.overlayBuilder?.call(context, camera)),
                   _ => const SizedBox.shrink(),
                 },
               ),

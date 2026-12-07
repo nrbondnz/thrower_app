@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -7,8 +9,11 @@ import 'package:path_provider/path_provider.dart';
 import 'auth/auth_service.dart';
 import 'camera/live_camera.dart';
 import 'camera/recorded_camera.dart';
+import 'camera/simulated_camera.dart';
+import 'camera/simulated_scene.dart';
 import 'camera/target_camera.dart';
 import 'game/quick_draw_targets.dart';
+import 'game/session_cues.dart';
 import 'game/start_signal.dart';
 import 'game/throw_watcher.dart';
 import 'history/game_history.dart';
@@ -161,14 +166,114 @@ final tapLocatorProvider = Provider<TapLocator>(
 /// [cameraProvider], which Calibrate and Play share with the Live test's
 /// recordings), asking for **60 fps**. Released when Quick draw closes.
 /// Never retried automatically (see [cameraProvider]).
+///
+/// In Simulation ([simulationOnProvider]), the chosen scene
+/// ([simulationSceneProvider]) in the next sun position ([sunTurnsProvider])
+/// instead, following the session's cues ([sessionCuesProvider]).
 final liveQuickDrawCameraProvider = FutureProvider.autoDispose<TargetCamera>(
   (ref) async {
+    if (ref.watch(simulationOnProvider)) {
+      final index = ref.read(simulationIndexProvider).value!;
+      final info = ref.read(simulationSceneProvider) ?? index.scenes.first;
+      final camera = await SimulatedCamera.load(info, ref.read(sunTurnsProvider).take(info.suns),
+          read: ref.read(simulationFilesProvider), decoder: ref.read(simulationDecoderProvider));
+      ref.onDispose(camera.dispose);
+      ref.onDispose(followCues(ref.read(sessionCuesProvider), camera).cancel);
+      return camera;
+    }
     final camera = await LiveCamera.open(fps: 60);
     ref.onDispose(camera.dispose);
     return camera;
   },
   retry: (retryCount, error) => null,
 );
+
+/// The session's cues (calibration knife in and out, go, next round),
+/// published by the screens and panels for whoever follows them
+/// (simulation-mode story): today only a [SimulatedCamera], connected by
+/// [followCues].
+final sessionCuesProvider = Provider<SessionCues>((ref) {
+  final cues = SessionCues();
+  ref.onDispose(cues.dispose);
+  return cues;
+});
+
+/// Plays [camera]'s scene parts on the session's cues, until cancelled.
+StreamSubscription<SessionCue> followCues(SessionCues cues, SimulatedCamera camera) => cues.cues.listen((cue) {
+      switch (cue) {
+        case SessionCue.placeKnife:
+          camera.placeKnife();
+        case SessionCue.removeKnife:
+          camera.removeKnife();
+        case SessionCue.go:
+          camera.go();
+        case SessionCue.reset:
+          camera.reset();
+      }
+    });
+
+/// Setup's **Simulation / Real** (simulation-mode story): where the live
+/// Quick draw's pictures come from in a test build.
+enum CameraChoice { real, simulation }
+
+/// Kept in memory: a new start of the app is Real again.
+class CameraChoiceNotifier extends Notifier<CameraChoice> {
+  @override
+  CameraChoice build() => CameraChoice.real;
+
+  void choose(CameraChoice choice) => state = choice;
+}
+
+final cameraChoiceProvider = NotifierProvider<CameraChoiceNotifier, CameraChoice>(CameraChoiceNotifier.new);
+
+/// Reads the simulated scenes' files ([readSimulationAsset]); tests replace it.
+final simulationFilesProvider = Provider<SceneFileReader>((ref) => readSimulationAsset);
+
+/// Decodes the simulated scenes' frames ([decodeFrameNatively]); tests
+/// replace it with the pure-Dart decoder.
+final simulationDecoderProvider = Provider<FrameDecoder>((ref) => decodeFrameNatively);
+
+/// The simulated scenes in this build (`assets/simulation/index.json`), or
+/// null where there are none: the store flavor, or a build made before the
+/// scenes were rendered. Simulation is offered only with them.
+final simulationIndexProvider = FutureProvider<SimulationIndex?>((ref) async {
+  try {
+    return SimulationIndex.parse(utf8.decode(await ref.watch(simulationFilesProvider)('index.json')));
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Whether the live Quick draw shows a simulated scene: Simulation chosen in
+/// Setup, in a test build ([testToolsProvider]) that has the scenes. A store
+/// build is always Real.
+final simulationOnProvider = Provider<bool>((ref) =>
+    ref.watch(testToolsProvider) &&
+    ref.watch(simulationIndexProvider).value != null &&
+    ref.watch(cameraChoiceProvider) == CameraChoice.simulation);
+
+/// The scene the live Quick draw plays in Simulation, chosen from the list
+/// shown before it opens (`openLiveQuickDraw`).
+class SimulationSceneNotifier extends Notifier<SimulationSceneInfo?> {
+  @override
+  SimulationSceneInfo? build() => null;
+
+  void choose(SimulationSceneInfo scene) => state = scene;
+}
+
+final simulationSceneProvider =
+    NotifierProvider<SimulationSceneNotifier, SimulationSceneInfo?>(SimulationSceneNotifier.new);
+
+/// The sun positions, taken in turn: each simulated camera opened gets the
+/// next. Quick draw's boards are found and locked afresh each time it opens,
+/// so the sun stays the same through one calibration.
+class SunTurns {
+  var _turn = 0;
+
+  String take(List<String> suns) => suns[_turn++ % suns.length];
+}
+
+final sunTurnsProvider = Provider<SunTurns>((ref) => SunTurns());
 
 /// Quick draw's start-signal beeps and result chime; released with Quick draw.
 final signalSoundsProvider = Provider.autoDispose<SignalSounds>((ref) {

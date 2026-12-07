@@ -82,6 +82,30 @@ class SetupScreen extends ConsumerWidget {
               ],
             ),
           ),
+          // Simulation mode (simulation-mode story): test builds that have
+          // the simulated scenes only; a store build is always Real.
+          if (ref.watch(testToolsProvider) && ref.watch(simulationIndexProvider).value != null) ...[
+            const SectionHeading('Camera (test build only)'),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: SegmentedButton<CameraChoice>(
+                  key: const Key('setupSimulation'),
+                  segments: const [
+                    ButtonSegment(value: CameraChoice.real, label: Text('Real')),
+                    ButtonSegment(value: CameraChoice.simulation, label: Text('Simulation')),
+                  ],
+                  selected: {ref.watch(cameraChoiceProvider)},
+                  onSelectionChanged: (chosen) => ref.read(cameraChoiceProvider.notifier).choose(chosen.single),
+                ),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 6, left: 4),
+              child: Text('Simulation: Quick draw shows simulated throwers on two boards instead of the camera, '
+                  'for trying a session with no board.'),
+            ),
+          ],
           if (ref.watch(testToolsProvider)) ...[
             const SectionHeading('Test sessions (test build only)'),
             const TestSessionsCard(),
