@@ -6,8 +6,8 @@ import '../history/throw_stats.dart';
 import '../providers.dart';
 import 'app_shell.dart';
 import 'history_screen.dart';
-import 'live_quick_draw_screen.dart';
 import 'play_setup_screen.dart';
+import 'quick_draw_route.dart';
 import 'theme/widgets.dart';
 
 /// The Home tab (app-design story, docs/thrower/AppDesign/Home Screen.md):
@@ -81,7 +81,7 @@ class HomeScreen extends ConsumerWidget {
                     icon: Icons.bolt,
                     title: 'Quick draw',
                     subtitle: 'Head to head',
-                    onTap: () => openScreen(context, ref, const LiveQuickDrawScreen()),
+                    onTap: () => openLiveQuickDraw(context, ref),
                   ),
                 ),
               ],

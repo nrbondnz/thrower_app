@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "clear-winner",
+      "name": "Clear winner",
+      "description": "Player 2 is clearly first",
+      "suns": [
+        "morning",
+        "midday"
+      ]
+    }
+  ]
+}

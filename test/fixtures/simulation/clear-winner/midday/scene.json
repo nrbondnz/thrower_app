@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "clear-winner",
+  "sun": "midday",
+  "fps": 10,
+  "width": 8,
+  "height": 6,
+  "boards": [
+    {
+      "player": 0,
+      "centre": [
+        2.0,
+        3.0
+      ],
+      "outerRadii": [
+        1.5,
+        1.2
+      ],
+      "angleDeg": 0.0
+    },
+    {
+      "player": 1,
+      "centre": [
+        6.0,
+        3.0
+      ],
+      "outerRadii": [
+        1.5,
+        1.2
+      ],
+      "angleDeg": 0.0
+    }
+  ],
+  "throws": [
+    {
+      "player": 0,
+      "stuckAtMs": 200,
+      "stuck": true,
+      "score": 3
+    },
+    {
+      "player": 1,
+      "stuckAtMs": 100,
+      "stuck": true,
+      "score": 4
+    }
+  ],
+  "winner": 1
+}
