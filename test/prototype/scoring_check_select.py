@@ -31,11 +31,23 @@ for path, which in [("shadow_round3_results_2026-12-08.csv", "fitted"), ("shadow
     for r in csv.DictReader(open(os.path.join(HERE, path))):
         if r["knife"] == r["calib"]:
             ans.setdefault((which, r["knife"], r["framing"], r["sun"], int(r["index"])), {})["today"] = r["A"]
-for path, which in [("shadow_round5_fitted_2026-12-08.csv", "fitted"), ("shadow_round5_heldout_2026-12-08.csv", "held-out")]:
+# The New rule is round 7's (shadow_round7_test.dart).
+for path, which in [("shadow_round7_fitted_2026-12-08.csv", "fitted"), ("shadow_round7_heldout_2026-12-08.csv", "held-out")]:
     for r in csv.DictReader(open(os.path.join(HERE, path))):
-        ans.setdefault((which, r["knife"], r["framing"], r["sun"], int(r["index"])), {})["new"] = r["G3_boardscale@70"]
+        ans.setdefault((which, r["knife"], r["framing"], r["sun"], int(r["index"])), {})["new"] = r["r7"]
 
 rng = random.Random(2026)
+extra_rng = random.Random(2027)  # round 7's slanted batch, so the first picks stay as they were
+EXTRA = 4
+
+
+def slanted(t):
+    return 15 <= max(abs(t["pitchDeg"]), abs(t["yawDeg"])) <= 35
+
+
+def toward_sun(t, sun):
+    s = "left" if "left" in sun else "right" if "right" in sun else None
+    return s is not None and ((t["yawDeg"] < 0 and s == "left") or (t["yawDeg"] > 0 and s == "right"))
 sets = []
 for framing, table, per in (("full", FULL, 6), ("small", SMALL, 12)):
     for which, suns in table.items():
@@ -51,6 +63,12 @@ for framing, table, per in (("full", FULL, 6), ("small", SMALL, 12)):
                 rest = [t for t in throws if t not in pick]
                 rng.shuffle(rest)
                 pick += rest[: per - len(pick)]
+                # Slanted batch: half toward the sun where there is one.
+                left = [t for t in throws if t not in pick and slanted(t)]
+                extra_rng.shuffle(left)
+                sunny = [t for t in left if toward_sun(t, sun)][: EXTRA // 2]
+                others = [t for t in left if t not in sunny]
+                pick += sunny + others[: EXTRA - len(sunny)]
                 pick.sort(key=lambda t: t["index"])
                 sets.append({"id": f"{which}-{knife}-{framing}-{sun}", "set": which, "folder": folder,
                              "knife": knife, "sun": sun, "framing": framing,

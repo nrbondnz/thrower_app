@@ -52,7 +52,7 @@ class _Tally {
 
 class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
   ScoringCheckWorker? _worker;
-  String _knife = 'all', _sun = 'all', _framing = 'full';
+  String _knife = 'all', _sun = 'all', _framing = 'full', _slant = 'all';
   CheckRule _rule = CheckRule.newRule;
   int _pos = 0;
   final _results = <String, ThrowResult>{};
@@ -91,7 +91,8 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
   List<_Item> _items(CheckIndex index) => [
         for (final s in index.sets)
           if ((_knife == 'all' || s.knife == _knife) && (_sun == 'all' || s.sun == _sun) && s.framing == _framing)
-            for (final t in s.throws) (set: s, t: t),
+            for (final t in s.throws)
+              if (_slant == 'all' || (_slant == 'slanted') == (t.pitchDeg != 0 || t.yawDeg != 0)) (set: s, t: t),
       ];
 
   String _key(_Item i) => '${i.set.id}/${i.t.index}';
@@ -249,6 +250,16 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
               selected: {_framing},
               onSelectionChanged: running ? null : (v) => _filter(() => _framing = v.single),
             ),
+            DropdownButton<String>(
+              key: const Key('scSlant'),
+              value: _slant,
+              items: const [
+                DropdownMenuItem(value: 'all', child: Text('All throws')),
+                DropdownMenuItem(value: 'straight', child: Text('Straight')),
+                DropdownMenuItem(value: 'slanted', child: Text('Slanted')),
+              ],
+              onChanged: running ? null : (v) => _filter(() => _slant = v!),
+            ),
           ]),
           const SizedBox(height: 8),
           SegmentedButton<CheckRule>(
@@ -272,7 +283,7 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
                   color: Colors.black,
                   child: _image == null || _imageKey != _key(item)
                       ? const Center(child: CircularProgressIndicator())
-                      : CustomPaint(painter: _ThrowPainter(_image!, item, answer?.entry, _rule)),
+                      : CustomPaint(painter: _ThrowPainter(_image!, item, answer, _rule)),
                 ),
               ),
             ),
@@ -286,6 +297,12 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             Text(_caption(item), style: Theme.of(context).textTheme.bodyMedium),
+            if (_rule == CheckRule.newRule && answer?.step != null)
+              Text(
+                'Entry from: ${answer!.step}. Lines: knife pink, shadow yellow.',
+                key: const Key('scStep'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if (item.t.nigelCase != null)
               Text("Nigel's case: ring ${item.t.truth} on the sunny side, ${item.t.nigelCase == 'straight' ? 'straight' : 'slanting toward the sun'}",
                   style: Theme.of(context).textTheme.bodySmall),
@@ -394,11 +411,11 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
 }
 
 class _ThrowPainter extends CustomPainter {
-  _ThrowPainter(this.image, this.item, this.entry, this.rule);
+  _ThrowPainter(this.image, this.item, this.answer, this.rule);
 
   final ui.Image image;
   final _Item item;
-  final Point2? entry;
+  final RuleAnswer? answer;
   final CheckRule rule;
 
   @override
@@ -427,7 +444,22 @@ class _ThrowPainter extends CustomPainter {
       ..strokeWidth = 2
       ..color = Colors.white);
     canvas.drawCircle(t, 2, Paint()..color = Colors.white);
-    final e = entry;
+    if (rule == CheckRule.newRule) {
+      void line((Point2, Point2)? l, Color c) {
+        if (l == null) return;
+        canvas.drawLine(at(l.$1), at(l.$2), Paint()
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.black54);
+        canvas.drawLine(at(l.$1), at(l.$2), Paint()
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round
+          ..color = c);
+      }
+      line(answer?.shadowLine, Colors.yellowAccent);
+      line(answer?.knifeLine, Colors.pinkAccent);
+    }
+    final e = answer?.entry;
     if (e != null) {
       final p = at(e);
       canvas.drawCircle(p, 6, Paint()..color = Colors.black);
@@ -437,5 +469,5 @@ class _ThrowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ThrowPainter old) =>
-      old.image != image || old.entry != entry || old.rule != rule || old.item.t != item.t;
+      old.image != image || old.answer != answer || old.rule != rule || old.item.t != item.t;
 }

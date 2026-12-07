@@ -544,6 +544,10 @@ const smoothFactor = 1.6;
 /// (false: round 5's rule, for the harness to compare against).
 var useLineMeeting = true;
 
+/// The harness can look inside [estimate2]: when set, it is filled with the
+/// shape, its colour labels, the knife's ends and the lean.
+Map<String, dynamic>? estimate2Probe;
+
 class Ends {
   Ends(this.a, this.b, this.length, this.axis);
   final Point2 a, b; // the two ends' centres (a: low end along axis)
@@ -665,6 +669,9 @@ Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal,
   out['F'] = againstLean(kp);
   final e = endsOf(kp, w);
   final straightLen = leanLength * (straight ?? straightFactor) + 3;
+  estimate2Probe?.addAll({
+    'shape': shape, 'shadow': shadow, 'knife': knife, 'kp': kp, 'ends': e, 'lean': lean, 'straightLen': straightLen,
+  });
   // Round 6: the knife and its cast shadow are both pictures of lines through
   // the cut, so where the two lines meet is the entry, even when the thin
   // blade tip and the shadow's thin start near the cut are lost (taken for

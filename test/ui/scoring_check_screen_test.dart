@@ -84,4 +84,29 @@ void main() {
     expect(find.text('Run all ${count((s) => s.framing == 'small' && s.knife == 'black')}'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   }, skip: skip != null);
+
+  testWidgets('the slant filter shows only the slanted throws (round 7 batch included)', (tester) async {
+    final idx = index();
+    final slanted = idx.sets
+        .where((s) => s.framing == 'full')
+        .fold(0, (n, s) => n + s.throws.where((t) => t.pitchDeg != 0 || t.yawDeg != 0).length);
+    tester.view
+      ..physicalSize = const Size(800, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [scoringCheckIndexProvider.overrideWith((ref) async => idx)],
+      child: const MaterialApp(home: ScoringCheckScreen()),
+    ));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('scSlant')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Slanted').last);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Run all $slanted'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, skip: skip != null);
 }

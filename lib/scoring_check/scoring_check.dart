@@ -20,6 +20,7 @@ import 'package:thrower_app/vision/target_mapping.dart';
 import 'package:thrower_app/vision/throw_classifier.dart';
 
 import 'board_geom.dart';
+import 'round7.dart';
 import 'shadow_rules.dart';
 
 /// Where the scenes are (beta flavor only).
@@ -86,9 +87,15 @@ class CheckIndex {
 /// A rule's answer: where it put the entry (picture px) and the score there
 /// (null: it found no knife).
 class RuleAnswer {
-  const RuleAnswer(this.entry, this.score);
+  const RuleAnswer(this.entry, this.score, {this.knifeLine, this.shadowLine, this.step});
   final Point2? entry;
   final int? score;
+
+  /// The New rule's two fitted lines (round 7), from the bend outwards.
+  final (Point2, Point2)? knifeLine, shadowLine;
+
+  /// Which step of the New rule chose the entry.
+  final String? step;
 }
 
 class ThrowResult {
@@ -160,8 +167,11 @@ ThrowResult scoreThrow(SetState st, Uint8List afterBytes) {
   final step = st.set.framing == 'full' ? st.set.appScale : 1.0;
   final obj = findNewObject(downsample(st.before.luma, step), downsample(after.luma, step), st.cal, threshold: threshold);
   final today = obj == null ? null : faceOnEntry(obj, st.cal).point;
-  final fresh = estimate2(st.before, after, st.cal, st.bull, st.learned, order: 'a')['G'];
-  return ThrowResult(RuleAnswer(today, sc(today)), RuleAnswer(fresh, sc(fresh)));
+  final fresh = estimate7(st.before, after, st.cal, st.bull, st.learned);
+  return ThrowResult(
+    RuleAnswer(today, sc(today)),
+    RuleAnswer(fresh.entry, sc(fresh.entry), knifeLine: fresh.knifeLine, shadowLine: fresh.shadowLine, step: fresh.step),
+  );
 }
 
 /// Runs [learnSet] and [scoreThrow] on a background isolate, keeping the last
@@ -211,7 +221,15 @@ class ScoringCheckWorker {
   Future<ThrowResult> score(CheckSet set, Uint8List after) async {
     final r = (await _ask(['score', set.id, after])) as List;
     Point2? p(Object? x, Object? y) => x == null ? null : Point2(x as double, y as double);
-    return ThrowResult(RuleAnswer(p(r[0], r[1]), r[2] as int?), RuleAnswer(p(r[3], r[4]), r[5] as int?));
+    (Point2, Point2)? line(Object? l) {
+      if (l == null) return null;
+      final v = (l as List).cast<double>();
+      return (Point2(v[0], v[1]), Point2(v[2], v[3]));
+    }
+    return ThrowResult(
+      RuleAnswer(p(r[0], r[1]), r[2] as int?),
+      RuleAnswer(p(r[3], r[4]), r[5] as int?, knifeLine: line(r[6]), shadowLine: line(r[7]), step: r[8] as String?),
+    );
   }
 
   void dispose() {
@@ -240,7 +258,10 @@ class ScoringCheckWorker {
           final st = cache[msg[2] as String];
           if (st == null) throw StateError('set ${msg[2]} not learned');
           final r = scoreThrow(st, msg[3] as Uint8List);
-          out.send([id, 'ok', [r.today.entry?.x, r.today.entry?.y, r.today.score, r.newRule.entry?.x, r.newRule.entry?.y, r.newRule.score]]);
+          List<double>? line((Point2, Point2)? l) => l == null ? null : [l.$1.x, l.$1.y, l.$2.x, l.$2.y];
+          final n = r.newRule;
+          out.send([id, 'ok', [r.today.entry?.x, r.today.entry?.y, r.today.score, n.entry?.x, n.entry?.y, n.score,
+            line(n.knifeLine), line(n.shadowLine), n.step]]);
         }
       } catch (e) {
         out.send([id, 'error', '$e']);

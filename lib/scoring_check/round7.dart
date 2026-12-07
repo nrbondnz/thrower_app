@@ -1,0 +1,294 @@
+// PROTOTYPE (reset plan ticket 15, round 7): the changed shape as two lines,
+// the knife and its shadow, joined at the entry (Nigel: "both knife and
+// shadow should always be a line"), and the cues that pick the entry as votes.
+// ignore_for_file: type=lint
+import 'dart:math' as math;
+
+import 'package:thrower_app/vision/ellipse.dart';
+import 'package:thrower_app/vision/target_calibration.dart';
+
+import 'shadow_rules.dart';
+
+/// The second line must hold at least this share of the pixels to count.
+var twoRayMinShare = 0.015;
+
+int _x(int i, int w) => i % w;
+int _y(int i, int w) => i ~/ w;
+
+/// Two rays from a common point [j] (the bend), each a line of changed
+/// pixels: the knife and its shadow, in either order.
+class TwoRays {
+  TwoRays(this.j, this.d1, this.d2, this.len1, this.len2, this.n1, this.n2, this.shadow1, this.shadow2, this.cost,
+      this.fit);
+  final Point2 j;
+  final Point2 d1;
+  final Point2? d2; // null: one line only
+  final double len1, len2;
+  final int n1, n2; // pixels on each ray
+  final double shadow1, shadow2; // share of shadow-coloured pixels on each ray
+  final double cost; // mean truncated distance to the nearer ray, px
+  final double fit; // 1 - cost / truncation: 1 = every pixel on a ray
+
+  /// The angle between the two rays, degrees (0: lying on each other, 180:
+  /// one straight line through [j]); null with one ray.
+  double? get bendDeg {
+    final e = d2;
+    if (e == null) return null;
+    return math.acos((d1.x * e.x + d1.y * e.y).clamp(-1.0, 1.0)) * 180 / math.pi;
+  }
+
+  Point2 end1() => Point2(j.x + d1.x * len1, j.y + d1.y * len1);
+  Point2? end2() {
+    final e = d2;
+    return e == null ? null : Point2(j.x + e.x * len2, j.y + e.y * len2);
+  }
+}
+
+double _rayDist(double px, double py, Point2 j, Point2 d) {
+  final dx = px - j.x, dy = py - j.y;
+  final t = dx * d.x + dy * d.y;
+  if (t <= 0) return math.sqrt(dx * dx + dy * dy);
+  return (dx * d.y - dy * d.x).abs();
+}
+
+/// Fit two rays from one point to [pixels]: for each candidate bend, the two
+/// strongest directions from it; the bend whose rays leave the fewest pixels
+/// off a line wins. Distances are truncated at [trunc], so stray blobs that
+/// are not on a line (reflections, holes, odd changes) don't pull the fit.
+TwoRays? fitTwoRays(List<int> pixels, int w, double trunc, bool Function(int) isShadow) {
+  if (pixels.length < 8) return null;
+  final stride = math.max(1, pixels.length ~/ 700);
+  final pts = <int>[for (var k = 0; k < pixels.length; k += stride) pixels[k]];
+  final xs = [for (final i in pts) _x(i, w).toDouble()], ys = [for (final i in pts) _y(i, w).toDouble()];
+  final n = pts.length;
+  const bins = 90;
+
+  (Point2, Point2?, double) raysFrom(Point2 j) {
+    final hist = List<double>.filled(bins, 0);
+    final ang = List<double>.filled(n, 0), dist = List<double>.filled(n, 0);
+    for (var k = 0; k < n; k++) {
+      final dx = xs[k] - j.x, dy = ys[k] - j.y, d = math.sqrt(dx * dx + dy * dy);
+      dist[k] = d;
+      if (d < 1.5) continue;
+      final a = math.atan2(dy, dx);
+      ang[k] = a;
+      hist[(((a + math.pi) / (2 * math.pi)) * bins).floor() % bins] += 1;
+    }
+    final sm = [for (var b = 0; b < bins; b++) hist[(b + bins - 1) % bins] + 2 * hist[b] + hist[(b + 1) % bins]];
+    var p1 = 0;
+    for (var b = 1; b < bins; b++) {
+      if (sm[b] > sm[p1]) p1 = b;
+    }
+    var p2 = -1;
+    for (var b = 0; b < bins; b++) {
+      final sep = math.min((b - p1).abs(), bins - (b - p1).abs());
+      if (sep < 6) continue; // 24 degrees
+      if (p2 < 0 || sm[b] > sm[p2]) p2 = b;
+    }
+    final total = sm.reduce((a, b) => a + b);
+    Point2 refine(int peak) {
+      final c = -math.pi + (peak + 0.5) * 2 * math.pi / bins;
+      var sx = 0.0, sy = 0.0;
+      for (var k = 0; k < n; k++) {
+        if (dist[k] < 1.5) continue;
+        var da = (ang[k] - c).abs();
+        if (da > math.pi) da = 2 * math.pi - da;
+        if (da > 20 * math.pi / 180) continue;
+        sx += math.cos(ang[k]) * dist[k];
+        sy += math.sin(ang[k]) * dist[k];
+      }
+      final m = math.sqrt(sx * sx + sy * sy);
+      return m == 0 ? Point2(math.cos(c), math.sin(c)) : Point2(sx / m, sy / m);
+    }
+
+    final d1 = refine(p1);
+    final d2 = p2 >= 0 && sm[p2] >= twoRayMinShare * total ? refine(p2) : null;
+    var cost = 0.0;
+    for (var k = 0; k < n; k++) {
+      var d = _rayDist(xs[k], ys[k], j, d1);
+      if (d2 != null) d = math.min(d, _rayDist(xs[k], ys[k], j, d2));
+      cost += math.min(d, trunc);
+    }
+    return (d1, d2, cost / n);
+  }
+
+  // Coarse: bends at the shape's own pixels; then a 1 px grid round the best.
+  final cstride = math.max(1, n ~/ 80);
+  var best = Point2(xs[0], ys[0]);
+  var bestR = raysFrom(best);
+  for (var k = cstride; k < n; k += cstride) {
+    final j = Point2(xs[k], ys[k]);
+    final r = raysFrom(j);
+    if (r.$3 < bestR.$3) {
+      best = j;
+      bestR = r;
+    }
+  }
+  final c0 = best;
+  for (var dy = -4; dy <= 4; dy++) {
+    for (var dx = -4; dx <= 4; dx++) {
+      final j = Point2(c0.x + dx, c0.y + dy);
+      final r = raysFrom(j);
+      if (r.$3 < bestR.$3) {
+        best = j;
+        bestR = r;
+      }
+    }
+  }
+  final (d1, d2, cost) = bestR;
+  // Pixels, extent and colour of each ray.
+  final t1 = <double>[], t2 = <double>[];
+  var s1 = 0, s2 = 0;
+  for (var k = 0; k < n; k++) {
+    final a = _rayDist(xs[k], ys[k], best, d1);
+    final b = d2 == null ? double.infinity : _rayDist(xs[k], ys[k], best, d2);
+    if (math.min(a, b) > trunc) continue;
+    final dx = xs[k] - best.x, dy = ys[k] - best.y;
+    if (a <= b) {
+      t1.add(dx * d1.x + dy * d1.y);
+      if (isShadow(pts[k])) s1++;
+    } else {
+      t2.add(dx * d2!.x + dy * d2.y);
+      if (isShadow(pts[k])) s2++;
+    }
+  }
+  double ext(List<double> t) {
+    if (t.isEmpty) return 0;
+    t.sort();
+    return math.max(0, t[(t.length * 0.97).floor().clamp(0, t.length - 1)]);
+  }
+
+  return TwoRays(best, d1, d2, ext(t1), ext(t2), t1.length * stride, t2.length * stride,
+      t1.isEmpty ? 0 : s1 / t1.length, t2.isEmpty ? 0 : s2 / t2.length, cost, 1 - cost / trunc);
+}
+
+/// Along one straight line of changed pixels: where the colour changes from
+/// knife to shadow (Nigel: "colour change can be used as another tool if there
+/// is no clear angle change"). Returns the point on the line and how cleanly
+/// the two sides split (1: every pixel on its side's colour), or null.
+(Point2, double)? colourChange(List<int> pixels, int w, bool Function(int) isShadow) {
+  if (pixels.length < 10) return null;
+  var mx = 0.0, my = 0.0;
+  for (final i in pixels) {
+    mx += _x(i, w);
+    my += _y(i, w);
+  }
+  mx /= pixels.length;
+  my /= pixels.length;
+  var sxx = 0.0, syy = 0.0, sxy = 0.0;
+  for (final i in pixels) {
+    final dx = _x(i, w) - mx, dy = _y(i, w) - my;
+    sxx += dx * dx;
+    syy += dy * dy;
+    sxy += dx * dy;
+  }
+  final a = 0.5 * math.atan2(2 * sxy, sxx - syy);
+  final v = Point2(math.cos(a), math.sin(a));
+  final ts = <(double, bool, double)>[];
+  for (final i in pixels) {
+    final dx = _x(i, w) - mx, dy = _y(i, w) - my;
+    ts.add((dx * v.x + dy * v.y, isShadow(i), -dx * v.y + dy * v.x));
+  }
+  ts.sort((p, q) => p.$1.compareTo(q.$1));
+  final nS = ts.where((t) => t.$2).length, nK = ts.length - nS;
+  if (nS < 4 || nK < 4) return null;
+  // Split k: [0, k) one colour, [k, n) the other; both orientations.
+  var bestK = 0, bestErr = ts.length;
+  var sBefore = 0;
+  for (var k = 0; k <= ts.length; k++) {
+    if (k > 0 && ts[k - 1].$2) sBefore++;
+    final kBefore = k - sBefore;
+    final e1 = sBefore + (nK - kBefore); // knife then shadow
+    final e2 = kBefore + (nS - sBefore); // shadow then knife
+    final e = math.min(e1, e2);
+    if (e < bestErr) {
+      bestErr = e;
+      bestK = k;
+    }
+  }
+  final t0 = bestK == 0 ? ts.first.$1 : bestK == ts.length ? ts.last.$1 : (ts[bestK - 1].$1 + ts[bestK].$1) / 2;
+  // The line's centre across, near the split.
+  var so = 0.0, no = 0;
+  for (final t in ts) {
+    if ((t.$1 - t0).abs() <= 2) {
+      so += t.$3;
+      no++;
+    }
+  }
+  final off = no == 0 ? 0.0 : so / no;
+  return (Point2(mx + v.x * t0 - v.y * off, my + v.y * t0 + v.x * off), 1 - bestErr / ts.length);
+}
+
+
+/// Round 7's answer: the entry, the step that chose it, and the two fitted
+/// lines (knife, shadow) for the Scoring check to draw.
+class Round7Answer {
+  Round7Answer(this.entry, this.step, [this.knifeLine, this.shadowLine]);
+  final Point2? entry;
+  final String step;
+  final (Point2, Point2)? knifeLine, shadowLine;
+}
+
+/// The cue weights, fitted by logistic regression on the fitted scene sets
+/// (round7_votes.py): a positive total votes for the knife's end a. Contact
+/// darkening and the bend carry most of it.
+const round7Weights = (contact: 80.07, lean: 1.501, bend: 7.139, meet: 4.171, rays: 1.18);
+
+/// The bend counts as clear between these angles (degrees).
+const bendClear = (20.0, 160.0);
+
+double _d(Point2? a, Point2? b) =>
+    a == null || b == null ? 999 : math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+
+/// Round 7: the shape as two lines, knife and shadow, bent at the entry; the
+/// knife's end chosen by weighed votes. In flat light (the calibration knife
+/// cast no shadow) round 6's answer stands.
+Round7Answer estimate7(Frame before, Frame after, TargetCalibration cal, Point2 bull, Learned2 l) {
+  final w = after.rgb.width;
+  estimate2Probe = {};
+  final r6 = estimate2(before, after, cal, bull, l, order: 'a');
+  final probe = estimate2Probe!;
+  estimate2Probe = null;
+  final e = probe['ends'] as Ends?;
+  if (e == null) return Round7Answer(r6['G'], 'round 6 (no knife line)');
+  final shadow = probe['shadow'] as Set<int>, knife = probe['knife'] as Set<int>;
+  final kp = probe['kp'] as List<int>;
+  final lean = probe['lean'] as Point2?;
+  final straightLen = probe['straightLen'] as double;
+  final pix = [...knife, ...shadow]..sort();
+  final tr = fitTwoRays(pix, w, math.max(2.0, l.ringPx * 0.15), shadow.contains);
+  (Point2, Point2)? kLine, sLine;
+  final bend = tr?.bendDeg;
+  final clear = bend != null && bend >= bendClear.$1 && bend <= bendClear.$2;
+  if (tr != null && tr.d2 != null) {
+    final r1 = (tr.j, tr.end1()), r2 = (tr.j, tr.end2()!);
+    final firstIsKnife = tr.shadow1 <= tr.shadow2;
+    kLine = firstIsKnife ? r1 : r2;
+    sLine = firstIsKnife ? r2 : r1;
+  }
+  Round7Answer answer(Point2? p, String step) => Round7Answer(p, step, kLine, sLine);
+  if (l.shadow.u == null) return answer(r6['G'], 'round 6 (flat light)');
+  final j = tr?.j;
+  if (e.length <= straightLen) return clear ? answer(j, 'bend (straight knife)') : answer(r6['F'], 'lean end (straight knife)');
+  // Slanted: which end went in? Votes, positive for end a.
+  final len = math.max(1.0, e.length);
+  double tl(Point2 p) => lean == null ? 0 : p.x * lean.x + p.y * lean.y;
+  final skip = {...knife, ...shadow};
+  final m = lineMeeting(kp, shadow, w, l.ringPx);
+  final vContact = darkeningNear(before, after, e.a, skip, l.ringPx) - darkeningNear(before, after, e.b, skip, l.ringPx);
+  final vLean = (tl(e.b) - tl(e.a)) / len;
+  final vBend = clear ? (_d(j, e.b) - _d(j, e.a)) / len : 0.0;
+  final vMeet = m == null ? 0.0 : (_d(m, e.b) - _d(m, e.a)) / len;
+  var vRays = 0.0;
+  if (tr != null && tr.d2 != null && clear) {
+    final knifeEnd = tr.shadow1 <= tr.shadow2 ? tr.end1() : tr.end2()!;
+    vRays = (_d(knifeEnd, e.a) - _d(knifeEnd, e.b)) / len * (tr.shadow1 - tr.shadow2).abs();
+  }
+  const k = round7Weights;
+  final vote = k.contact * vContact + k.lean * vLean + k.bend * vBend + k.meet * vMeet + k.rays * vRays;
+  final end = vote > 0 ? e.a : e.b;
+  final reach = 0.8 * l.ringPx;
+  if (clear && _d(j, end) <= reach) return answer(j, 'bend');
+  if (m != null && _d(m, end) <= reach) return answer(m, 'line crossing');
+  return answer(end, 'voted end');
+}

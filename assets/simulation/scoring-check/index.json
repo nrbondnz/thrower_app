@@ -42,6 +42,36 @@
      "case": null
     },
     {
+     "file": "t051.png",
+     "index": 51,
+     "ring": 5,
+     "angleDeg": 225.3798417265677,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      229.73,
+      249.44
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t094.png",
+     "index": 94,
+     "ring": 4,
+     "angleDeg": 85.97711637134373,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      241.96,
+      198.74
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t099.png",
      "index": 99,
      "ring": 4,
@@ -87,6 +117,21 @@
      "case": null
     },
     {
+     "file": "t166.png",
+     "index": 166,
+     "ring": 3,
+     "angleDeg": 85.04891597052982,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 3,
+     "entry": [
+      245.42,
+      162.13
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t177.png",
      "index": 177,
      "ring": 3,
@@ -115,6 +160,21 @@
      ],
      "worn": false,
      "case": "to the sun"
+    },
+    {
+     "file": "t254.png",
+     "index": 254,
+     "ring": 2,
+     "angleDeg": 177.0649843980811,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      138.96,
+      233.53
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -174,6 +234,36 @@
      "case": null
     },
     {
+     "file": "t057.png",
+     "index": 57,
+     "ring": 5,
+     "angleDeg": 274.0476400575641,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 5,
+     "entry": [
+      240.22,
+      248.5
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t061.png",
+     "index": 61,
+     "ring": 5,
+     "angleDeg": 270.2080573251553,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 5,
+     "entry": [
+      239.75,
+      257.93
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t151.png",
      "index": 151,
      "ring": 3,
@@ -204,6 +294,21 @@
      "case": "straight"
     },
     {
+     "file": "t158.png",
+     "index": 158,
+     "ring": 3,
+     "angleDeg": 43.19891675697031,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      297.13,
+      185.23
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t207.png",
      "index": 207,
      "ring": 3,
@@ -231,6 +336,21 @@
       234.17
      ],
      "worn": true,
+     "case": null
+    },
+    {
+     "file": "t317.png",
+     "index": 317,
+     "ring": 1,
+     "angleDeg": 136.72957311131577,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      138.04,
+      143.86
+     ],
+     "worn": false,
      "case": null
     }
    ]
@@ -261,6 +381,21 @@
    },
    "throws": [
     {
+     "file": "t070.png",
+     "index": 70,
+     "ring": 5,
+     "angleDeg": 316.29044582164516,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 5,
+     "entry": [
+      252.46,
+      251.9
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t080.png",
      "index": 80,
      "ring": 4,
@@ -276,6 +411,21 @@
      "case": null
     },
     {
+     "file": "t085.png",
+     "index": 85,
+     "ring": 4,
+     "angleDeg": 47.04961367783851,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      269.07,
+      207.56
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t094.png",
      "index": 94,
      "ring": 4,
@@ -286,6 +436,36 @@
      "entry": [
       241.96,
       198.74
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t095.png",
+     "index": 95,
+     "ring": 4,
+     "angleDeg": 91.07289309416633,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      238.36,
+      199.57
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t149.png",
+     "index": 149,
+     "ring": 3,
+     "angleDeg": -1.6796925566970096,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      317.42,
+      242.42
      ],
      "worn": false,
      "case": null
@@ -390,6 +570,66 @@
       239.81
      ],
      "worn": true,
+     "case": null
+    },
+    {
+     "file": "t035.png",
+     "index": 35,
+     "ring": 5,
+     "angleDeg": 131.8067213036651,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 5,
+     "entry": [
+      228.09,
+      226.77
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t062.png",
+     "index": 62,
+     "ring": 5,
+     "angleDeg": 265.6227757231543,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 5,
+     "entry": [
+      238.33,
+      257.07
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t092.png",
+     "index": 92,
+     "ring": 4,
+     "angleDeg": 82.7464358072622,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      245.38,
+      189.28
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t129.png",
+     "index": 129,
+     "ring": 4,
+     "angleDeg": 266.795101966248,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 4,
+     "entry": [
+      237.39,
+      285.5
+     ],
+     "worn": false,
      "case": null
     },
     {
@@ -525,6 +765,21 @@
      "case": null
     },
     {
+     "file": "t094.png",
+     "index": 94,
+     "ring": 4,
+     "angleDeg": 85.97711637134373,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      241.96,
+      198.74
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t103.png",
      "index": 103,
      "ring": 4,
@@ -555,6 +810,21 @@
      "case": "to the sun"
     },
     {
+     "file": "t134.png",
+     "index": 134,
+     "ring": 4,
+     "angleDeg": 275.3247089600331,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 4,
+     "entry": [
+      243.8,
+      281.32
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t188.png",
      "index": 188,
      "ring": 3,
@@ -570,6 +840,21 @@
      "case": "to the sun"
     },
     {
+     "file": "t221.png",
+     "index": 221,
+     "ring": 2,
+     "angleDeg": 6.059054155962457,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      337.43,
+      229.86
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t243.png",
      "index": 243,
      "ring": 2,
@@ -580,6 +865,21 @@
      "entry": [
       164.8,
       168.05
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t330.png",
+     "index": 330,
+     "ring": 1,
+     "angleDeg": 176.3376996688736,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      108.42,
+      230.04
      ],
      "worn": false,
      "case": null
@@ -612,6 +912,21 @@
    },
    "throws": [
     {
+     "file": "t075.png",
+     "index": 75,
+     "ring": 4,
+     "angleDeg": 4.896626356193741,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 4,
+     "entry": [
+      280.07,
+      236.34
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
      "file": "t079.png",
      "index": 79,
      "ring": 4,
@@ -640,6 +955,21 @@
      ],
      "worn": true,
      "case": "straight"
+    },
+    {
+     "file": "t104.png",
+     "index": 104,
+     "ring": 4,
+     "angleDeg": 127.81135433545698,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      208.53,
+      199.76
+     ],
+     "worn": false,
+     "case": null
     },
     {
      "file": "t147.png",
@@ -687,6 +1017,36 @@
      "case": null
     },
     {
+     "file": "t240.png",
+     "index": 240,
+     "ring": 2,
+     "angleDeg": 86.68675483255248,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      244.29,
+      139.37
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t250.png",
+     "index": 250,
+     "ring": 2,
+     "angleDeg": 140.24878267674862,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 2,
+     "entry": [
+      159.53,
+      172.75
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t349.png",
      "index": 349,
      "ring": 1,
@@ -728,6 +1088,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t001.png",
+     "index": 1,
+     "ring": 5,
+     "angleDeg": -4.39668496015053,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      257.59,
+      241.04
+     ],
+     "worn": false,
+     "case": null
+    },
     {
      "file": "t011.png",
      "index": 11,
@@ -804,6 +1179,36 @@
      "case": null
     },
     {
+     "file": "t190.png",
+     "index": 190,
+     "ring": 3,
+     "angleDeg": 222.0456130309501,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      189.35,
+      284.83
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t249.png",
+     "index": 249,
+     "ring": 2,
+     "angleDeg": 130.1683373081513,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      171.61,
+      159.3
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t295.png",
      "index": 295,
      "ring": 1,
@@ -814,6 +1219,21 @@
      "entry": [
       374.19,
       237.94
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t347.png",
+     "index": 347,
+     "ring": 1,
+     "angleDeg": 271.0857657084995,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      243.23,
+      368.83
      ],
      "worn": false,
      "case": null
@@ -845,6 +1265,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t039.png",
+     "index": 39,
+     "ring": 5,
+     "angleDeg": 174.32735926017483,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 5,
+     "entry": [
+      223.83,
+      237.82
+     ],
+     "worn": false,
+     "case": null
+    },
     {
      "file": "t054.png",
      "index": 54,
@@ -891,6 +1326,21 @@
      "case": null
     },
     {
+     "file": "t156.png",
+     "index": 156,
+     "ring": 3,
+     "angleDeg": 48.546243496314595,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      288.19,
+      184.03
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t162.png",
      "index": 162,
      "ring": 3,
@@ -901,6 +1351,21 @@
      "entry": [
       247.11,
       159.81
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t196.png",
+     "index": 196,
+     "ring": 3,
+     "angleDeg": 228.77092894901762,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      188.77,
+      297.76
      ],
      "worn": false,
      "case": null
@@ -931,6 +1396,21 @@
      "entry": [
       104.83,
       227.64
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t345.png",
+     "index": 345,
+     "ring": 1,
+     "angleDeg": 262.6675529383259,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 1,
+     "entry": [
+      223.85,
+      371.47
      ],
      "worn": false,
      "case": null
@@ -1051,6 +1531,66 @@
      ],
      "worn": true,
      "case": "to the sun"
+    },
+    {
+     "file": "t220.png",
+     "index": 220,
+     "ring": 2,
+     "angleDeg": -4.444849836363771,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 2,
+     "entry": [
+      343.81,
+      248.46
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t305.png",
+     "index": 305,
+     "ring": 1,
+     "angleDeg": 47.887394881705106,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 1,
+     "entry": [
+      330.6,
+      138.13
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t316.png",
+     "index": 316,
+     "ring": 1,
+     "angleDeg": 131.38810527024864,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      154.11,
+      142.8
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t331.png",
+     "index": 331,
+     "ring": 1,
+     "angleDeg": 173.00905143360217,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 1,
+     "entry": [
+      109.85,
+      222.54
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -1079,6 +1619,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t091.png",
+     "index": 91,
+     "ring": 4,
+     "angleDeg": 90.37286644760283,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      238.68,
+      189.35
+     ],
+     "worn": true,
+     "case": null
+    },
     {
      "file": "t096.png",
      "index": 96,
@@ -1140,6 +1695,51 @@
      "case": "straight"
     },
     {
+     "file": "t158.png",
+     "index": 158,
+     "ring": 3,
+     "angleDeg": 43.19891675697031,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      297.13,
+      185.23
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t187.png",
+     "index": 187,
+     "ring": 3,
+     "angleDeg": 187.51852117731474,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      169.29,
+      248.23
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t192.png",
+     "index": 192,
+     "ring": 3,
+     "angleDeg": 224.44101526556065,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      189.22,
+      288.99
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t210.png",
      "index": 210,
      "ring": 3,
@@ -1197,6 +1797,36 @@
    },
    "throws": [
     {
+     "file": "t064.png",
+     "index": 64,
+     "ring": 5,
+     "angleDeg": 312.53698302579966,
+     "pitchDeg": 15,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      247.06,
+      247.73
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t074.png",
+     "index": 74,
+     "ring": 4,
+     "angleDeg": 7.215011129309596,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      283.8,
+      234.23
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t078.png",
      "index": 78,
      "ring": 4,
@@ -1222,6 +1852,36 @@
      "entry": [
       274.75,
       209.96
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t094.png",
+     "index": 94,
+     "ring": 4,
+     "angleDeg": 85.97711637134373,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 4,
+     "entry": [
+      241.96,
+      198.74
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t102.png",
+     "index": 102,
+     "ring": 4,
+     "angleDeg": 127.63498269534401,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 4,
+     "entry": [
+      211.22,
+      202.99
      ],
      "worn": false,
      "case": null
@@ -1344,6 +2004,36 @@
      "case": null
     },
     {
+     "file": "t013.png",
+     "index": 13,
+     "ring": 5,
+     "angleDeg": 51.67468437108563,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 5,
+     "entry": [
+      248.35,
+      228.21
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t070.png",
+     "index": 70,
+     "ring": 5,
+     "angleDeg": 316.29044582164516,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 5,
+     "entry": [
+      252.46,
+      251.9
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t139.png",
      "index": 139,
      "ring": 4,
@@ -1386,6 +2076,36 @@
       236.57
      ],
      "worn": true,
+     "case": null
+    },
+    {
+     "file": "t247.png",
+     "index": 247,
+     "ring": 2,
+     "angleDeg": 128.17266276527445,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 2,
+     "entry": [
+      172.65,
+      154.82
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t302.png",
+     "index": 302,
+     "ring": 1,
+     "angleDeg": 39.94835566935691,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      335.54,
+      158.99
+     ],
+     "worn": false,
      "case": null
     },
     {
@@ -1446,6 +2166,21 @@
      "case": null
     },
     {
+     "file": "t025.png",
+     "index": 25,
+     "ring": 5,
+     "angleDeg": 271.73044921329364,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      240.51,
+      264.74
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t051.png",
      "index": 51,
      "ring": 5,
@@ -1486,195 +2221,6 @@
      "entry": [
       185.55,
       225.78
-     ],
-     "worn": false,
-     "case": "to the sun"
-    },
-    {
-     "file": "t170.png",
-     "index": 170,
-     "ring": 3,
-     "angleDeg": 152.67725323536825,
-     "pitchDeg": 0,
-     "yawDeg": -35,
-     "truth": 3,
-     "entry": [
-      173.2,
-      204.82
-     ],
-     "worn": false,
-     "case": "to the sun"
-    },
-    {
-     "file": "t186.png",
-     "index": 186,
-     "ring": 3,
-     "angleDeg": 159.36028005574173,
-     "pitchDeg": 0,
-     "yawDeg": 0,
-     "truth": 3,
-     "entry": [
-      171.35,
-      213.32
-     ],
-     "worn": false,
-     "case": "straight"
-    }
-   ]
-  },
-  {
-   "id": "held-out-steel-full-mid-right",
-   "set": "held-out",
-   "knife": "steel",
-   "sun": "mid-right",
-   "framing": "full",
-   "width": 480,
-   "height": 480,
-   "appScale": 6.0,
-   "board": {
-    "centre": [
-     237.38,
-     241.38
-    ],
-    "outerRadii": [
-     150.31,
-     147.63
-    ],
-    "angleDeg": 48.362,
-    "bull": [
-     239.5,
-     239.5
-    ]
-   },
-   "throws": [
-    {
-     "file": "t073.png",
-     "index": 73,
-     "ring": 4,
-     "angleDeg": 195.96488868799,
-     "pitchDeg": -35,
-     "yawDeg": 0,
-     "truth": 4,
-     "entry": [
-      185.05,
-      254.71
-     ],
-     "worn": false,
-     "case": null
-    },
-    {
-     "file": "t079.png",
-     "index": 79,
-     "ring": 4,
-     "angleDeg": 30.87960574578135,
-     "pitchDeg": 0,
-     "yawDeg": 22,
-     "truth": 4,
-     "entry": [
-      281.75,
-      214.37
-     ],
-     "worn": true,
-     "case": "to the sun"
-    },
-    {
-     "file": "t116.png",
-     "index": 116,
-     "ring": 4,
-     "angleDeg": 22.462441056121577,
-     "pitchDeg": 0,
-     "yawDeg": 10,
-     "truth": 4,
-     "entry": [
-      275.55,
-      224.79
-     ],
-     "worn": false,
-     "case": "to the sun"
-    },
-    {
-     "file": "t124.png",
-     "index": 124,
-     "ring": 4,
-     "angleDeg": 160.49566253724458,
-     "pitchDeg": 10,
-     "yawDeg": 0,
-     "truth": 4,
-     "entry": [
-      188.12,
-      220.91
-     ],
-     "worn": false,
-     "case": null
-    },
-    {
-     "file": "t166.png",
-     "index": 166,
-     "ring": 3,
-     "angleDeg": 332.8356715672553,
-     "pitchDeg": 0,
-     "yawDeg": 22,
-     "truth": 3,
-     "entry": [
-      311.52,
-      276.93
-     ],
-     "worn": false,
-     "case": "to the sun"
-    },
-    {
-     "file": "t250.png",
-     "index": 250,
-     "ring": 2,
-     "angleDeg": 112.81110202595221,
-     "pitchDeg": 0,
-     "yawDeg": -22,
-     "truth": 2,
-     "entry": [
-      197.9,
-      142.36
-     ],
-     "worn": true,
-     "case": null
-    }
-   ]
-  },
-  {
-   "id": "held-out-steel-full-steep-left",
-   "set": "held-out",
-   "knife": "steel",
-   "sun": "steep-left",
-   "framing": "full",
-   "width": 480,
-   "height": 480,
-   "appScale": 6.0,
-   "board": {
-    "centre": [
-     237.38,
-     241.38
-    ],
-    "outerRadii": [
-     150.31,
-     147.63
-    ],
-    "angleDeg": 48.362,
-    "bull": [
-     239.5,
-     239.5
-    ]
-   },
-   "throws": [
-    {
-     "file": "t076.png",
-     "index": 76,
-     "ring": 4,
-     "angleDeg": 213.29267195169888,
-     "pitchDeg": 0,
-     "yawDeg": -35,
-     "truth": 4,
-     "entry": [
-      204.13,
-      262.65
      ],
      "worn": false,
      "case": "to the sun"
@@ -1725,6 +2271,345 @@
      "case": "straight"
     },
     {
+     "file": "t292.png",
+     "index": 292,
+     "ring": 1,
+     "angleDeg": 137.72856285508007,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 1,
+     "entry": [
+      135.77,
+      145.02
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t327.png",
+     "index": 327,
+     "ring": 1,
+     "angleDeg": 52.048677320726995,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      324.15,
+      130.02
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-steel-full-mid-right",
+   "set": "held-out",
+   "knife": "steel",
+   "sun": "mid-right",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t045.png",
+     "index": 45,
+     "ring": 5,
+     "angleDeg": 207.90737840675527,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      237.68,
+      240.46
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t073.png",
+     "index": 73,
+     "ring": 4,
+     "angleDeg": 195.96488868799,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      185.05,
+      254.71
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t079.png",
+     "index": 79,
+     "ring": 4,
+     "angleDeg": 30.87960574578135,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      281.75,
+      214.37
+     ],
+     "worn": true,
+     "case": "to the sun"
+    },
+    {
+     "file": "t108.png",
+     "index": 108,
+     "ring": 4,
+     "angleDeg": 147.7292775894154,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      205.72,
+      217.99
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t116.png",
+     "index": 116,
+     "ring": 4,
+     "angleDeg": 22.462441056121577,
+     "pitchDeg": 0,
+     "yawDeg": 10,
+     "truth": 4,
+     "entry": [
+      275.55,
+      224.79
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t118.png",
+     "index": 118,
+     "ring": 4,
+     "angleDeg": 348.6845771348881,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      276.27,
+      247.15
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t124.png",
+     "index": 124,
+     "ring": 4,
+     "angleDeg": 160.49566253724458,
+     "pitchDeg": 10,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      188.12,
+      220.91
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t166.png",
+     "index": 166,
+     "ring": 3,
+     "angleDeg": 332.8356715672553,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 3,
+     "entry": [
+      311.52,
+      276.93
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t250.png",
+     "index": 250,
+     "ring": 2,
+     "angleDeg": 112.81110202595221,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 2,
+     "entry": [
+      197.9,
+      142.36
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t324.png",
+     "index": 324,
+     "ring": 1,
+     "angleDeg": 269.16563020294836,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 1,
+     "entry": [
+      238.92,
+      366.68
+     ],
+     "worn": false,
+     "case": null
+    }
+   ]
+  },
+  {
+   "id": "held-out-steel-full-steep-left",
+   "set": "held-out",
+   "knife": "steel",
+   "sun": "steep-left",
+   "framing": "full",
+   "width": 480,
+   "height": 480,
+   "appScale": 6.0,
+   "board": {
+    "centre": [
+     237.38,
+     241.38
+    ],
+    "outerRadii": [
+     150.31,
+     147.63
+    ],
+    "angleDeg": 48.362,
+    "bull": [
+     239.5,
+     239.5
+    ]
+   },
+   "throws": [
+    {
+     "file": "t076.png",
+     "index": 76,
+     "ring": 4,
+     "angleDeg": 213.29267195169888,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      204.13,
+      262.65
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t113.png",
+     "index": 113,
+     "ring": 4,
+     "angleDeg": 104.4597254915669,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      225.31,
+      186.31
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t120.png",
+     "index": 120,
+     "ring": 4,
+     "angleDeg": 356.31129207387585,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      282.04,
+      242.59
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t170.png",
+     "index": 170,
+     "ring": 3,
+     "angleDeg": 152.67725323536825,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 3,
+     "entry": [
+      173.2,
+      204.82
+     ],
+     "worn": false,
+     "case": "to the sun"
+    },
+    {
+     "file": "t182.png",
+     "index": 182,
+     "ring": 3,
+     "angleDeg": 347.62493057904874,
+     "pitchDeg": 22,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      309.12,
+      255.33
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t186.png",
+     "index": 186,
+     "ring": 3,
+     "angleDeg": 159.36028005574173,
+     "pitchDeg": 0,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      171.35,
+      213.32
+     ],
+     "worn": false,
+     "case": "straight"
+    },
+    {
+     "file": "t232.png",
+     "index": 232,
+     "ring": 2,
+     "angleDeg": 144.30753705469976,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 2,
+     "entry": [
+      147.91,
+      173.3
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t323.png",
      "index": 323,
      "ring": 1,
@@ -1735,6 +2620,21 @@
      "entry": [
       366.19,
       263.26
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t326.png",
+     "index": 326,
+     "ring": 1,
+     "angleDeg": 177.39204273393477,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 1,
+     "entry": [
+      116.76,
+      232.91
      ],
      "worn": true,
      "case": null
@@ -1781,6 +2681,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t079.png",
+     "index": 79,
+     "ring": 4,
+     "angleDeg": 30.87960574578135,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      281.75,
+      214.37
+     ],
+     "worn": true,
+     "case": null
+    },
     {
      "file": "t135.png",
      "index": 135,
@@ -1842,6 +2757,36 @@
      "case": null
     },
     {
+     "file": "t222.png",
+     "index": 222,
+     "ring": 2,
+     "angleDeg": 354.6615675641657,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 2,
+     "entry": [
+      353.6,
+      251.09
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t239.png",
+     "index": 239,
+     "ring": 2,
+     "angleDeg": 25.51039093239739,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 2,
+     "entry": [
+      328.43,
+      197.49
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t261.png",
      "index": 261,
      "ring": 2,
@@ -1852,6 +2797,21 @@
      "entry": [
       348.53,
       267.77
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t284.png",
+     "index": 284,
+     "ring": 2,
+     "angleDeg": 296.94475627454005,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 2,
+     "entry": [
+      287.95,
+      333.56
      ],
      "worn": false,
      "case": null
@@ -1899,6 +2859,21 @@
    },
    "throws": [
     {
+     "file": "t035.png",
+     "index": 35,
+     "ring": 5,
+     "angleDeg": 94.71259241105498,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      238.59,
+      229.63
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t080.png",
      "index": 80,
      "ring": 4,
@@ -1944,6 +2919,36 @@
      "case": "to the sun"
     },
     {
+     "file": "t133.png",
+     "index": 133,
+     "ring": 4,
+     "angleDeg": 42.05342905328638,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 4,
+     "entry": [
+      265.75,
+      215.77
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t146.png",
+     "index": 146,
+     "ring": 3,
+     "angleDeg": 70.5703585648375,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 3,
+     "entry": [
+      266.63,
+      160.41
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t242.png",
      "index": 242,
      "ring": 2,
@@ -1971,6 +2976,21 @@
       250.03
      ],
      "worn": true,
+     "case": null
+    },
+    {
+     "file": "t285.png",
+     "index": 285,
+     "ring": 2,
+     "angleDeg": 350.7763512590481,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 2,
+     "entry": [
+      333.43,
+      255.52
+     ],
+     "worn": false,
      "case": null
     },
     {
@@ -2016,6 +3036,21 @@
    },
    "throws": [
     {
+     "file": "t028.png",
+     "index": 28,
+     "ring": 5,
+     "angleDeg": 76.71370147475552,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 5,
+     "entry": [
+      241.26,
+      231.71
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t082.png",
      "index": 82,
      "ring": 4,
@@ -2044,6 +3079,21 @@
      ],
      "worn": false,
      "case": "straight"
+    },
+    {
+     "file": "t119.png",
+     "index": 119,
+     "ring": 4,
+     "angleDeg": 37.99983211799928,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      277.61,
+      209.74
+     ],
+     "worn": false,
+     "case": null
     },
     {
      "file": "t130.png",
@@ -2104,6 +3154,36 @@
      ],
      "worn": false,
      "case": null
+    },
+    {
+     "file": "t302.png",
+     "index": 302,
+     "ring": 1,
+     "angleDeg": 4.99012149484706,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 1,
+     "entry": [
+      361.96,
+      229.76
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t321.png",
+     "index": 321,
+     "ring": 1,
+     "angleDeg": 291.7441314907869,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 1,
+     "entry": [
+      288.07,
+      358.94
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -2133,6 +3213,21 @@
    },
    "throws": [
     {
+     "file": "t000.png",
+     "index": 0,
+     "ring": 5,
+     "angleDeg": 101.31919868718647,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 5,
+     "entry": [
+      236.99,
+      227.51
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t023.png",
      "index": 23,
      "ring": 5,
@@ -2145,6 +3240,36 @@
       242.7
      ],
      "worn": true,
+     "case": null
+    },
+    {
+     "file": "t070.png",
+     "index": 70,
+     "ring": 5,
+     "angleDeg": 129.92702980723234,
+     "pitchDeg": 22,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      233.17,
+      231.96
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t133.png",
+     "index": 133,
+     "ring": 4,
+     "angleDeg": 42.05342905328638,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 4,
+     "entry": [
+      265.75,
+      215.77
+     ],
+     "worn": false,
      "case": null
     },
     {
@@ -2203,6 +3328,21 @@
      "entry": [
       291.17,
       303.98
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t272.png",
+     "index": 272,
+     "ring": 2,
+     "angleDeg": 200.91032826386072,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 2,
+     "entry": [
+      147.74,
+      274.03
      ],
      "worn": false,
      "case": null
@@ -2280,6 +3420,21 @@
      "case": null
     },
     {
+     "file": "t112.png",
+     "index": 112,
+     "ring": 4,
+     "angleDeg": 245.90396253620415,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      220.54,
+      282.79
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t122.png",
      "index": 122,
      "ring": 4,
@@ -2290,6 +3445,36 @@
      "entry": [
       222.89,
       274.59
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t166.png",
+     "index": 166,
+     "ring": 3,
+     "angleDeg": 264.72748980325065,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 3,
+     "entry": [
+      233.15,
+      316.69
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t222.png",
+     "index": 222,
+     "ring": 2,
+     "angleDeg": 244.5028674794366,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 2,
+     "entry": [
+      196.28,
+      331.9
      ],
      "worn": false,
      "case": null
@@ -2320,6 +3505,21 @@
      "entry": [
       133.4,
       332.3
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t348.png",
+     "index": 348,
+     "ring": 1,
+     "angleDeg": 164.64005333314168,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      121.01,
+      206.02
      ],
      "worn": false,
      "case": null
@@ -2367,6 +3567,21 @@
    },
    "throws": [
     {
+     "file": "t000.png",
+     "index": 0,
+     "ring": 5,
+     "angleDeg": 70.14992905156781,
+     "pitchDeg": 22,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      240.85,
+      235.65
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t003.png",
      "index": 3,
      "ring": 5,
@@ -2379,6 +3594,21 @@
       237.67
      ],
      "worn": true,
+     "case": null
+    },
+    {
+     "file": "t015.png",
+     "index": 15,
+     "ring": 5,
+     "angleDeg": 172.5919660948343,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 5,
+     "entry": [
+      231.79,
+      238.43
+     ],
+     "worn": false,
      "case": null
     },
     {
@@ -2455,6 +3685,36 @@
      ],
      "worn": false,
      "case": null
+    },
+    {
+     "file": "t272.png",
+     "index": 272,
+     "ring": 2,
+     "angleDeg": 95.68952770775164,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 2,
+     "entry": [
+      228.57,
+      139.49
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t326.png",
+     "index": 326,
+     "ring": 1,
+     "angleDeg": 119.626525390284,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      172.33,
+      122.65
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -2499,6 +3759,21 @@
      "case": null
     },
     {
+     "file": "t016.png",
+     "index": 16,
+     "ring": 5,
+     "angleDeg": 67.01555070333103,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 5,
+     "entry": [
+      246.57,
+      222.46
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t064.png",
      "index": 64,
      "ring": 5,
@@ -2511,6 +3786,21 @@
       233.36
      ],
      "worn": true,
+     "case": null
+    },
+    {
+     "file": "t149.png",
+     "index": 149,
+     "ring": 3,
+     "angleDeg": 187.316015943209,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 3,
+     "entry": [
+      161.36,
+      248.93
+     ],
+     "worn": false,
      "case": null
     },
     {
@@ -2527,6 +3817,21 @@
      ],
      "worn": false,
      "case": "to the sun"
+    },
+    {
+     "file": "t174.png",
+     "index": 174,
+     "ring": 3,
+     "angleDeg": 189.24036042525222,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 3,
+     "entry": [
+      157.34,
+      252.25
+     ],
+     "worn": true,
+     "case": null
     },
     {
      "file": "t183.png",
@@ -2557,6 +3862,21 @@
      ],
      "worn": false,
      "case": "straight"
+    },
+    {
+     "file": "t240.png",
+     "index": 240,
+     "ring": 2,
+     "angleDeg": 97.24380389080453,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 2,
+     "entry": [
+      227.02,
+      148.17
+     ],
+     "worn": true,
+     "case": null
     },
     {
      "file": "t245.png",
@@ -2600,6 +3920,36 @@
     ]
    },
    "throws": [
+    {
+     "file": "t010.png",
+     "index": 10,
+     "ring": 5,
+     "angleDeg": 111.82323922730757,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 5,
+     "entry": [
+      236.37,
+      231.84
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t087.png",
+     "index": 87,
+     "ring": 4,
+     "angleDeg": 332.9978169387262,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 4,
+     "entry": [
+      279.82,
+      260.31
+     ],
+     "worn": false,
+     "case": null
+    },
     {
      "file": "t108.png",
      "index": 108,
@@ -2661,6 +4011,36 @@
      "case": "to the sun"
     },
     {
+     "file": "t153.png",
+     "index": 153,
+     "ring": 3,
+     "angleDeg": 321.1355857525845,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      301.11,
+      289.35
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t233.png",
+     "index": 233,
+     "ring": 2,
+     "angleDeg": 176.331609556061,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      138.83,
+      232.22
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t247.png",
      "index": 247,
      "ring": 2,
@@ -2718,6 +4098,21 @@
    },
    "throws": [
     {
+     "file": "t001.png",
+     "index": 1,
+     "ring": 5,
+     "angleDeg": 203.1523729466984,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 5,
+     "entry": [
+      237.28,
+      240.44
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t039.png",
      "index": 39,
      "ring": 5,
@@ -2733,6 +4128,21 @@
      "case": null
     },
     {
+     "file": "t043.png",
+     "index": 43,
+     "ring": 5,
+     "angleDeg": 65.75228302758862,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 5,
+     "entry": [
+      241.74,
+      234.41
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t049.png",
      "index": 49,
      "ring": 5,
@@ -2745,6 +4155,21 @@
       227.64
      ],
      "worn": false,
+     "case": null
+    },
+    {
+     "file": "t196.png",
+     "index": 196,
+     "ring": 3,
+     "angleDeg": 107.42950007212873,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 3,
+     "entry": [
+      220.19,
+      179.6
+     ],
+     "worn": true,
      "case": null
     },
     {
@@ -2806,6 +4231,21 @@
      ],
      "worn": false,
      "case": null
+    },
+    {
+     "file": "t312.png",
+     "index": 312,
+     "ring": 1,
+     "angleDeg": 186.29523171991636,
+     "pitchDeg": 10,
+     "yawDeg": 22,
+     "truth": 1,
+     "entry": [
+      97.4,
+      254.08
+     ],
+     "worn": true,
+     "case": null
     }
    ]
   },
@@ -2845,6 +4285,21 @@
      "entry": [
       112.79,
       111.65
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t062.png",
+     "index": 62,
+     "ring": 5,
+     "angleDeg": 265.6227757231543,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 5,
+     "entry": [
+      118.92,
+      128.28
      ],
      "worn": false,
      "case": null
@@ -2893,6 +4348,21 @@
      ],
      "worn": false,
      "case": "to the sun"
+    },
+    {
+     "file": "t107.png",
+     "index": 107,
+     "ring": 4,
+     "angleDeg": 132.0195435520359,
+     "pitchDeg": 0,
+     "yawDeg": -30,
+     "truth": 4,
+     "entry": [
+      102.9,
+      101.1
+     ],
+     "worn": true,
+     "case": null
     },
     {
      "file": "t108.png",
@@ -3013,6 +4483,36 @@
      ],
      "worn": false,
      "case": "to the sun"
+    },
+    {
+     "file": "t293.png",
+     "index": 293,
+     "ring": 1,
+     "angleDeg": 7.836948022014429,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      187.76,
+      110.62
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t294.png",
+     "index": 294,
+     "ring": 1,
+     "angleDeg": 2.65576926158046,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      186.27,
+      116.93
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -3087,6 +4587,21 @@
      "case": "straight"
     },
     {
+     "file": "t119.png",
+     "index": 119,
+     "ring": 4,
+     "angleDeg": 232.11687247690946,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      105.6,
+      137.52
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t147.png",
      "index": 147,
      "ring": 3,
@@ -3130,6 +4645,21 @@
      ],
      "worn": true,
      "case": "to the sun"
+    },
+    {
+     "file": "t169.png",
+     "index": 169,
+     "ring": 3,
+     "angleDeg": 82.52093322632308,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 3,
+     "entry": [
+      123.92,
+      83.04
+     ],
+     "worn": false,
+     "case": null
     },
     {
      "file": "t180.png",
@@ -3207,6 +4737,36 @@
      "case": null
     },
     {
+     "file": "t228.png",
+     "index": 228,
+     "ring": 2,
+     "angleDeg": 43.3373226236214,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 2,
+     "entry": [
+      156.82,
+      84.18
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t276.png",
+     "index": 276,
+     "ring": 2,
+     "angleDeg": 264.20860620894325,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      114.97,
+      169.14
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t315.png",
      "index": 315,
      "ring": 1,
@@ -3248,6 +4808,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t004.png",
+     "index": 4,
+     "ring": 5,
+     "angleDeg": -0.5130407545004676,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 5,
+     "entry": [
+      128.69,
+      119.66
+     ],
+     "worn": true,
+     "case": null
+    },
     {
      "file": "t104.png",
      "index": 104,
@@ -3319,6 +4894,36 @@
      "entry": [
       118.11,
       144.95
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t137.png",
+     "index": 137,
+     "ring": 4,
+     "angleDeg": 318.3741048511445,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      135.62,
+      133.86
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t173.png",
+     "index": 173,
+     "ring": 3,
+     "angleDeg": 141.66118295957446,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      87.75,
+      94.28
      ],
      "worn": false,
      "case": null
@@ -3427,6 +5032,21 @@
      ],
      "worn": false,
      "case": null
+    },
+    {
+     "file": "t355.png",
+     "index": 355,
+     "ring": 1,
+     "angleDeg": 309.16140309564463,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 1,
+     "entry": [
+      163.84,
+      173.75
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -3455,6 +5075,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t030.png",
+     "index": 30,
+     "ring": 5,
+     "angleDeg": 137.20794529261332,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 5,
+     "entry": [
+      113.53,
+      113.96
+     ],
+     "worn": false,
+     "case": null
+    },
     {
      "file": "t037.png",
      "index": 37,
@@ -3561,6 +5196,21 @@
      "case": "to the sun"
     },
     {
+     "file": "t165.png",
+     "index": 165,
+     "ring": 3,
+     "angleDeg": 89.14036858063416,
+     "pitchDeg": 0,
+     "yawDeg": 15,
+     "truth": 3,
+     "entry": [
+      119.69,
+      81.92
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t173.png",
      "index": 173,
      "ring": 3,
@@ -3571,6 +5221,21 @@
      "entry": [
       87.75,
       94.28
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t182.png",
+     "index": 182,
+     "ring": 3,
+     "angleDeg": 180.5793292726603,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 3,
+     "entry": [
+      81.07,
+      119.58
      ],
      "worn": false,
      "case": null
@@ -3634,6 +5299,21 @@
      ],
      "worn": false,
      "case": null
+    },
+    {
+     "file": "t330.png",
+     "index": 330,
+     "ring": 1,
+     "angleDeg": 176.3376996688736,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      53.96,
+      114.77
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -3663,6 +5343,21 @@
    },
    "throws": [
     {
+     "file": "t006.png",
+     "index": 6,
+     "ring": 5,
+     "angleDeg": -0.8787791058776548,
+     "pitchDeg": -30,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      125.47,
+      119.64
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t009.png",
      "index": 9,
      "ring": 5,
@@ -3675,6 +5370,21 @@
       113.03
      ],
      "worn": false,
+     "case": null
+    },
+    {
+     "file": "t061.png",
+     "index": 61,
+     "ring": 5,
+     "angleDeg": 270.2080573251553,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 5,
+     "entry": [
+      119.63,
+      128.72
+     ],
+     "worn": true,
      "case": null
     },
     {
@@ -3828,6 +5538,21 @@
      "case": "to the sun"
     },
     {
+     "file": "t238.png",
+     "index": 238,
+     "ring": 2,
+     "angleDeg": 91.337572016754,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 2,
+     "entry": [
+      117.74,
+      66.47
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t242.png",
      "index": 242,
      "ring": 2,
@@ -3838,6 +5563,21 @@
      "entry": [
       119.74,
       68.88
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t292.png",
+     "index": 292,
+     "ring": 1,
+     "angleDeg": 5.295155401729142,
+     "pitchDeg": 0,
+     "yawDeg": -15,
+     "truth": 1,
+     "entry": [
+      181.82,
+      114.21
      ],
      "worn": false,
      "case": null
@@ -3869,6 +5609,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t011.png",
+     "index": 11,
+     "ring": 5,
+     "angleDeg": 37.703072127382136,
+     "pitchDeg": -15,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      125.85,
+      114.59
+     ],
+     "worn": false,
+     "case": null
+    },
     {
      "file": "t075.png",
      "index": 75,
@@ -3955,6 +5710,36 @@
      "entry": [
       94.76,
       121.41
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t115.png",
+     "index": 115,
+     "ring": 4,
+     "angleDeg": 183.55275732682486,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 4,
+     "entry": [
+      98.43,
+      120.64
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
+     "file": "t131.png",
+     "index": 131,
+     "ring": 4,
+     "angleDeg": 264.13130627759483,
+     "pitchDeg": 30,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      117.69,
+      139.07
      ],
      "worn": true,
      "case": null
@@ -4048,6 +5833,21 @@
      ],
      "worn": false,
      "case": null
+    },
+    {
+     "file": "t322.png",
+     "index": 322,
+     "ring": 1,
+     "angleDeg": 138.59873630288664,
+     "pitchDeg": 0,
+     "yawDeg": 30,
+     "truth": 1,
+     "entry": [
+      69.42,
+      75.24
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -4076,6 +5876,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t059.png",
+     "index": 59,
+     "ring": 5,
+     "angleDeg": 244.54685073696214,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 5,
+     "entry": [
+      116.89,
+      125.1
+     ],
+     "worn": false,
+     "case": null
+    },
     {
      "file": "t075.png",
      "index": 75,
@@ -4197,6 +6012,21 @@
      "case": "to the sun"
     },
     {
+     "file": "t243.png",
+     "index": 243,
+     "ring": 2,
+     "angleDeg": 130.4768908045134,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 2,
+     "entry": [
+      85.8,
+      80.11
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t273.png",
      "index": 273,
      "ring": 2,
@@ -4242,6 +6072,36 @@
      "case": null
     },
     {
+     "file": "t332.png",
+     "index": 332,
+     "ring": 1,
+     "angleDeg": 186.86308571435174,
+     "pitchDeg": -10,
+     "yawDeg": -35,
+     "truth": 1,
+     "entry": [
+      46.83,
+      127.69
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t333.png",
+     "index": 333,
+     "ring": 1,
+     "angleDeg": 207.45170779693737,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 1,
+     "entry": [
+      64.69,
+      147.74
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t349.png",
      "index": 349,
      "ring": 1,
@@ -4283,6 +6143,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t015.png",
+     "index": 15,
+     "ring": 5,
+     "angleDeg": 27.946902486174938,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 5,
+     "entry": [
+      123.04,
+      117.64
+     ],
+     "worn": false,
+     "case": null
+    },
     {
      "file": "t086.png",
      "index": 86,
@@ -4327,6 +6202,21 @@
      ],
      "worn": false,
      "case": "to the sun"
+    },
+    {
+     "file": "t120.png",
+     "index": 120,
+     "ring": 4,
+     "angleDeg": 356.31129207387585,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      140.77,
+      121.04
+     ],
+     "worn": false,
+     "case": null
     },
     {
      "file": "t126.png",
@@ -4419,6 +6309,21 @@
      "case": "straight"
     },
     {
+     "file": "t217.png",
+     "index": 217,
+     "ring": 2,
+     "angleDeg": 27.30761439922633,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 2,
+     "entry": [
+      165.93,
+      95.73
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t241.png",
      "index": 241,
      "ring": 2,
@@ -4444,6 +6349,21 @@
      "entry": [
       85.8,
       80.11
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t317.png",
+     "index": 317,
+     "ring": 1,
+     "angleDeg": 17.66386119352214,
+     "pitchDeg": -22,
+     "yawDeg": 10,
+     "truth": 1,
+     "entry": [
+      186.5,
+      98.59
      ],
      "worn": false,
      "case": null
@@ -4490,6 +6410,36 @@
     ]
    },
    "throws": [
+    {
+     "file": "t014.png",
+     "index": 14,
+     "ring": 5,
+     "angleDeg": 276.3504357080129,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 5,
+     "entry": [
+      120.4,
+      126.93
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t095.png",
+     "index": 95,
+     "ring": 4,
+     "angleDeg": 34.857420753625156,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      134.92,
+      108.79
+     ],
+     "worn": true,
+     "case": null
+    },
     {
      "file": "t100.png",
      "index": 100,
@@ -4626,6 +6576,21 @@
      "case": "to the sun"
     },
     {
+     "file": "t228.png",
+     "index": 228,
+     "ring": 2,
+     "angleDeg": 356.8531513432325,
+     "pitchDeg": 10,
+     "yawDeg": 22,
+     "truth": 2,
+     "entry": [
+      165.75,
+      122.42
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t231.png",
      "index": 231,
      "ring": 2,
@@ -4668,6 +6633,21 @@
       178.01
      ],
      "worn": false,
+     "case": null
+    },
+    {
+     "file": "t336.png",
+     "index": 336,
+     "ring": 1,
+     "angleDeg": 124.03498177994716,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 1,
+     "entry": [
+      83.55,
+      66.65
+     ],
+     "worn": true,
      "case": null
     }
    ]
@@ -4728,6 +6708,21 @@
      "case": null
     },
     {
+     "file": "t106.png",
+     "index": 106,
+     "ring": 4,
+     "angleDeg": 300.6387695784806,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      129.11,
+      135.57
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t109.png",
      "index": 109,
      "ring": 4,
@@ -4743,6 +6738,21 @@
      "case": "to the sun"
     },
     {
+     "file": "t110.png",
+     "index": 110,
+     "ring": 4,
+     "angleDeg": 85.89633797992406,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 4,
+     "entry": [
+      120.71,
+      99.88
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t125.png",
      "index": 125,
      "ring": 4,
@@ -4756,6 +6766,21 @@
      ],
      "worn": false,
      "case": "to the sun"
+    },
+    {
+     "file": "t130.png",
+     "index": 130,
+     "ring": 4,
+     "angleDeg": 19.894155327352053,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 4,
+     "entry": [
+      142.65,
+      111.26
+     ],
+     "worn": false,
+     "case": null
     },
     {
      "file": "t138.png",
@@ -4876,6 +6901,21 @@
      ],
      "worn": false,
      "case": null
+    },
+    {
+     "file": "t341.png",
+     "index": 341,
+     "ring": 1,
+     "angleDeg": 336.48330901994075,
+     "pitchDeg": -35,
+     "yawDeg": 0,
+     "truth": 1,
+     "entry": [
+      174.97,
+      144.03
+     ],
+     "worn": false,
+     "case": null
     }
    ]
   },
@@ -4904,6 +6944,21 @@
     ]
    },
    "throws": [
+    {
+     "file": "t001.png",
+     "index": 1,
+     "ring": 5,
+     "angleDeg": 203.1523729466984,
+     "pitchDeg": 0,
+     "yawDeg": 22,
+     "truth": 5,
+     "entry": [
+      118.39,
+      119.97
+     ],
+     "worn": false,
+     "case": null
+    },
     {
      "file": "t086.png",
      "index": 86,
@@ -5040,6 +7095,21 @@
      "case": null
     },
     {
+     "file": "t203.png",
+     "index": 203,
+     "ring": 3,
+     "angleDeg": 38.98197763617783,
+     "pitchDeg": 0,
+     "yawDeg": -35,
+     "truth": 3,
+     "entry": [
+      148.76,
+      95.82
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t261.png",
      "index": 261,
      "ring": 2,
@@ -5052,6 +7122,36 @@
       66.92
      ],
      "worn": true,
+     "case": null
+    },
+    {
+     "file": "t275.png",
+     "index": 275,
+     "ring": 2,
+     "angleDeg": 147.00004164809502,
+     "pitchDeg": 0,
+     "yawDeg": 35,
+     "truth": 2,
+     "entry": [
+      79.0,
+      92.99
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t281.png",
+     "index": 281,
+     "ring": 2,
+     "angleDeg": 265.48569437769356,
+     "pitchDeg": 35,
+     "yawDeg": 0,
+     "truth": 2,
+     "entry": [
+      116.14,
+      168.33
+     ],
+     "worn": false,
      "case": null
     },
     {
@@ -5127,6 +7227,21 @@
      "case": null
     },
     {
+     "file": "t055.png",
+     "index": 55,
+     "ring": 5,
+     "angleDeg": 103.30876433435614,
+     "pitchDeg": 10,
+     "yawDeg": 22,
+     "truth": 5,
+     "entry": [
+      118.77,
+      116.52
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
      "file": "t117.png",
      "index": 117,
      "ring": 4,
@@ -5170,6 +7285,21 @@
      ],
      "worn": false,
      "case": "straight"
+    },
+    {
+     "file": "t142.png",
+     "index": 142,
+     "ring": 4,
+     "angleDeg": 171.82633696767013,
+     "pitchDeg": -22,
+     "yawDeg": 0,
+     "truth": 4,
+     "entry": [
+      100.51,
+      116.62
+     ],
+     "worn": false,
+     "case": null
     },
     {
      "file": "t143.png",
@@ -5247,6 +7377,21 @@
      "case": null
     },
     {
+     "file": "t298.png",
+     "index": 298,
+     "ring": 1,
+     "angleDeg": 332.62428049706915,
+     "pitchDeg": 0,
+     "yawDeg": -22,
+     "truth": 1,
+     "entry": [
+      183.12,
+      152.85
+     ],
+     "worn": true,
+     "case": null
+    },
+    {
      "file": "t305.png",
      "index": 305,
      "ring": 1,
@@ -5272,6 +7417,21 @@
      "entry": [
       181.86,
       149.08
+     ],
+     "worn": false,
+     "case": null
+    },
+    {
+     "file": "t346.png",
+     "index": 346,
+     "ring": 1,
+     "angleDeg": 111.94343550140216,
+     "pitchDeg": 22,
+     "yawDeg": -22,
+     "truth": 1,
+     "entry": [
+      92.07,
+      52.71
      ],
      "worn": false,
      "case": null
