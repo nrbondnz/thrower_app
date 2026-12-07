@@ -99,7 +99,7 @@ void main() {
       final camera = (await open()) as SimulatedCamera;
       final cues = c.read(sessionCuesProvider);
       cues.publish(SessionCue.placeKnife);
-      expect(camera.part.value, ScenePart.knifeIn);
+      expect(camera.part.value, ScenePart.still, reason: 'knife_in only starts after the walk-up');
       cues.publish(SessionCue.go);
       expect(camera.part.value, ScenePart.throwing);
       cues.publish(SessionCue.reset);

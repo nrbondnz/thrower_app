@@ -74,36 +74,46 @@ void main() {
     expect(camera.part.value, ScenePart.still);
   });
 
-  test('knife in: plays knife_in once, then loops knife_held', () async {
+  test('knife in: still loops for the walk-up, then knife_in plays once and knife_held loops', () async {
     await at(100); // still, frame 1
     camera.placeKnife();
     await pumpEventQueue();
-    await playTo(800);
-    expect(greys(), [20, 30, 50, 60, 70, 100, 110, 100, 110, 100]);
+    await playTo(1500);
+    expect(camera.part.value, ScenePart.still, reason: 'the person is still walking to the board');
+    expect(greys().toSet(), {20, 30});
+    final mark = delivered.length;
+    await playTo(2300);
+    expect(greys().skip(mark), [50, 60, 70, 100, 110, 100, 110, 100], reason: 'knife_in starts 1.5 s after the cue');
     expect(camera.part.value, ScenePart.knifeHeld);
   });
 
   test('knife out: plays knife_out once, then loops still', () async {
     camera.placeKnife();
     await pumpEventQueue();
-    await playTo(400); // knife_in done at 300 ms
+    await playTo(1900); // knife_in 1500-1700, held from 1800
     camera.removeKnife();
     await pumpEventQueue();
-    await playTo(1000);
-    expect(greys().skip(1), [50, 60, 70, 100, 110, 130, 140, 150, 20, 30, 20, 30]);
+    await playTo(3300);
+    expect(camera.part.value, ScenePart.knifeHeld, reason: 'the person is still walking to the knife');
+    final mark = delivered.length;
+    await playTo(4200);
+    expect(greys().skip(mark), [130, 140, 150, 20, 30, 20, 30, 20, 30]);
     expect(camera.part.value, ScenePart.still);
   });
 
   test('a knife out asked for during knife_in waits for it to finish', () async {
     camera.placeKnife();
     await pumpEventQueue();
-    await at(100);
-    camera.removeKnife(); // mid knife_in
+    await playTo(1600);
+    camera.removeKnife(); // mid knife_in (1500-1700)
     await pumpEventQueue();
     expect(camera.part.value, ScenePart.knifeIn);
-    await playTo(900);
-    expect(greys().skip(1), [50, 60, 70, 130, 140, 150, 20, 30, 20, 30],
-        reason: 'knife_in to its end, then straight into knife_out (knife_held never shows)');
+    final mark = delivered.length;
+    await playTo(3500);
+    final seen = greys().skip(mark).toList();
+    expect(seen.first, 70, reason: 'knife_in plays to its end');
+    expect(seen.contains(100), isTrue, reason: 'knife_held shows while the person walks to the knife');
+    expect(seen.skip(seen.length - 3), [130, 140, 150], reason: 'then knife_out, 1.5 s after knife_in ended');
   });
 
   test('a cue that doesn\'t fit the part is ignored', () async {
@@ -117,12 +127,13 @@ void main() {
   test('go acts at once, even mid-part: throwing from its first frame, then end loops', () async {
     camera.placeKnife();
     await pumpEventQueue();
-    await at(100); // knife_in, frame 1
+    await playTo(1600); // knife_in, frame 1
     camera.go();
     await pumpEventQueue();
     expect(camera.part.value, ScenePart.throwing);
-    await playTo(700);
-    expect(greys().skip(1), [50, 60, 170, 180, 190, 230, 240, 230, 240]);
+    final mark = delivered.length;
+    await playTo(2200);
+    expect(greys().skip(mark - 1), [170, 180, 190, 230, 240, 230, 240]);
     expect(camera.part.value, ScenePart.end);
   });
 
@@ -158,19 +169,19 @@ void main() {
       await step(t);
     }
     camera.placeKnife();
-    for (var t = 450; t <= 900; t += 50) {
+    for (var t = 450; t <= 2500; t += 50) {
       await step(t);
     }
     camera.removeKnife();
-    for (var t = 950; t <= 1500; t += 50) {
+    for (var t = 2550; t <= 4500; t += 50) {
       await step(t);
     }
     camera.go();
-    for (var t = 1550; t <= 2200; t += 50) {
+    for (var t = 4550; t <= 5200; t += 50) {
       await step(t);
     }
     camera.reset();
-    await step(2300);
+    await step(5300);
     final stamps = delivered.map((f) => f.timestamp).toList();
     for (var i = 1; i < stamps.length; i++) {
       expect(stamps[i] >= stamps[i - 1], isTrue, reason: 'frame $i at ${stamps[i]} after ${stamps[i - 1]}');
@@ -179,6 +190,34 @@ void main() {
       expect(clock[i] >= clock[i - 1], isTrue);
     }
     expect(greys().toSet(), containsAll([20, 50, 100, 130, 170, 230]), reason: 'every part was seen');
+  });
+
+  test('go cancels a knife cue still walking up', () async {
+    camera.placeKnife();
+    await pumpEventQueue();
+    await playTo(700);
+    camera.go();
+    await pumpEventQueue();
+    await playTo(2500);
+    expect(greys().contains(50), isFalse, reason: 'knife_in never starts');
+    expect(camera.part.value, ScenePart.end);
+  });
+
+  test('every-frame mode: no frame skipped, stamped exactly 1 / fps apart, however slow the decoder is', () async {
+    final slow = SimulatedCamera(fixtureParts(),
+        scene: fixtureScene,
+        everyFrame: true,
+        framePause: Duration.zero,
+        decoder: (jpeg) => Future<DecodedFrame?>.delayed(const Duration(milliseconds: 30), () => decodeFramePureDart(jpeg)));
+    addTearDown(slow.dispose);
+    final got = <Duration>[];
+    slow.frames().listen((f) => got.add(f.timestamp));
+    while (slow.now < const Duration(milliseconds: 1000)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(got.take(10).map((d) => d.inMilliseconds), [for (var i = 0; i < 10; i++) i * 100],
+        reason: 'every 100 ms, none missing');
   });
 
   test('each frame of the scene is delivered once, however often it ticks', () async {

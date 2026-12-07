@@ -87,13 +87,15 @@ class SimulatedFrame {
 /// - [reset]: back to looping `still`.
 ///
 /// A cue that comes while a part is playing once waits for it to finish,
-/// except [go] and [reset], which act at once. A cue that doesn't fit the
+/// except [go] and [reset], which act at once. The knife cues then wait the
+/// [knifeWalkUp] more (the person walking to the board, so the app's picture
+/// of the empty board is taken before an arm is in it). A cue that doesn't fit the
 /// part (a knife out with no knife in) is ignored.
 ///
 /// The camera knows nothing of the screens: `lib/providers.dart` turns the
 /// session's cues (`SessionCues`) into these calls. Frames are decoded as
 /// [RecordedCamera] decodes them (one at a time, skipping any it can't keep
-/// up with), and each is stamped with its moment in the scene, so "go" plus
+/// up with; or, made with `everyFrame`, every one, for a test), and each is stamped with its moment in the scene, so "go" plus
 /// the answer key's `stuckAtMs` is when the knife shows.
 class SimulatedCamera implements TargetCamera {
   SimulatedCamera(
@@ -103,9 +105,12 @@ class SimulatedCamera implements TargetCamera {
     PlaybackClock? clock,
     bool autoTick = true,
     this.decoder = decodeFrameNatively,
-  })  : name = name ?? scene.id,
+    bool everyFrame = false,
+    this.framePause = const Duration(milliseconds: 4),
+  })  : _everyFrame = everyFrame,
+        name = name ?? scene.id,
         _parts = Map.of(parts),
-        _now = clock ?? _systemClock() {
+        _now = everyFrame ? (() => Duration.zero) : (clock ?? _systemClock()) {
     final first = _parts[ScenePart.still];
     for (final p in ScenePart.values) {
       final pack = _parts[p];
@@ -118,9 +123,43 @@ class SimulatedCamera implements TargetCamera {
     width = first.width;
     height = first.height;
     _start(ScenePart.still, _now());
+    if (everyFrame) {
+      _now = () => _virtual;
+      tick();
+      unawaited(_pump());
+      return;
+    }
     tick();
     if (autoTick) {
       _timer = Timer.periodic(Duration(microseconds: 1000000 ~/ fps), (_) => tick());
+    }
+  }
+
+  /// How long after a knife cue the knife starts moving: the person walking
+  /// up to the board (or, for the knife coming out, to the knife). The app
+  /// keeps the next still picture as the empty board, so the knife can't
+  /// come in at once.
+  static const knifeWalkUp = Duration(milliseconds: 1500);
+
+  /// Every-frame mode (tests): the clock is the scene's own, moving one frame
+  /// at a time, and the next frame is only asked for once the last has been
+  /// decoded and delivered and [framePause] has passed (for the listeners'
+  /// own work), so no frame is skipped and a run repeats exactly.
+  final bool _everyFrame;
+  final Duration framePause;
+  Duration _virtual = Duration.zero;
+  var _pumped = 0;
+
+  Future<void> _pump() async {
+    while (!_disposed) {
+      while (!_disposed && (_decoding != null || _queued != null)) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      await Future<void>.delayed(framePause);
+      if (_disposed) return;
+      _pumped++;
+      _virtual = Duration(microseconds: _pumped * 1000000 ~/ fps);
+      tick();
     }
   }
 
@@ -132,7 +171,10 @@ class SimulatedCamera implements TargetCamera {
   /// Loads scene [info] in sun position [sun] (`<id>/<sun>/` under
   /// `assets/simulation/`).
   static Future<SimulatedCamera> load(SimulationSceneInfo info, String sun,
-      {SceneFileReader read = readSimulationAsset, FrameDecoder decoder = decodeFrameNatively}) async {
+      {SceneFileReader read = readSimulationAsset,
+      FrameDecoder decoder = decodeFrameNatively,
+      bool everyFrame = false,
+      Duration framePause = const Duration(milliseconds: 4)}) async {
     final folder = '${info.id}/$sun';
     final scene = SimulatedScene.parse(utf8.decode(await read('$folder/scene.json')));
     final packs = await Future.wait([for (final p in ScenePart.values) read('$folder/${p.fileName}')]);
@@ -141,6 +183,8 @@ class SimulatedCamera implements TargetCamera {
       scene: scene,
       name: info.name,
       decoder: decoder,
+      everyFrame: everyFrame,
+      framePause: framePause,
     );
   }
 
@@ -150,7 +194,7 @@ class SimulatedCamera implements TargetCamera {
   /// The scene's name, for the preview.
   final String name;
   final Map<ScenePart, FramePack> _parts;
-  final PlaybackClock _now;
+  PlaybackClock _now;
 
   /// Turns each frame's JPEG into pixels ([decodeFrameNatively] in the app).
   final FrameDecoder decoder;
@@ -172,6 +216,9 @@ class SimulatedCamera implements TargetCamera {
   Duration _partStart = Duration.zero;
   var _serial = 0;
   final _waiting = <_Cue>[];
+
+  /// A knife cue, to start its part at the time ([knifeWalkUp] after the cue).
+  ({_Cue cue, Duration at})? _due;
 
   Uint8List? _bgra;
   _Want? _shown, _decoding, _queued, _delivered;
@@ -217,18 +264,29 @@ class SimulatedCamera implements TargetCamera {
     switch (cue) {
       case _Cue.go:
         _waiting.clear();
+        _due = null;
         _start(ScenePart.throwing, now);
       case _Cue.reset:
         _waiting.clear();
+        _due = null;
         _start(ScenePart.still, now);
       case _Cue.placeKnife || _Cue.removeKnife:
         if (part.value.loops) {
-          _apply(cue, now);
+          _schedule(cue, now);
         } else {
           _waiting.add(cue);
         }
     }
-    tick();
+    if (!_everyFrame) tick();
+  }
+
+  /// Plans the knife [cue] [knifeWalkUp] after [at], if it fits the looping
+  /// part on show (the part keeps looping until then).
+  void _schedule(_Cue cue, Duration at) {
+    if (_due != null) return;
+    final fits = (cue == _Cue.placeKnife && part.value == ScenePart.still) ||
+        (cue == _Cue.removeKnife && part.value == ScenePart.knifeHeld);
+    if (fits) _due = (cue: cue, at: at + knifeWalkUp);
   }
 
   /// Starts the part [cue] leads to from the looping part on show, if it
@@ -253,12 +311,19 @@ class SimulatedCamera implements TargetCamera {
   /// Moves on from parts played once that have finished by [now], each
   /// starting where the last ended, and acts on the cues that waited.
   void _finishParts(Duration now) {
-    while (!part.value.loops) {
+    while (true) {
+      if (part.value.loops) {
+        final due = _due;
+        if (due == null || now < due.at) return;
+        _due = null;
+        _apply(due.cue, due.at);
+        continue;
+      }
       final ends = _partStart + _parts[part.value]!.duration;
       if (now < ends) return;
       _start(part.value.next!, ends);
       while (_waiting.isNotEmpty && part.value.loops) {
-        _apply(_waiting.removeAt(0), ends);
+        _schedule(_waiting.removeAt(0), ends);
       }
     }
   }
