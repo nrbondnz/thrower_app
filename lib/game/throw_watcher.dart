@@ -53,6 +53,14 @@ abstract interface class KnifeCalibrating {
   ValueListenable<KnifeCalibrationStep> get knifeStep;
   void startKnifeCalibration();
   void cancelKnifeCalibration();
+
+  /// Each board's calibration knife, in board order, once every board has
+  /// one; otherwise null.
+  List<KnifeCalibration>? get knifeCalibrations;
+
+  /// Uses calibrations kept from earlier on the same locked boards
+  /// (story-checkpoint-simulation-mode): done at once, with nothing asked.
+  void useKnifeCalibrations(List<KnifeCalibration> kept);
 }
 
 /// Watches the locked target in the live camera stream and turns what happens
@@ -129,7 +137,17 @@ class ThrowWatcher implements KnifeCalibrating {
     knifeStep.value = KnifeCalibrationStep.placeKnife;
   }
 
-  /// Stops asking (Skip): throwing goes on with the last calibration, if any.
+  @override
+  List<KnifeCalibration>? get knifeCalibrations => _tracker.knife == null ? null : [_tracker.knife!];
+
+  @override
+  void useKnifeCalibrations(List<KnifeCalibration> kept) {
+    assert(kept.length == 1, 'one board, one calibration');
+    _tracker.knife = kept.single;
+    knifeStep.value = KnifeCalibrationStep.done;
+  }
+
+  /// Stops asking: throwing goes on with the last calibration, if any.
   @override
   void cancelKnifeCalibration() {
     if (!_calibratingKnife) return;

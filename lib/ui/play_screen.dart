@@ -49,7 +49,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
   String? _message;
 
   // Throwing starts once the light is good (or Throw anyway) and the
-  // calibration knife is done (or skipped): story-checkpoint-calibration-knife.
+  // calibration knife is done: story-checkpoint-calibration-knife.
   var _lightLetsDetect = false;
   var _knifeReady = false;
   void _updateHeld() => _watcher?.held = !(_lightLetsDetect && _knifeReady);
@@ -254,8 +254,11 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
                     KnifeCalibrationPanel(
                       watcher: watcher,
                       light: watcher.light,
-                      ranked: match.type == GameType.ranked,
                       boards: 1,
+                      keeper: ref.read(knifeCalibrationKeeperProvider),
+                      boardsKey: [watcher.calibration],
+                      atSessionBreak: match.isEmpty || match.isOver,
+                      atRoundBreak: match.isEmpty || match.isOver || match.nextThrowStartsRound(),
                       onReadyChanged: (ready) {
                         _knifeReady = ready;
                         _updateHeld();

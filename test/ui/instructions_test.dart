@@ -24,12 +24,13 @@ void main() {
   });
 
   // Calibration-knife story, Task 3.
-  test('explains the calibration knife, Skip, asking again and Ranked, safely', () {
+  test('explains the calibration knife: every session, an hour, the light, safely', () {
     expect(text, contains('push one of your knives into the bull and step back'));
     expect(text, contains('When no one is throwing'));
-    expect(text, contains('tap Skip'));
-    expect(text, contains('It asks again after an hour'));
-    expect(text, contains('Ranked needs the calibration knife too'));
+    expect(text, isNot(contains('Skip')));
+    expect(text, contains('every session needs it'));
+    expect(text, contains('One calibration knife lasts an hour'));
+    expect(text, contains('throwing waits at the end of the round'));
   });
 
   test('states the game length from the rules: 9 rounds of 3 throws', () {

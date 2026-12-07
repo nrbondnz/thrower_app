@@ -60,7 +60,7 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
   String? _message;
 
   // Throwing starts once the light is good (or Throw anyway) and the
-  // calibration knife is done (or skipped): story-checkpoint-calibration-knife.
+  // calibration knife is done: story-checkpoint-calibration-knife.
   var _lightLetsDetect = false;
   var _knifeReady = false;
   void _updateHeld() => _watcher?.held = !(_lightLetsDetect && _knifeReady);
@@ -295,8 +295,11 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
                       KnifeCalibrationPanel(
                         watcher: watcher,
                         light: watcher.light,
-                        ranked: match.type == GameType.ranked,
                         boards: targets.boards.length,
+                        keeper: ref.read(knifeCalibrationKeeperProvider),
+                        boardsKey: watcher.boards,
+                        atSessionBreak: match.isEmpty || match.isOver,
+                        atRoundBreak: match.isEmpty || match.isOver || [for (var b = 0; b < targets.boards.length; b++) match.nextThrowStartsRound(board: b)].every((s) => s),
                         onReadyChanged: (ready) {
                           _knifeReady = ready;
                           _updateHeld();

@@ -3,39 +3,55 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../game/knife_calibration_keeper.dart';
 import '../game/throw_watcher.dart';
 import '../vision/light_meter.dart';
 
-/// The calibration knife on Play (story-checkpoint-calibration-knife): asks
-/// for a knife in the bull of each board, then for it to be taken out, and
-/// tells the host whether throwing can start ([onReadyChanged]): once it's
-/// measured, or skipped (normal sessions only; Ranked requires it).
+/// The calibration knife (story-checkpoint-calibration-knife; rules from
+/// story-checkpoint-simulation-mode, 2026-12-07): asks for a knife in the bull
+/// of each board, then for it to be taken out, and tells the host whether
+/// throwing can start ([onReadyChanged]). Required in every session: no Skip.
 ///
-/// Asks again ([askAgainAfter], or the light's brightness moving by
-/// [lightChange] from what it was): a normal session keeps throwing and can
-/// do it or skip it; Ranked pauses until it's done.
+/// One calibration covers throwing for an hour across sessions, while the
+/// boards stay locked ([keeper], [boardsKey]). When the hour is up, the
+/// session in progress finishes and the next waits for a new one
+/// ([atSessionBreak]); when the light's brightness moves by [lightChange],
+/// throwing waits at the end of the round ([atRoundBreak]).
 class KnifeCalibrationPanel extends StatefulWidget {
   const KnifeCalibrationPanel({
     super.key,
     required this.watcher,
     required this.light,
-    required this.ranked,
     required this.boards,
+    required this.keeper,
+    required this.boardsKey,
+    required this.atSessionBreak,
+    required this.atRoundBreak,
     required this.onReadyChanged,
     this.notSeenAfter = const Duration(seconds: 45),
-    this.askAgainAfter = const Duration(hours: 1),
     this.lightChange = 0.4,
   });
 
   final KnifeCalibrating watcher;
   final ValueListenable<LightReading> light;
-  final bool ranked;
 
   /// How many boards (for the wording).
   final int boards;
+
+  /// Where a calibration is kept between sessions.
+  final KnifeCalibrationKeeper keeper;
+
+  /// The locked boards (each board's calibration): a kept calibration is
+  /// used only on the same ones.
+  final List<Object> boardsKey;
+
+  /// No session in progress: none started yet, or the last one is over.
+  final bool atSessionBreak;
+
+  /// No round in progress (or no session).
+  final bool atRoundBreak;
   final ValueChanged<bool> onReadyChanged;
   final Duration notSeenAfter;
-  final Duration askAgainAfter;
 
   /// A change in the light's mean brightness, as a share of what it was at
   /// calibration, that asks again.
@@ -46,15 +62,18 @@ class KnifeCalibrationPanel extends StatefulWidget {
 }
 
 class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
-  var _skipped = false;
   var _notSeen = false;
 
-  /// A done calibration that's due again (an hour, or the light changed).
-  var _due = false;
+  /// Why a done calibration is due again, or null.
+  KnifeDue? _due;
   bool? _ready;
   double? _meanAtCalibration;
+
+  /// While true, a done step comes from a kept calibration (not to be kept
+  /// again as new).
+  var _adopting = false;
   Timer? _notSeenTimer;
-  Timer? _againTimer;
+  Timer? _hourTimer;
 
   KnifeCalibrationStep get _step => widget.watcher.knifeStep.value;
 
@@ -63,24 +82,27 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
     super.initState();
     widget.watcher.knifeStep.addListener(_onStep);
     widget.light.addListener(_onLight);
-    _start();
+    _begin();
   }
 
   @override
   void didUpdateWidget(KnifeCalibrationPanel old) {
     super.didUpdateWidget(old);
-    if (!identical(old.watcher, widget.watcher)) {
-      old.watcher.knifeStep.removeListener(_onStep);
-      widget.watcher.knifeStep.addListener(_onStep);
-      _skipped = _due = false;
-      _ready = null;
-      _start();
-    }
     if (!identical(old.light, widget.light)) {
       old.light.removeListener(_onLight);
       widget.light.addListener(_onLight);
     }
-    if (old.ranked != widget.ranked) _report();
+    if (!identical(old.watcher, widget.watcher)) {
+      old.watcher.knifeStep.removeListener(_onStep);
+      widget.watcher.knifeStep.addListener(_onStep);
+      _due = null;
+      _ready = null;
+      _begin();
+      return;
+    }
+    if (old.atSessionBreak != widget.atSessionBreak || old.atRoundBreak != widget.atRoundBreak) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _report());
+    }
   }
 
   @override
@@ -88,13 +110,28 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
     widget.watcher.knifeStep.removeListener(_onStep);
     widget.light.removeListener(_onLight);
     _notSeenTimer?.cancel();
-    _againTimer?.cancel();
+    _hourTimer?.cancel();
     super.dispose();
+  }
+
+  /// Uses a kept calibration for these boards if there is one, otherwise
+  /// asks for the knife.
+  void _begin() {
+    final kept = widget.keeper.keptFor(widget.boardsKey);
+    if (kept != null && kept.calibrations.length == widget.boards) {
+      _meanAtCalibration = kept.lightMean;
+      _armHour(widget.keeper.timeLeft(kept));
+      _adopting = true;
+      widget.watcher.useKnifeCalibrations(kept.calibrations);
+      _adopting = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _report());
+    } else {
+      _start();
+    }
   }
 
   void _start() {
     _notSeen = false;
-    _skipped = false;
     widget.watcher.startKnifeCalibration();
     _armNotSeen();
     WidgetsBinding.instance.addPostFrameCallback((_) => _report());
@@ -107,22 +144,27 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
     });
   }
 
+  void _armHour(Duration left) {
+    _hourTimer?.cancel();
+    _hourTimer = Timer(left.isNegative ? Duration.zero : left, () {
+      if (mounted) _askAgain(KnifeDue.hour);
+    });
+  }
+
   void _onStep() {
     if (!mounted) return;
     if (_step == KnifeCalibrationStep.removeKnife) {
       _notSeenTimer?.cancel();
       _notSeen = false;
     }
-    if (_step == KnifeCalibrationStep.done) {
+    if (_step == KnifeCalibrationStep.done && !_adopting) {
       _notSeenTimer?.cancel();
-      _due = false;
-      _skipped = false;
+      _due = null;
       final light = widget.light.value;
       _meanAtCalibration = light.measuring ? null : light.mean;
-      _againTimer?.cancel();
-      _againTimer = Timer(widget.askAgainAfter, () {
-        if (mounted) _askAgain();
-      });
+      final measured = widget.watcher.knifeCalibrations;
+      if (measured != null) widget.keeper.keep(widget.boardsKey, measured, lightMean: _meanAtCalibration);
+      _armHour(widget.keeper.lastsFor);
     }
     setState(() {});
     _report();
@@ -130,25 +172,32 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
 
   void _onLight() {
     final at = _meanAtCalibration, reading = widget.light.value;
-    if (_step != KnifeCalibrationStep.done || _due || reading.measuring) return;
+    if (_step != KnifeCalibrationStep.done || _due == KnifeDue.light || reading.measuring) return;
     if (at == null) {
       _meanAtCalibration = reading.mean;
+      widget.keeper.noteLight(reading.mean);
       return;
     }
-    if (at > 0 && (reading.mean - at).abs() / at >= widget.lightChange) _askAgain();
+    if (at > 0 && (reading.mean - at).abs() / at >= widget.lightChange) _askAgain(KnifeDue.light);
   }
 
-  void _askAgain() {
-    setState(() => _due = true);
+  void _askAgain(KnifeDue why) {
+    // The light outranks the hour: it waits for the end of the round.
+    if (_due == KnifeDue.light) return;
+    setState(() => _due = why);
     _report();
   }
 
-  /// Ready to throw: measured and not due (a normal session also while due),
-  /// or skipped (normal only).
-  bool get _isReady {
-    if (_step == KnifeCalibrationStep.done) return !(_due && widget.ranked);
-    return _skipped && !widget.ranked;
-  }
+  /// Throwing waits for a new calibration knife now: due, and at the break
+  /// it waits for (the end of the session for the hour, of the round for the
+  /// light).
+  bool get _waiting => switch (_due) {
+        KnifeDue.hour => widget.atSessionBreak,
+        KnifeDue.light => widget.atRoundBreak,
+        null => false,
+      };
+
+  bool get _isReady => _step == KnifeCalibrationStep.done && !_waiting;
 
   void _report() {
     if (!mounted) return;
@@ -156,23 +205,12 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
     if (ready == _ready) return;
     _ready = ready;
     widget.onReadyChanged(ready);
-  }
-
-  void _again() {
-    setState(() => _due = false);
-    _start();
     setState(() {});
   }
 
-  void _skip() {
-    widget.watcher.cancelKnifeCalibration();
-    _notSeenTimer?.cancel();
-    setState(() {
-      _skipped = true;
-      _notSeen = false;
-      _due = false;
-    });
-    _report();
+  void _again() {
+    _start();
+    setState(() {});
   }
 
   @override
@@ -184,12 +222,10 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
       boards: widget.boards,
       notSeen: _notSeen,
       due: _due,
-      skipped: _skipped,
-      ranked: widget.ranked,
+      waiting: _waiting,
     );
-    final canSkip = !widget.ranked && (calibrating || _due);
-    final canStart = !calibrating && (_due || _skipped || step == KnifeCalibrationStep.off);
-    final big = calibrating || (_due && widget.ranked);
+    final canStart = !calibrating && (_due != null || step == KnifeCalibrationStep.off);
+    final big = calibrating || _waiting;
     return Container(
       key: const Key('knifeCalibration'),
       width: double.infinity,
@@ -210,7 +246,7 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
               fontWeight: big ? FontWeight.w700 : FontWeight.normal,
             ),
           ),
-          if (canSkip || canStart || (_notSeen && calibrating))
+          if (canStart || (_notSeen && calibrating))
             Wrap(
               spacing: 12,
               alignment: WrapAlignment.center,
@@ -223,8 +259,6 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
                     onPressed: _again,
                     child: const Text('Calibration knife'),
                   ),
-                if (canSkip)
-                  TextButton(key: const Key('knifeSkip'), onPressed: _skip, child: const Text('Skip')),
               ],
             ),
         ],
@@ -233,15 +267,23 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
   }
 }
 
+/// Why a calibration knife is due again.
+enum KnifeDue {
+  /// The hour is up: before the next session.
+  hour,
+
+  /// The light changed a lot: before the next round.
+  light,
+}
+
 /// What the panel says. Walking to the board is only ever "when no one is
 /// throwing" (Review Agent checklist 7: physical safety).
 String knifeCalibrationText(
   KnifeCalibrationStep step, {
   required int boards,
   bool notSeen = false,
-  bool due = false,
-  bool skipped = false,
-  bool ranked = false,
+  KnifeDue? due,
+  bool waiting = false,
 }) {
   final each = boards > 1 ? 'the bull of each board' : 'the bull';
   switch (step) {
@@ -256,17 +298,13 @@ String knifeCalibrationText(
           ? 'Got them. When no one is throwing, take the knives out, then step back.'
           : 'Got it. When no one is throwing, take the knife out, then step back.';
     case KnifeCalibrationStep.done:
-      if (due) {
-        return ranked
-            ? 'The light has changed (or an hour has passed): when no one is throwing, tap Calibration knife '
-                'and do it again before throwing on.'
-            : 'The light has changed (or an hour has passed): when no one is throwing, a calibration knife '
-                'again would help.';
-      }
-      return 'Calibration knife: done';
+      final why = due == KnifeDue.light ? 'The light has changed' : 'An hour has passed';
+      final before = due == KnifeDue.light ? 'the next round' : 'the next session';
+      if (due == null) return 'Calibration knife: done';
+      return waiting
+          ? '$why: throwing waits for a new calibration knife. When no one is throwing, tap Calibration knife.'
+          : '$why: a new calibration knife before $before. When no one is throwing, tap Calibration knife.';
     case KnifeCalibrationStep.off:
-      return skipped
-          ? 'Calibration knife skipped: slim knives may be missed.'
-          : 'Calibration knife: not done';
+      return 'Calibration knife: not done';
   }
 }

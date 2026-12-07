@@ -80,9 +80,11 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
       'The calibration knife: before throwing, Play asks for a knife in the bull of each board. When no one is '
           'throwing, push one of your knives into the bull and step back; when it says Got it, take it out and '
           "step back. The app learns how big a knife looks on your board in today's light, so slim knives that go "
-          "in straight are not missed. Throwing starts once it's done, or tap Skip.",
-      "It asks again after an hour, or when the light changes a lot (the sun going in, dusk). If it can't see the "
-          'knife, check the light and that the knife is in the bull, then Try again.',
+          "in straight are not missed. Throwing starts once it's done; every session needs it.",
+      'One calibration knife lasts an hour, across sessions, while the boards stay locked. When the hour is up, '
+          'the session you are in finishes, and the next one waits for a new calibration knife. If the light changes '
+          'a lot (the sun going in, dusk), throwing waits at the end of the round.',
+      "If it can't see the knife, check the light and that the knife is in the bull, then Try again.",
     ]),
     InstructionSection('Playing a game', [
       'Tap Start throwing on Home (or Throw, then Rounds), choose how many players (and, for two, how many targets) and how many rounds '
@@ -188,8 +190,6 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
       'After 3 knives the next round starts by itself; collect your knives before throwing again.',
       'Ranked needs good light: there is no Throw anyway, and if the light turns poor (Light: … · paused), '
           'throws are not scored until it is good again.',
-      'Ranked needs the calibration knife too: there is no Skip, and when it asks again, throws are not scored '
-          'until it is done.',
       'Strict mode: a score can only be changed to 0, to mark a bounce-out, or a knife the camera missed added '
           "as 0. No score can be raised by hand, not even a knife the camera saw stick but couldn't place (?): "
           'it scores 0.',

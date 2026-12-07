@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thrower_app/game/knife_calibration_keeper.dart';
 import 'package:thrower_app/game/throw_watcher.dart';
 import 'package:thrower_app/ui/knife_calibration_panel.dart';
+import 'package:thrower_app/vision/knife_calibration.dart';
 import 'package:thrower_app/vision/light_meter.dart';
 
 /// A watcher whose calibration step the test moves on by hand.
@@ -9,6 +11,10 @@ class FakeKnifeWatcher implements KnifeCalibrating {
   @override
   final ValueNotifier<KnifeCalibrationStep> knifeStep = ValueNotifier(KnifeCalibrationStep.off);
   var starts = 0, cancels = 0;
+  List<KnifeCalibration>? used;
+
+  @override
+  List<KnifeCalibration>? knifeCalibrations;
 
   @override
   void startKnifeCalibration() {
@@ -21,7 +27,22 @@ class FakeKnifeWatcher implements KnifeCalibrating {
     cancels++;
     knifeStep.value = KnifeCalibrationStep.off;
   }
+
+  @override
+  void useKnifeCalibrations(List<KnifeCalibration> kept) {
+    used = kept;
+    knifeCalibrations = kept;
+    knifeStep.value = KnifeCalibrationStep.done;
+  }
+
+  /// The knife measured and taken out.
+  void finish() {
+    knifeCalibrations = [measured];
+    knifeStep.value = KnifeCalibrationStep.done;
+  }
 }
+
+const measured = KnifeCalibration(knifeArea: 40, contrast: 30, noise: 2, minArea: 16, frameWidth: 320);
 
 LightReading reading(double mean) => LightReading(
       measuring: false,
@@ -38,26 +59,35 @@ void main() {
   late FakeKnifeWatcher watcher;
   late ValueNotifier<LightReading> light;
   late List<bool> ready;
+  late DateTime now;
+  late KnifeCalibrationKeeper keeper;
+  final board = Object();
 
   setUp(() {
     watcher = FakeKnifeWatcher();
     light = ValueNotifier(reading(120));
     ready = [];
+    now = DateTime(2026, 12, 7, 10);
+    keeper = KnifeCalibrationKeeper(now: () => now);
   });
 
-  Future<void> pump(WidgetTester tester, {bool ranked = false, int boards = 1}) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: KnifeCalibrationPanel(
-          watcher: watcher,
-          light: light,
-          ranked: ranked,
-          boards: boards,
-          onReadyChanged: ready.add,
-          askAgainAfter: const Duration(minutes: 60),
+  Widget panel({int boards = 1, bool sessionBreak = true, bool roundBreak = true}) => MaterialApp(
+        home: Scaffold(
+          body: KnifeCalibrationPanel(
+            watcher: watcher,
+            light: light,
+            boards: boards,
+            keeper: keeper,
+            boardsKey: [board],
+            atSessionBreak: sessionBreak,
+            atRoundBreak: roundBreak,
+            onReadyChanged: ready.add,
+          ),
         ),
-      ),
-    ));
+      );
+
+  Future<void> pump(WidgetTester tester, {int boards = 1, bool sessionBreak = true, bool roundBreak = true}) async {
+    await tester.pumpWidget(panel(boards: boards, sessionBreak: sessionBreak, roundBreak: roundBreak));
     await tester.pump();
   }
 
@@ -71,6 +101,13 @@ void main() {
     expect(ready, [false]);
   });
 
+  testWidgets('no Skip, in any session', (tester) async {
+    await pump(tester);
+    expect(find.byKey(const Key('knifeSkip')), findsNothing);
+    await tester.pump(const Duration(seconds: 46));
+    expect(find.byKey(const Key('knifeSkip')), findsNothing);
+  });
+
   testWidgets('two boards: a knife in the bull of each board', (tester) async {
     await pump(tester, boards: 2);
     expect(text(tester), contains('the bull of each board'));
@@ -79,76 +116,99 @@ void main() {
     expect(text(tester), contains('take the knives out'));
   });
 
-  testWidgets('seen, then taken out: done, and throwing can start', (tester) async {
+  testWidgets('seen, then taken out: done, kept, and throwing can start', (tester) async {
     await pump(tester);
     watcher.knifeStep.value = KnifeCalibrationStep.removeKnife;
     await tester.pump();
     expect(text(tester), contains('take the knife out'));
     expect(ready.last, isFalse);
-    watcher.knifeStep.value = KnifeCalibrationStep.done;
+    watcher.finish();
     await tester.pump();
     expect(text(tester), 'Calibration knife: done');
     expect(ready.last, isTrue);
+    expect(keeper.keptFor([board])?.calibrations, [measured]);
   });
 
-  testWidgets('normal session: Skip lets throwing start', (tester) async {
-    await pump(tester);
-    await tester.tap(find.byKey(const Key('knifeSkip')));
-    await tester.pump();
-    expect(watcher.cancels, 1);
-    expect(ready.last, isTrue);
-    expect(text(tester), contains('skipped'));
-    expect(find.byKey(const Key('knifeCalibrate')), findsOneWidget);
-  });
-
-  testWidgets('Ranked: no Skip; throwing waits for it', (tester) async {
-    await pump(tester, ranked: true);
-    expect(find.byKey(const Key('knifeSkip')), findsNothing);
-    expect(ready, [false]);
-  });
-
-  testWidgets('not seen within 45 s: says so, with Try again', (tester) async {
+  testWidgets('not seen within 45 s: says so, and waits, with Try again', (tester) async {
     await pump(tester);
     await tester.pump(const Duration(seconds: 46));
     expect(text(tester), contains("Can't see a knife"));
+    expect(ready.last, isFalse);
     await tester.tap(find.byKey(const Key('knifeTryAgain')));
     await tester.pump();
     expect(watcher.starts, 2);
     expect(text(tester), contains('push a knife'));
   });
 
-  group('asks again', () {
-    Future<void> calibrate(WidgetTester tester, {bool ranked = false}) async {
-      await pump(tester, ranked: ranked);
-      watcher.knifeStep.value = KnifeCalibrationStep.done;
-      await tester.pump();
-    }
-
-    testWidgets('after an hour: a normal session keeps throwing and is offered it', (tester) async {
-      await calibrate(tester);
-      await tester.pump(const Duration(minutes: 61));
-      expect(text(tester), contains('a calibration knife again would help'));
+  group('kept across sessions', () {
+    testWidgets('within the hour, on the same boards: used at once, nothing asked', (tester) async {
+      keeper.keep([board], [measured], lightMean: 120);
+      now = now.add(const Duration(minutes: 20));
+      await pump(tester);
+      expect(watcher.starts, 0);
+      expect(watcher.used, [measured]);
       expect(ready.last, isTrue);
-      expect(find.byKey(const Key('knifeCalibrate')), findsOneWidget);
-      expect(find.byKey(const Key('knifeSkip')), findsOneWidget);
     });
 
-    testWidgets('when the light changes a lot: Ranked pauses until it is done again', (tester) async {
-      await calibrate(tester, ranked: true);
-      expect(ready.last, isTrue);
-      light.value = reading(60);
-      await tester.pump();
-      expect(text(tester), contains('before throwing on'));
+    testWidgets('on other boards (locked again): asks again', (tester) async {
+      keeper.keep([Object()], [measured]);
+      await pump(tester);
+      expect(watcher.starts, 1);
+    });
+
+    testWidgets('over an hour old: asks again', (tester) async {
+      keeper.keep([board], [measured]);
+      now = now.add(const Duration(minutes: 61));
+      await pump(tester);
+      expect(watcher.starts, 1);
       expect(ready.last, isFalse);
+    });
+  });
+
+  group('when the hour is up', () {
+    testWidgets('mid-session: throwing goes on, and the next session waits for it', (tester) async {
+      await pump(tester, sessionBreak: false, roundBreak: false);
+      watcher.finish();
+      await tester.pump();
+      expect(ready.last, isTrue);
+      await tester.pump(const Duration(minutes: 61));
+      expect(ready.last, isTrue);
+      expect(text(tester), contains('before the next session'));
+      // A round ends: still the same session.
+      await tester.pumpWidget(panel(sessionBreak: false, roundBreak: true));
+      await tester.pump();
+      expect(ready.last, isTrue);
+      // The session ends.
+      await tester.pumpWidget(panel(sessionBreak: true, roundBreak: true));
+      await tester.pump();
+      expect(ready.last, isFalse);
+      expect(text(tester), contains('throwing waits'));
       await tester.tap(find.byKey(const Key('knifeCalibrate')));
       await tester.pump();
-      watcher.knifeStep.value = KnifeCalibrationStep.done;
+      watcher.finish();
       await tester.pump();
       expect(ready.last, isTrue);
     });
+  });
 
-    testWidgets('a small change in the light does not ask again', (tester) async {
-      await calibrate(tester);
+  group('when the light changes a lot', () {
+    testWidgets('mid-round: throwing goes on until the end of the round, then waits', (tester) async {
+      await pump(tester, sessionBreak: false, roundBreak: false);
+      watcher.finish();
+      await tester.pump();
+      light.value = reading(60);
+      await tester.pump();
+      expect(ready.last, isTrue);
+      expect(text(tester), contains('before the next round'));
+      await tester.pumpWidget(panel(sessionBreak: false, roundBreak: true));
+      await tester.pump();
+      expect(ready.last, isFalse);
+    });
+
+    testWidgets('a small change does not ask again', (tester) async {
+      await pump(tester);
+      watcher.finish();
+      await tester.pump();
       light.value = reading(100);
       await tester.pump();
       expect(text(tester), 'Calibration knife: done');
@@ -162,8 +222,9 @@ void main() {
       knifeCalibrationText(KnifeCalibrationStep.placeKnife, boards: 2, notSeen: true),
       knifeCalibrationText(KnifeCalibrationStep.removeKnife, boards: 1),
       knifeCalibrationText(KnifeCalibrationStep.removeKnife, boards: 2),
-      knifeCalibrationText(KnifeCalibrationStep.done, boards: 2, due: true),
-      knifeCalibrationText(KnifeCalibrationStep.done, boards: 2, due: true, ranked: true),
+      for (final due in KnifeDue.values)
+        for (final waiting in [false, true])
+          knifeCalibrationText(KnifeCalibrationStep.done, boards: 2, due: due, waiting: waiting),
     ];
     for (final t in asks) {
       expect(t.toLowerCase(), contains('when no one is throwing'), reason: t);

@@ -8,6 +8,7 @@ import 'auth/auth_service.dart';
 import 'camera/live_camera.dart';
 import 'camera/recorded_camera.dart';
 import 'camera/target_camera.dart';
+import 'game/knife_calibration_keeper.dart';
 import 'game/quick_draw_targets.dart';
 import 'game/start_signal.dart';
 import 'game/throw_watcher.dart';
@@ -345,6 +346,11 @@ final playerNamesProvider = NotifierProvider<PlayerNamesNotifier, List<String?>>
 
 /// The time now, for when a game finished; tests fix it.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// The last calibration knife, kept for an hour across sessions on the same
+/// locked boards (story-checkpoint-simulation-mode).
+final knifeCalibrationKeeperProvider =
+    Provider<KnifeCalibrationKeeper>((ref) => KnifeCalibrationKeeper(now: ref.watch(clockProvider)));
 
 /// Why the last finished game couldn't be kept in the history, or null.
 /// Play shows it; it's cleared by the next save that works.

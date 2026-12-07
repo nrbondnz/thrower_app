@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../camera/cropped_camera.dart';
 import '../camera/target_camera.dart';
+import '../vision/knife_calibration.dart';
 import '../vision/light_meter.dart';
 import '../vision/motion_detector.dart';
 import '../vision/target_calibration.dart';
@@ -93,6 +94,20 @@ class PlayBoardsWatcher implements KnifeCalibrating {
   void cancelKnifeCalibration() {
     for (final w in _watchers) {
       w.cancelKnifeCalibration();
+    }
+  }
+
+  @override
+  List<KnifeCalibration>? get knifeCalibrations {
+    final each = [for (final w in _watchers) w.knifeCalibration];
+    return each.contains(null) ? null : each.cast<KnifeCalibration>();
+  }
+
+  @override
+  void useKnifeCalibrations(List<KnifeCalibration> kept) {
+    assert(kept.length == _watchers.length, 'one calibration per board');
+    for (final (i, w) in _watchers.indexed) {
+      w.useKnifeCalibrations([kept[i]]);
     }
   }
 

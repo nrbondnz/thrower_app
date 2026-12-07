@@ -83,4 +83,23 @@ void main() {
     await show(withKnife(empty, cx: 150, cy: 100), 40);
     expect(watcher.knifeStep.value, KnifeCalibrationStep.placeKnife);
   });
+
+  test('a kept calibration is used at once: done, and the slim knife is stuck', () async {
+    await show(empty, 10);
+    watcher.startKnifeCalibration();
+    await show(empty, 15);
+    await show(knifeIn, 40);
+    await show(empty, 40);
+    final kept = watcher.knifeCalibrations!;
+    watcher.dispose();
+
+    camera = PushCamera();
+    watcher = ThrowWatcher(camera, calibration, interval: Duration.zero)..start();
+    watcher.events.listen((e) => reported.add(e.outcome.kind));
+    watcher.useKnifeCalibrations(kept);
+    expect(watcher.knifeStep.value, KnifeCalibrationStep.done);
+    await show(empty, 25);
+    await show(withKnife(empty, cx: 100, cy: 60), 40);
+    expect(reported, contains(ThrowOutcomeKind.stuck));
+  });
 }
