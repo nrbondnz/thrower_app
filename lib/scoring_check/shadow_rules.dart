@@ -540,6 +540,10 @@ const leanFar = 0.0;
 const contactSkipsShadow = true;
 const smoothFactor = 1.6;
 
+/// Round 6: a slanted knife's entry is where its line meets its shadow's line
+/// (false: round 5's rule, for the harness to compare against).
+var useLineMeeting = true;
+
 class Ends {
   Ends(this.a, this.b, this.length, this.axis);
   final Point2 a, b; // the two ends' centres (a: low end along axis)
@@ -661,6 +665,18 @@ Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal,
   out['F'] = againstLean(kp);
   final e = endsOf(kp, w);
   final straightLen = leanLength * (straight ?? straightFactor) + 3;
+  // Round 6: the knife and its cast shadow are both pictures of lines through
+  // the cut, so where the two lines meet is the entry, even when the thin
+  // blade tip and the shadow's thin start near the cut are lost (taken for
+  // shadow, or too faint to count). Only for a slanted knife: a straight one's
+  // short picture gives a poor line.
+  if (useLineMeeting && e != null && e.length > straightLen) {
+    final meet = lineMeeting(kp, shadow, w, l.ringPx);
+    if (meet != null) {
+      out['G'] = out['H'] = meet;
+      return out;
+    }
+  }
   if (e == null || e.length <= straightLen) {
     out['G'] = out['H'] = out['F'];
     return out;
@@ -843,4 +859,51 @@ double noiseLevel(Frame before, Frame calib, TargetCalibration cal, Point2 bull)
 bool isFaint(Frame before, Frame after, int i) {
   final q = ratio(before, after, i);
   return q.every((v) => (v - 1).abs() <= faintBand);
+}
+
+
+/// A line through a pixel set: its centre, unit direction and extent along it
+/// (2nd to 98th percentile), or null when too few pixels.
+({Point2 c, Point2 d, double t0, double t1})? fitLine(Iterable<int> pixels, int w) {
+  final list = pixels.toList();
+  if (list.length < 6) return null;
+  var sx = 0.0, sy = 0.0;
+  for (final i in list) {
+    sx += px(i, w);
+    sy += py(i, w);
+  }
+  final cx = sx / list.length, cy = sy / list.length;
+  var xx = 0.0, xy = 0.0, yy = 0.0;
+  for (final i in list) {
+    final dx = px(i, w) - cx, dy = py(i, w) - cy;
+    xx += dx * dx;
+    xy += dx * dy;
+    yy += dy * dy;
+  }
+  final ang = 0.5 * math.atan2(2 * xy, xx - yy);
+  final d = Point2(math.cos(ang), math.sin(ang));
+  final ts = [for (final i in list) (px(i, w) - cx) * d.x + (py(i, w) - cy) * d.y]..sort();
+  return (c: Point2(cx, cy), d: d, t0: ts[(ts.length * 0.02).floor()], t1: ts[(ts.length * 0.98).floor()]);
+}
+
+/// Where the knife's line meets its shadow's line, when that point is at an
+/// end of both (the cut is where the knife and its shadow both start), the
+/// lines cross at [minAngleDeg] or more (15 cost black knives in low sun), and each is long enough to trust.
+Point2? lineMeeting(List<int> knife, Set<int> shadow, int w, double ringPx, {double minAngleDeg = 25}) {
+  final gap = math.max(3.0, ringPx * 0.3);
+  final sh = cleanKnife(shadow, w, gap);
+  final k = fitLine(knife, w), s = fitLine(sh, w);
+  if (k == null || s == null) return null;
+  if (k.t1 - k.t0 < 4 || s.t1 - s.t0 < ringPx * 0.4) return null;
+  final cross = k.d.x * s.d.y - k.d.y * s.d.x;
+  if (cross.abs() < math.sin(minAngleDeg * math.pi / 180)) return null;
+  // k.c + a k.d = s.c + b s.d
+  final dx = s.c.x - k.c.x, dy = s.c.y - k.c.y;
+  final a = (dx * s.d.y - dy * s.d.x) / cross, b = (dx * k.d.y - dy * k.d.x) / cross;
+  bool atEnd(double t, double t0, double t1) {
+    final len = t1 - t0, slack = math.max(gap, len * 0.25);
+    return (t >= t0 - gap && t <= t0 + slack) || (t <= t1 + gap && t >= t1 - slack);
+  }
+  if (!atEnd(a, k.t0, k.t1) || !atEnd(b, s.t0, s.t1)) return null;
+  return Point2(k.c.x + a * k.d.x, k.c.y + a * k.d.y);
 }

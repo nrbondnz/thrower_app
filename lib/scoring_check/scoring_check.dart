@@ -120,10 +120,20 @@ String knifeName(String k) => const {'steel': 'Steel', 'cord': 'Paracord', 'blac
 /// Learns from the set's empty board ([before]) and calibration knife ([calib]) pictures.
 SetState learnSet(CheckSet s, Uint8List before, Uint8List calib) {
   final cal = calibrationOf(s.board, s.width, s.height);
-  final bull = s.bull;
-  final b = decodeFrame(before), c = decodeFrame(calib);
+  final b = decodeFrame(before);
+  final (l, summary) = learnFrames(s.board, s.width, s.height, s.appScale, b, decodeFrame(calib),
+      knife: s.knife, sun: s.sun, framing: s.framing);
+  return SetState._(s, cal, s.bull, b, l, summary);
+}
+
+/// What the calibration knife teaches round 5's rule, from decoded frames.
+(Learned2, String) learnFrames(Map<String, dynamic> board, int width, int height, double appScale, Frame b, Frame c,
+    {String knife = '', String sun = '', String framing = ''}) {
+  final cal = calibrationOf(board, width, height);
+  final bl = board['bull'] as List;
+  final bull = Point2((bl[0] as num).toDouble(), (bl[1] as num).toDouble());
   final l = learn2(b, c, cal, bull);
-  final g = fitBoard(cal, bull, s.width, s.height, s.appScale * 320, assumedFovDeg);
+  final g = fitBoard(cal, bull, width, height, appScale * 320, assumedFovDeg);
   l.geom = g;
   l.geomOut = nominalOut;
   final (bd, bl1) = g.leanAt(bull, 1);
@@ -135,9 +145,9 @@ SetState learnSet(CheckSet s, Uint8List before, Uint8List calib) {
   final lean = agree
       ? 'lean from the board, length from the knife (${diff.round()}° apart)'
       : 'lean from the board only (the knife read ${diff.round()}° off)';
-  final summary = 'Calibration knife: learned from the ${knifeName(s.knife).toLowerCase()} knife in the bull '
-      '(${s.sun}, ${s.framing} board): $shadow; $lean.';
-  return SetState._(s, cal, bull, b, l, summary);
+  final summary = 'Calibration knife: learned from the ${knifeName(knife).toLowerCase()} knife in the bull '
+      '($sun, $framing board): $shadow; $lean.';
+  return (l, summary);
 }
 
 /// Scores one throw's picture with both rules.
