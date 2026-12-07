@@ -34,6 +34,9 @@ The results and findings are in `report.html` (open it in a browser); `FINDINGS.
 
 `FORMAT.md` is the only thing the two sides share.
 
+Also: `quickdraw.py` and `quickdraw_report.py`, the Quick draw scenes for the app's Simulation
+mode (below).
+
 ## Run it
 
 From the worktree root (needs Python 3 with numpy and Pillow; Flutter for the app side):
@@ -51,6 +54,31 @@ Scenes: `day_3m_red`, `day_3m_reference`, `day_4m_reference`, `overcast_4m_marks
 
 `SIM_RINGS=key` gives the app the answer key's true rings instead of a tap on the bull
 (`app_results_key_rings.json`), to separate a ring-finder error from a detection one.
+
+## Quick draw scenes for Simulation mode (2026-12-07)
+
+`quickdraw.py` renders the scenes the app bundles for Simulation mode (story
+`story-checkpoint-simulation-mode`, Task 3, on `main`): Clear winner, Same frame and Bounce-out,
+each at 4 sun positions (morning, midday, afternoon, overcast), on Mark's setup (his stencilled
+boards 3.5 m from the line, the phone between the throwers, upright). Each scene and sun is in
+parts the app plays on cue: `still`, `knife_in`, `knife_held`, `knife_out`, `throwing` (frame 0
+is go), `end`, with a `scene.json` answer key, plus an `index.json`. The contract is `main`'s
+`docs/thrower/stories/simulation-mode/Scene Format.md`; `FORMAT.md` → Quick draw scenes restates
+it and says what is rendered and why (540 × 960, 30 fps, ~39 MB in all).
+
+From the worktree root, with the main repo next to it (`../thrower_app`):
+
+```
+python prototype/simulator/quickdraw.py --out ../thrower_app/assets/simulation        # ~3 min on 6 cores
+python prototype/simulator/quickdraw_report.py --assets ../thrower_app/assets/simulation
+```
+
+The second checks the answer keys against the frames (each knife reaches its board on the frame
+the key says; the winner; the calibration knives; no jump where parts join) and writes
+`out/quickdraw/report.html`: an animation of each scene and sun as the app plays it, contact
+sheets of every part with the key's board ellipses drawn on, and close-ups of the knives'
+arrival. It exits 1 if a check fails. Without `--out` / `--assets` both use
+`out/quickdraw/assets`; `--only clear-winner/morning` renders one folder.
 
 ## Assumptions (not settled with Nigel)
 

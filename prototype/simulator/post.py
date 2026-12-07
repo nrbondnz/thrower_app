@@ -45,14 +45,21 @@ def finish(linear, scale, gain, rng, quality=85) -> bytes:
 
 def pack(path, width, height, fps, jpeg_files):
     """Writes a `.tfrm` from JPEG files on disk (in frame order)."""
-    sizes = [os.path.getsize(f) for f in jpeg_files]
+    jpegs = []
+    for f in jpeg_files:
+        with open(f, "rb") as inp:
+            jpegs.append(inp.read())
+    pack_jpegs(path, width, height, fps, jpegs)
+
+
+def pack_jpegs(path, width, height, fps, jpegs):
+    """Writes a `.tfrm` from JPEG bytes (in frame order)."""
     offsets = [0]
-    for s in sizes:
-        offsets.append(offsets[-1] + s)
+    for j in jpegs:
+        offsets.append(offsets[-1] + len(j))
     with open(path, "wb") as out:
         out.write(b"TFRM")
-        out.write(struct.pack("<HHHHI", 1, width, height, fps, len(jpeg_files)))
+        out.write(struct.pack("<HHHHI", 1, width, height, fps, len(jpegs)))
         out.write(struct.pack(f"<{len(offsets)}I", *offsets))
-        for f in jpeg_files:
-            with open(f, "rb") as inp:
-                out.write(inp.read())
+        for j in jpegs:
+            out.write(j)
