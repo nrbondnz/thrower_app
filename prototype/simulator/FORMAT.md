@@ -122,3 +122,30 @@ those frames; the calibration knives in the bulls in `knife_held` and gone after
 and every seam no bigger than the grain between two frames of a loop. It writes
 `out/quickdraw/report.html` (contact sheets, an animation per scene and sun, close-ups of the
 knives' arrival, the checks).
+
+## Play round scenes for Simulation mode (2026-12-07)
+
+`play.py` writes round scenes into the same folder (contract: `main`'s Scene Format.md → Round
+scenes). Restated:
+
+- `index.json` entries gain `kind`: `quickDraw` (missing means this), `solo`, `turns`,
+  `twoBoards`. Scene ids `solo`, `turns`, `two-boards`; the same four suns.
+- Parts: `still`, `knife_in`, `knife_held`, `knife_out` (one calibration knife per board),
+  `round_1.tfrm` .. `round_N.tfrm`, `end` (loops). No `throwing`. Each round starts and ends on
+  the empty board. `turns`: Player 1's three knives, collected, then Player 2's, in one part.
+- Cue `play`: from `still`, `round_1` at once, then `still` loops for the app's round gap, then
+  `round_2`, .. the last, then `end` loops; `reset` goes back to `still` and round 1.
+- `scene.json` (version 1): `id`, `kind`, `sun`, `fps`, `width`, `height`, `players`,
+  `throwsPerRound`, `boards` (as Quick draw), `calibration` (plus `board`), and `rounds`: `round`,
+  `part`, `frames`, `throws` in arrival order (`player`, `board`, `atMs` from the part's first
+  frame to the first frame the knife is in, or hits for a bounce-out; `stuck`, `score`, `entry`,
+  `knife`), `collections` (`player`, `board`, `startedAtMs`, `lastKnifeOutAtMs`, `collectedAtMs`:
+  from then on the board is empty and the collector out of view), and `collectedAtMs` (the last).
+
+What is rendered: 15 fps; one board 320 x 320 (the phone at the line 0.7 m left of the board's
+centre line, 1.6 m across at the board, ring 1 ~144 px); two boards 540 x 540 (Quick draw's camera,
+its middle band); JPEG q18; loops 6 frames. Knives ~1.5 s apart, a slim one in straight every
+round, one bounce-out (round 2), laid out so no handle or shadow falls on another knife's cut in
+any sun. Collectors step in beside their board from out of view (not down the lane from the line:
+cheaper in frames), pull each knife (~0.5 s each) and step out (~2.3 s in all). 40.8 MB for 12
+folders.

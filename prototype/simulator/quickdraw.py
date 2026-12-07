@@ -536,9 +536,17 @@ def dumps(obj):
 
 
 def write_index(out_root):
+    """index.json: these scenes (kind quickDraw) first, then any other kind already listed
+    (play.py's round scenes), kept as they are."""
+    path = os.path.join(out_root, "index.json")
+    others = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            others = [s for s in json.load(f)["scenes"] if s.get("kind", "quickDraw") != "quickDraw"]
     index = {"version": 1, "scenes": [
-        {"id": s["id"], "name": s["name"], "description": s["description"], "suns": SUN_ORDER} for s in SCENES]}
-    with open(os.path.join(out_root, "index.json"), "w", encoding="utf-8") as f:
+        {"id": s["id"], "kind": "quickDraw", "name": s["name"], "description": s["description"], "suns": SUN_ORDER}
+        for s in SCENES] + others}
+    with open(path, "w", encoding="utf-8") as f:
         f.write(dumps(index))
 
 

@@ -282,6 +282,8 @@ def main():
     all_ok = True
     scene_sizes = []
     first_key = None
+    # Only the Quick draw scenes (play_report.py checks the round scenes).
+    index["scenes"] = [s for s in index["scenes"] if s.get("kind", "quickDraw") == "quickDraw"]
     for s in index["scenes"]:
         rows = []
         size = 0
@@ -318,6 +320,7 @@ def main():
         scene_sizes.append((s["name"], size))
         body.append(f"<h2>{html.escape(s['name'])}</h2><p>{html.escape(s['description'])}</p>" + "".join(rows))
     k = first_key
+    total = sum(b for _, b in scene_sizes)  # the Quick draw scenes only
     sizes = "".join(f"<li>{html.escape(n)}: {b / 1e6:.1f} MB (4 suns)</li>" for n, b in scene_sizes)
     page = f"""<!DOCTYPE html><html><head><meta charset=utf-8><title>Quick draw scenes: check</title>
 <style>body{{font:14px system-ui,sans-serif;margin:20px;max-width:1500px}} .ok{{color:#167a2c}} .bad{{color:#b00020;font-weight:bold}}

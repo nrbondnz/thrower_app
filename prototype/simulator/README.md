@@ -80,6 +80,31 @@ sheets of every part with the key's board ellipses drawn on, and close-ups of th
 arrival. It exits 1 if a check fails. Without `--out` / `--assets` both use
 `out/quickdraw/assets`; `--only clear-winner/morning` renders one folder.
 
+## Play round scenes for Simulation mode (2026-12-07)
+
+`play.py` renders the Play scenes (story Task 7): `solo` (one board, one player), `turns` (one
+board, two players taking turns: Player 1's three knives, collected, then Player 2's, as the
+app's shared-target Play) and `two-boards` (two boards, two players at once), each at the 4 suns.
+Parts: `still`, `knife_in`, `knife_held`, `knife_out`, `round_1` .. `round_3` (the round's knives
+one at a time, then each thrower steps in, collects and steps out, ending on the empty board),
+`end`; the app plays the rounds on the new `play` cue. `scene.json` gains `kind` and `rounds`;
+`index.json` gains `kind` per scene. The contract is `main`'s Scene Format.md → Round scenes;
+`FORMAT.md` → Play round scenes restates it. 15 fps (Play's watcher looks every 60 ms), one board
+320 x 320 from beside the lane, two boards 540 x 540 (Quick draw's camera, the middle band),
+JPEG q18: 40.8 MB for the 12 folders.
+
+```
+python prototype/simulator/play.py --out ../thrower_app/assets/simulation          # ~2 min on 6 cores
+python prototype/simulator/play_report.py --assets ../thrower_app/assets/simulation
+```
+
+The report checks every part's size and rate, every seam (including each round to `still` and
+`end` back to `still`), the calibration knives, each knife's arrival frame against `atMs` (a
+stuck knife's change at its cut lasts; a bounce appears at once), stuck knives still in and
+bounced ones gone when the collector steps in, each collection leaving the board empty from
+`collectedAtMs`, the turn order, and writes `out/play/report.html`. Both writers keep the other's
+entries in `index.json`; `quickdraw_report.py` now checks only `quickDraw` scenes.
+
 ## Assumptions (not settled with Nigel)
 
 The fidelity-check questions (twins of real scenes, what to compare, tolerances) were asked but
