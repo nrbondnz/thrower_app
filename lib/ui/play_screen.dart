@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../camera/recorded_camera.dart';
 import '../camera/target_camera.dart';
+import '../game/answer_key.dart';
+import '../game/session_cues.dart';
 import '../game/throw_watcher.dart';
 import '../providers.dart';
 import '../scoring/game_session.dart';
@@ -52,7 +54,26 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
   // calibration knife is done: story-checkpoint-calibration-knife.
   var _lightLetsDetect = false;
   var _knifeReady = false;
-  void _updateHeld() => _watcher?.held = !(_lightLetsDetect && _knifeReady);
+
+  /// The watcher is held (no throws counted yet).
+  var _held = true;
+  void _updateHeld() {
+    final watcher = _watcher;
+    if (watcher == null) return;
+    final held = !(_lightLetsDetect && _knifeReady);
+    final released = _held && !held;
+    watcher.held = _held = held;
+    // Throwing may start: a simulated scene's throwers start their rounds
+    // (simulation-mode story, Task 7).
+    if (released) ref.read(sessionCuesProvider).publish(SessionCue.play);
+  }
+
+  /// A new session: back to empty boards, and if throwing is allowed, it
+  /// starts again (a simulated scene from its first round).
+  void _cueNewSession() {
+    final cues = ref.read(sessionCuesProvider)..publish(SessionCue.reset);
+    if (_watcher != null && !_held) cues.publish(SessionCue.play);
+  }
 
   void _ensureWatcher(TargetCamera camera, TargetCalibration calibration) {
     if (identical(camera, _camera) && identical(calibration, _calibration)) return;
@@ -60,6 +81,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
     _camera = camera;
     _calibration = calibration;
     _lightLetsDetect = _knifeReady = false;
+    _held = true;
     // Held until the light check passes (LightCheck releases it).
     _watcher = ThrowWatcher(camera, calibration)
       ..held = true
@@ -100,6 +122,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
 
   void _newGame() {
     ref.read(gameProvider.notifier).newGame();
+    _cueNewSession();
     setState(() {
       _marks.clear();
       _message = null;
@@ -256,6 +279,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
                       light: watcher.light,
                       boards: 1,
                       keeper: ref.read(knifeCalibrationKeeperProvider),
+                      cues: ref.read(sessionCuesProvider),
                       boardsKey: [watcher.calibration],
                       atSessionBreak: match.isEmpty || match.isOver,
                       atRoundBreak: match.isEmpty || match.isOver || match.nextThrowStartsRound(),
@@ -318,6 +342,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
                     for (var p = 0; p < match.players.length; p++)
                       ScoreCorrections(host: this, player: p, board: 0, label: rowLabel(match, p)),
                   ],
+                  AnswerKeyLines(match: match),
                 ],
                       ),
                     ),
@@ -354,6 +379,43 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// In Simulation (simulation-mode story, Task 7): each round Play has
+/// completed against the scene's answer key, a line each with a tick or a
+/// cross ([roundCheckText]). Nothing on a real camera or a recording.
+class AnswerKeyLines extends ConsumerWidget {
+  const AnswerKeyLines({super.key, required this.match});
+
+  final Match match;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final key = ref.watch(playAnswerKeyProvider);
+    if (key == null) return const SizedBox.shrink();
+    final knives = [
+      for (final g in match.players)
+        [
+          for (final r in g.rounds) [for (final t in r.throws) t.score],
+        ],
+    ];
+    final checks = checkRounds(key, knives);
+    if (checks.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        children: [
+          for (final c in checks)
+            Text(
+              roundCheckText(c, match.nameOf),
+              key: Key('playAnswerKey-${c.round}'),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: c.matches ? Colors.lightGreenAccent : Colors.orangeAccent),
+            ),
+        ],
       ),
     );
   }

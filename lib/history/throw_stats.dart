@@ -4,7 +4,8 @@ import 'game_record.dart';
 /// The stats over the sessions kept on the phone (app-design story, Nigel
 /// 2026-10-23: "the total, best, 5s, hit rate and average per knife"), as
 /// docs/thrower/AppDesign/History and Stats.md describes. Every thrower's
-/// knives count together; sessions played on a Live test recording don't
+/// knives count together; sessions played on a Live test recording, in
+/// Simulation, or made as test sessions don't
 /// count.
 class ThrowStats {
   const ThrowStats({
@@ -24,8 +25,9 @@ class ThrowStats {
     int? bestRanked, bestRound;
     int? better(int? best, int x) => best == null || x > best ? x : best;
     for (final g in games) {
-      // Test sessions (Setup → Tools) aren't real throwing.
-      if (g.liveTest || g.test) continue;
+      // Test sessions (Setup → Tools), Live test and Simulation aren't real
+      // throwing.
+      if (g.practice) continue;
       sessions++;
       for (final rounds in g.players) {
         for (final r in rounds) {
@@ -55,7 +57,7 @@ class ThrowStats {
     );
   }
 
-  /// Sessions kept (not Live test).
+  /// Sessions kept (not Live test, Simulation or test sessions).
   final int sessions;
 
   /// Of those, the ones with each knife kept (from 2026-10-23): the

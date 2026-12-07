@@ -287,7 +287,8 @@ String whenText(DateTime at) =>
     '${at.day} ${_months[at.month - 1]}, ${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
 
 /// "2 players, 1 target · 5 rounds" ("2 of 5 rounds" if finished early),
-/// with "Live test: Target 1" for a game played on a recording. Precision
+/// with "Live test: Target 1" for a game played on a recording, or
+/// "Simulation: Play: one player · morning" for one in Simulation. Precision
 /// and Three targets lead with the game ("Precision · 2 players, taking
 /// turns · 7 rounds").
 String howText(GameRecord game) => [
@@ -300,6 +301,7 @@ String howText(GameRecord game) => [
       },
       game.finishedEarly ? '${_played(game)} of ${game.rounds} rounds' : '${game.rounds} rounds',
       if (game.recording case final name?) 'Live test: $name',
+      if (game.simulation case final scene?) 'Simulation: $scene',
     ].join(' · ');
 
 /// "Round 2", or for Precision with its distance, "Round 2 (5 m)".

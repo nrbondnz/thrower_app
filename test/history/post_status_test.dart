@@ -27,8 +27,8 @@ Match played(GameType type, {int rounds = 5, int knives = 3, Match Function(Matc
   return change == null ? m : change(m);
 }
 
-GameRecord kept(Match m, {DateTime? at, String? recording}) =>
-    GameRecord.fromMatch(m, at: at ?? now.subtract(const Duration(hours: 1)), recording: recording);
+GameRecord kept(Match m, {DateTime? at, String? recording, String? simulation}) => GameRecord.fromMatch(m,
+    at: at ?? now.subtract(const Duration(hours: 1)), recording: recording, simulation: simulation);
 
 void main() {
   group('the status of a kept session', () {
@@ -69,6 +69,11 @@ void main() {
         'on a Live test recording',
         kept(played(GameType.ranked), recording: 'Target 1'),
         const PostStatus(PostState.cannotPost, NotPostable.liveTest),
+      ),
+      (
+        'in Simulation',
+        kept(played(GameType.scoring, rounds: 5), simulation: 'Play: one player · morning'),
+        const PostStatus(PostState.cannotPost, NotPostable.simulation),
       ),
       (
         'on the score pad',

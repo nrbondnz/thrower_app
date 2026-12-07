@@ -348,4 +348,24 @@ void main() {
     ].join(' ');
     expect(text, contains('Setup, then Live test, then Quick draw, plays a recording of a real duel.'));
   });
+
+  // Simulation-mode story, Task 7: only a build with the simulated scenes
+  // mentions Simulation.
+  test('Simulation is explained only in a test build with the scenes', () {
+    List<String> headings({required bool simulation}) => [
+          for (final s in instructionSections(const GameSession(), TargetModel.katta(),
+              testTools: true, simulation: simulation))
+            s.heading,
+        ];
+    expect(headings(simulation: false), isNot(contains('Simulation (test builds)')));
+    expect(headings(simulation: true), contains('Simulation (test builds)'));
+    final text = [
+      for (final s in instructionSections(const GameSession(), TargetModel.katta(), simulation: true))
+        if (s.heading == 'Simulation (test builds)') ...s.points,
+    ].join(' ');
+    expect(text, contains('Setup, then Camera, then Simulation'));
+    expect(text, contains('with a tick if the app scored it the same, or a cross'));
+    expect(text, contains('marked Simulation in History'));
+    expect(text, contains('no one goes to a board'));
+  });
 }

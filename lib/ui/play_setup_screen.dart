@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../camera/simulated_scene.dart';
 import '../providers.dart';
 import '../scoring/game_type.dart';
 import '../scoring/match.dart';
 import 'play_screen.dart';
 import 'score_pad_screen.dart';
+import 'simulation_scene_picker.dart';
 import 'two_target_play_screen.dart';
 
 /// The screen after Home → Play (and Live test → Play): **how many players**,
@@ -34,10 +36,14 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
   /// score is not the thrower's).
   late final _onRecording = ref.read(recordingChoiceProvider) != null;
 
+  /// Play's camera shows a simulated scene (Simulation, no recording): nor
+  /// is Ranked offered.
+  late final _simulated = !_onRecording && ref.read(simulationOnProvider);
+
   /// The game types offered here.
   late final _types = [
     for (final t in GameType.values)
-      if (!(_onRecording && t == GameType.ranked)) t,
+      if (!((_onRecording || _simulated) && t == GameType.ranked)) t,
   ];
 
   late var _type = _types.contains(ref.read(gameTypeProvider)) ? ref.read(gameTypeProvider) : GameType.scoring;
@@ -80,9 +86,28 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
           ? PlayMode.sharedTarget
           : PlayMode.twoTargets;
 
-  void _start() {
+  /// In Simulation (simulation-mode story, Task 7), Play's scenes for the
+  /// setup chosen come first (one player; two taking turns; two targets),
+  /// and the one chosen is what Play's camera plays; Back from the list
+  /// starts nothing. The score pad has no camera, so no list.
+  Future<void> _start() async {
     final mode = _mode;
     final type = _type;
+    if (_simulated && !type.handScored) {
+      final kind = switch (mode) {
+        PlayMode.solo => SimulationKind.solo,
+        PlayMode.sharedTarget => SimulationKind.turns,
+        PlayMode.twoTargets => SimulationKind.twoBoards,
+      };
+      final scene = await chooseSimulationScene(context, ref.read(simulationIndexProvider).value, kind,
+          intro: 'Simulated throwers in place of the camera, ${switch (mode) {
+            PlayMode.solo => 'one player on one board',
+            PlayMode.sharedTarget => 'two players taking turns on one board',
+            PlayMode.twoTargets => 'a player at each of two boards',
+          }}.');
+      if (scene == null || !mounted) return;
+      ref.read(simulationPlayProvider.notifier).choose(scene);
+    }
     ref.read(gameTypeProvider.notifier).choose(type);
     ref.read(playModeProvider.notifier).choose(mode);
     ref.read(gameLengthProvider.notifier).choose(_rounds);

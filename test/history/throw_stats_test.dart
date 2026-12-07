@@ -11,7 +11,8 @@ import 'package:thrower_app/scoring/target_model.dart';
 final at = DateTime(2026, 10, 23, 12);
 
 /// One thrower's session of [rounds] (each a list of knife scores), as kept.
-GameRecord session(List<List<int>> rounds, {GameType type = GameType.scoring, String? recording}) {
+GameRecord session(List<List<int>> rounds,
+    {GameType type = GameType.scoring, String? recording, String? simulation}) {
   var m = Match(
     PlayMode.solo,
     rules: GameSession(maxRounds: rounds.length),
@@ -23,7 +24,7 @@ GameRecord session(List<List<int>> rounds, {GameType type = GameType.scoring, St
     }
     m = m.boardVisited();
   }
-  return GameRecord.fromMatch(m, at: at, recording: recording);
+  return GameRecord.fromMatch(m, at: at, recording: recording, simulation: simulation);
 }
 
 /// [g] as kept before 2026-10-23: round totals only.
@@ -125,6 +126,16 @@ void main() {
         session([
           [5, 5, 5],
         ], recording: 'Test'),
+      ]);
+      expect((s.sessions, s.fives), (1, 2));
+    });
+
+    test("Simulation sessions don't count (simulation-mode story, Task 7)", () {
+      final s = ThrowStats.of([
+        a,
+        session([
+          [5, 5, 5],
+        ], simulation: 'Play: one player · morning'),
       ]);
       expect((s.sessions, s.fives), (1, 2));
     });

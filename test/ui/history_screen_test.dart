@@ -13,7 +13,7 @@ import '../history/throw_stats_test.dart' show session;
 
 /// Game-history story, Task 3: Home → History.
 GameRecord game(DateTime at, PlayMode mode, List<List<int>> players,
-        {String? recording, List<String?> names = const []}) =>
+        {String? recording, String? simulation, List<String?> names = const []}) =>
     GameRecord(
       id: '${at.microsecondsSinceEpoch}',
       finishedAt: at,
@@ -22,6 +22,7 @@ GameRecord game(DateTime at, PlayMode mode, List<List<int>> players,
       players: players,
       names: names,
       recording: recording,
+      simulation: simulation,
     );
 
 extension on GameRecord {
@@ -72,6 +73,12 @@ void main() {
           [5, 5, 5]
         ], recording: 'Target 1'),
         '1 player · 3 rounds · Live test: Target 1 · Total 15'
+      ),
+      (
+        game(DateTime(2026), PlayMode.solo, [
+          [5, 5, 5]
+        ], simulation: 'Play: one player · morning'),
+        '1 player · 3 rounds · Simulation: Play: one player · morning · Total 15'
       ),
       // Finish game (2026-10-17): fewer rounds than planned; two players
       // judged on equal rounds.

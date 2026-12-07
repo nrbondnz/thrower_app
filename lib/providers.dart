@@ -63,9 +63,22 @@ final recordingChoiceProvider = NotifierProvider<RecordingChoiceNotifier, Record
 ///
 /// Never retried automatically: on Android a retry after "Don't allow" would
 /// show the permission prompt again. The user retries from the error view.
+///
+/// In Simulation ([simulationOnProvider]) and with no Live test recording
+/// chosen, Play's chosen round scene in its sun ([simulationPlayProvider])
+/// instead, following the session's cues ([sessionCuesProvider]), as the
+/// live Quick draw's camera does (simulation-mode story, Task 7).
 final cameraProvider = FutureProvider.autoDispose<TargetCamera>(
   (ref) async {
     final recording = ref.watch(recordingChoiceProvider);
+    final play = recording == null ? ref.watch(simulationPlayProvider) : null;
+    if (play != null) {
+      final camera = await SimulatedCamera.load(play.info, play.sun,
+          read: ref.read(simulationFilesProvider), decoder: ref.read(simulationDecoderProvider));
+      ref.onDispose(camera.dispose);
+      ref.onDispose(followCues(ref.read(sessionCuesProvider), camera).cancel);
+      return camera;
+    }
     final TargetCamera camera = recording == null ? await LiveCamera.open() : await RecordedCamera.load(recording);
     ref.onDispose(camera.dispose);
     final zoom = ref.read(calibrationProvider)?.zoom ?? 1;
@@ -133,6 +146,7 @@ class PlayTargetsNotifier extends QuickDrawTargetsNotifier {
   @override
   QuickDrawTargets build() {
     ref.watch(recordingChoiceProvider);
+    ref.watch(simulationPlayProvider);
     return const QuickDrawTargets();
   }
 }
@@ -207,6 +221,13 @@ final quickDrawAnswerKeyProvider = Provider.autoDispose<SimulatedScene?>((ref) {
   return camera is SimulatedCamera ? camera.scene : null;
 });
 
+/// The answer key of the round scene Play is showing, or null on a real
+/// camera or a recording (simulation-mode story, Task 7).
+final playAnswerKeyProvider = Provider.autoDispose<SimulatedScene?>((ref) {
+  final camera = ref.watch(cameraProvider).value;
+  return camera is SimulatedCamera ? camera.scene : null;
+});
+
 /// Plays [camera]'s scene parts on the session's cues, until cancelled.
 StreamSubscription<SessionCue> followCues(SessionCues cues, SimulatedCamera camera) => cues.cues.listen((cue) {
       switch (cue) {
@@ -275,6 +296,31 @@ class SimulationSceneNotifier extends Notifier<SimulationSceneInfo?> {
 final simulationSceneProvider =
     NotifierProvider<SimulationSceneNotifier, SimulationSceneInfo?>(SimulationSceneNotifier.new);
 
+/// The round scene Play shows in Simulation, and its sun.
+typedef SimulationPlay = ({SimulationSceneInfo info, String sun});
+
+/// The round scene Play plays in Simulation (simulation-mode story, Task 7):
+/// chosen from the list shown before Play opens (`openPlay`), each choice in
+/// the next sun position ([sunTurnsProvider]). Choosing starts the
+/// calibration and the game afresh (they watch this), so the sun stays the
+/// same through one calibration. Null when Simulation is off; before a
+/// choice (Setup → Calibrate), the first scene for one player.
+class SimulationPlayNotifier extends Notifier<SimulationPlay?> {
+  SimulationPlay? _chosen;
+
+  @override
+  SimulationPlay? build() {
+    if (!ref.watch(simulationOnProvider)) return null;
+    if (_chosen case final chosen?) return chosen;
+    final solo = ref.read(simulationIndexProvider).value?.scenes.where((s) => s.kind == SimulationKind.solo).firstOrNull;
+    return solo == null ? null : (info: solo, sun: solo.suns.first);
+  }
+
+  void choose(SimulationSceneInfo scene) => state = _chosen = (info: scene, sun: ref.read(sunTurnsProvider).take(scene.suns));
+}
+
+final simulationPlayProvider = NotifierProvider<SimulationPlayNotifier, SimulationPlay?>(SimulationPlayNotifier.new);
+
 /// The sun positions, taken in turn: each simulated camera opened gets the
 /// next. Quick draw's boards are found and locked afresh each time it opens,
 /// so the sun stays the same through one calibration.
@@ -318,6 +364,7 @@ class CalibrationNotifier extends Notifier<CalibrationState?> {
   @override
   CalibrationState? build() {
     ref.watch(recordingChoiceProvider);
+    ref.watch(simulationPlayProvider);
     return null;
   }
 
@@ -519,6 +566,7 @@ class GameNotifier extends Notifier<Match> {
   @override
   Match build() {
     ref.watch(recordingChoiceProvider);
+    ref.watch(simulationPlayProvider);
     final mode = ref.watch(playModeProvider);
     final type = ref.watch(gameTypeProvider);
     final length = ref.watch(gameLengthProvider);
@@ -635,7 +683,12 @@ class GameNotifier extends Notifier<Match> {
     // A game scored by hand wasn't played on a recording, even if one is
     // chosen for Live test.
     final recording = state.type.handScored ? null : ref.read(recordingChoiceProvider)?.name;
-    final record = GameRecord.fromMatch(state, at: at, recording: recording, posted: _posted);
+    final simulation = state.type.handScored || recording != null ? null : ref.read(simulationPlayProvider);
+    final record = GameRecord.fromMatch(state,
+        at: at,
+        recording: recording,
+        simulation: simulation == null ? null : '${simulation.info.name} · ${simulation.sun}',
+        posted: _posted);
     // Each knife, not just the round totals: a 0 added to a round collected
     // early changes the knives (and the stats) but no total. Posting
     // changes the record, not the knives; and so does a score set by hand
@@ -696,10 +749,11 @@ class ScorePostNotifier extends Notifier<ScorePost> {
   }
 
   /// Whether the current game can be posted here: a [Match.postable] game,
-  /// not on a recording, on a phone with a leaderboard.
+  /// not on a recording or in Simulation, on a phone with a leaderboard.
   bool get canPost =>
       ref.read(leaderboardServiceProvider) != null &&
       ref.read(recordingChoiceProvider) == null &&
+      ref.read(simulationPlayProvider) == null &&
       ref.read(gameProvider).postable;
 
   /// Posts the game's total to [Leaderboard.ranked3m], signing in to Game

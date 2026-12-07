@@ -25,9 +25,10 @@ enum InstructionTarget { realBoard, paper }
 /// drift from the code; button names must match the screens.
 ///
 /// [testTools]: a test build, which has Live test (store-release hygiene,
-/// 2026-10-23); its recordings are mentioned only then.
+/// 2026-10-23); its recordings are mentioned only then. [simulation]: a
+/// test build with the simulated scenes (Setup → Camera → Simulation).
 List<InstructionSection> instructionSections(GameSession rules, TargetModel target,
-    {InstructionTarget kind = InstructionTarget.realBoard, bool testTools = false}) {
+    {InstructionTarget kind = InstructionTarget.realBoard, bool testTools = false, bool simulation = false}) {
   final paper = kind == InstructionTarget.paper;
   final ringScores = [for (final r in target.rings) '${r.score}'];
   final lineRing = switch (target.lineTouchRule) {
@@ -295,6 +296,17 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
             'both have finished. Leave the phone where it is; never move it closer to reach it.',
       ],
     ]),
+    // Simulation (story-checkpoint-simulation-mode, Task 7): test builds only.
+    if (simulation)
+      const InstructionSection('Simulation (test builds)', [
+        'Setup, then Camera, then Simulation: Quick draw and Play show simulated throwers on a list of scenes '
+            'instead of the camera, for trying a session with no board. Nothing is thrown for real.',
+        'Find and lock the boards on the screen as usual. The calibration knife and the throws are part of the '
+            'scene: no one goes to a board. '
+            'After each round of Play, the answer key says what the scene threw, with a tick if the app scored it the '
+            'same, or a cross.',
+        'Sessions played in Simulation are marked Simulation in History, left out of the stats, and never posted.',
+      ]),
     const InstructionSection('Reporting problems', [
       'Take a screenshot, then send it with TestFlight\'s Share Beta Feedback. Say what you expected and what happened.',
     ]),
@@ -318,7 +330,8 @@ class _InstructionsScreenState extends ConsumerState<InstructionsScreen> {
     final sections = instructionSections(ref.watch(gameProvider).players.first, ref.watch(targetModelProvider),
         kind: _kind,
         // The Live test recording is mentioned only where it is (the beta flavor).
-        testTools: ref.watch(testToolsProvider) && (ref.watch(liveRecordingsProvider).value ?? false));
+        testTools: ref.watch(testToolsProvider) && (ref.watch(liveRecordingsProvider).value ?? false),
+        simulation: ref.watch(testToolsProvider) && ref.watch(simulationIndexProvider).value != null);
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Instructions')),

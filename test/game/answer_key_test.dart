@@ -57,4 +57,78 @@ void main() {
     await show(null);
     expect(find.byKey(const Key('quickDrawAnswerKey')), findsNothing);
   });
+
+  group('Play rounds against a round scene (Task 7)', () {
+    final solo = scene('solo'); // rounds 3 5 2 | 4 0 1 | 4 3 2
+    final turns = scene('turns'); // round 1: P1 3 5 2, P2 4 3 1
+
+    test('a round that matches the key, a bounce-out as 0', () {
+      final checks = checkRounds(solo, [
+        [
+          [3, 5, 2],
+          [4, 0, 1],
+        ],
+      ]);
+      expect([for (final c in checks) c.matches], [true, true]);
+      expect(roundCheckText(checks.first, name), 'Answer key, round 1: 3 · 5 · 2 ✓');
+      expect(roundCheckText(checks.last, name), 'Answer key, round 2: 4 · 0 · 1 ✓');
+    });
+
+    test('a different score is a cross, with what Play scored', () {
+      final check = checkRounds(solo, [
+        [
+          [3, 4, 2],
+        ],
+      ]).single;
+      expect(check.matches, isFalse);
+      expect(roundCheckText(check, name), 'Answer key, round 1: 3 · 5 · 2 ✗ (scored 3 · 4 · 2)');
+    });
+
+    test('a round still being thrown is not checked yet', () {
+      expect(
+          checkRounds(solo, [
+            [
+              [3, 5, 2],
+              [4, 0],
+            ],
+          ]).length,
+          1);
+      expect(checkRounds(solo, [[]]), isEmpty);
+    });
+
+    test('rounds past the key\'s are not checked', () {
+      final four = [
+        for (var r = 0; r < 4; r++) [1, 1, 1],
+      ];
+      expect(checkRounds(solo, [four]).length, 3);
+    });
+
+    test('two players: each named, checked once both have thrown', () {
+      final p1Only = checkRounds(turns, [
+        [
+          [3, 5, 2],
+        ],
+        [],
+      ]);
+      expect(p1Only, isEmpty, reason: "Player 2's turn is still to come");
+      final check = checkRounds(turns, [
+        [
+          [3, 5, 2],
+        ],
+        [
+          [4, 3, 1],
+        ],
+      ]).single;
+      expect(roundCheckText(check, (p) => ['Ann', 'Bob'][p]), 'Answer key, round 1: Ann 3 · 5 · 2, Bob 4 · 3 · 1 ✓');
+    });
+
+    test('a missed knife (Play has fewer knives) is not a match', () {
+      final check = RoundCheck(round: 0, expected: const [
+        [3, 5, 2],
+      ], scored: const [
+        [3, 5],
+      ]);
+      expect(check.matches, isFalse);
+    });
+  });
 }

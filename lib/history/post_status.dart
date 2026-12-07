@@ -37,6 +37,7 @@ class PostStatus {
 /// Why sessions can't be posted, as History says it.
 abstract final class NotPostable {
   static const liveTest = 'played on a Live test recording';
+  static const simulation = 'played in Simulation';
   static const scorePad = 'scored on the score pad';
   static const twoThrowers = 'two throwers';
   static const notThisGame = 'only 3 m, 5 rounds of 3 can be posted';
@@ -60,6 +61,7 @@ PostStatus postStatusOf(GameRecord game, DateTime now, {bool testTools = false})
   String? why() {
     if (game.test && !testTools) return NotPostable.testSession;
     if (game.liveTest) return NotPostable.liveTest;
+    if (game.simulated) return NotPostable.simulation;
     if (game.type.handScored) return NotPostable.scorePad;
     if (game.players.length != 1) return NotPostable.twoThrowers;
     final ranked = game.type == GameType.ranked;

@@ -33,3 +33,59 @@ String answerKeyText(SimulatedScene scene, QuickDrawVerdict verdict, String Func
   ].join(' v ');
   return 'Answer key: $who ($times) ${matchesAnswerKey(scene, verdict) ? '✓' : '✗'}';
 }
+
+/// One round of Play compared with a round scene's answer key
+/// (story-checkpoint-simulation-mode, Task 7): each player's knives in the
+/// order thrown, a bounce-out as 0.
+class RoundCheck {
+  const RoundCheck({required this.round, required this.expected, required this.scored});
+
+  /// From 0.
+  final int round;
+
+  /// The answer key's scores, by player.
+  final List<List<int>> expected;
+
+  /// Play's scores, by player.
+  final List<List<int>> scored;
+
+  bool get matches => _key(expected) == _key(scored);
+
+  static String _key(List<List<int>> byPlayer) => [for (final s in byPlayer) s.join(',')].join('|');
+}
+
+/// Each round Play has completed (every player has thrown all the round's
+/// knives), compared with [scene]'s answer key, for the rounds the key has.
+/// [knives]: Play's scores, by player, then round, then knife (as
+/// `GameRecord.knives`). The key's players are matched to Play's by number
+/// (a two-board scene's player 0 is the left board, Play's Player 1).
+List<RoundCheck> checkRounds(SimulatedScene scene, List<List<List<int>>> knives) {
+  final checks = <RoundCheck>[];
+  for (final (r, round) in scene.rounds.indexed) {
+    final done =
+        knives.length == scene.players &&
+        knives.every((rounds) => rounds.length > r && rounds[r].length >= scene.throwsPerRound);
+    if (!done) break;
+    checks.add(
+      RoundCheck(
+        round: r,
+        expected: [
+          for (var p = 0; p < scene.players; p++) [for (final t in round.throwsOf(p)) t.stuck ? t.score : 0],
+        ],
+        scored: [for (final rounds in knives) rounds[r]],
+      ),
+    );
+  }
+  return checks;
+}
+
+/// "Answer key, round 1: 3 · 5 · 2 ✓"; with two players, each named
+/// ("Answer key, round 1: Ann 3 · 5 · 2, Bob 4 · 3 · 1 ✓"); after a ✗, what
+/// Play scored ("✗ (scored 3 · 4 · 2)").
+String roundCheckText(RoundCheck check, String Function(int player) name) {
+  String scores(List<List<int>> byPlayer) => byPlayer.length == 1
+      ? byPlayer.single.join(' · ')
+      : [for (final (p, s) in byPlayer.indexed) '${name(p)} ${s.join(' · ')}'].join(', ');
+  final head = 'Answer key, round ${check.round + 1}: ${scores(check.expected)}';
+  return check.matches ? '$head ✓' : '$head ✗ (scored ${scores(check.scored)})';
+}

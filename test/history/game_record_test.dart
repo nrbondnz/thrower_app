@@ -40,6 +40,16 @@ void main() {
     expect((r.liveTest, r.recording), (true, 'Target 1'));
   });
 
+  // Simulation-mode story, Task 7.
+  test('a Simulation session names its scene, survives JSON, and is not real throwing', () {
+    final r = GameRecord.fromMatch(finishedShared(), at: at, simulation: 'Play: one player · morning');
+    expect((r.simulated, r.liveTest, r.practice), (true, false, true));
+    final back = GameRecord.fromJson(jsonDecode(jsonEncode(r.toJson())));
+    expect(back.simulation, 'Play: one player · morning');
+    expect(back.markedPosted().simulation, 'Play: one player · morning');
+    expect(GameRecord.fromMatch(finishedShared(), at: at).toJson().containsKey('simulation'), isFalse);
+  });
+
   test('one player has no winner; equal totals are a draw', () {
     final solo = GameRecord(id: '1', finishedAt: at, mode: PlayMode.solo, rounds: 3, players: const [
       [5, 6, 7]

@@ -102,7 +102,7 @@ class SetupScreen extends ConsumerWidget {
             ),
             const Padding(
               padding: EdgeInsets.only(top: 6, left: 4),
-              child: Text('Simulation: Quick draw shows simulated throwers on two boards instead of the camera, '
+              child: Text('Simulation: Quick draw and Play show simulated throwers instead of the camera, '
                   'for trying a session with no board.'),
             ),
           ],

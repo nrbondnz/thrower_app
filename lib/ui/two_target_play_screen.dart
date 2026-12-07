@@ -7,6 +7,7 @@ import '../camera/recorded_camera.dart';
 import '../camera/target_camera.dart';
 import '../game/play_boards_watcher.dart';
 import '../game/quick_draw_targets.dart';
+import '../game/session_cues.dart';
 import '../game/throw_watcher.dart';
 import '../providers.dart';
 import '../scoring/game_type.dart';
@@ -63,7 +64,26 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
   // calibration knife is done: story-checkpoint-calibration-knife.
   var _lightLetsDetect = false;
   var _knifeReady = false;
-  void _updateHeld() => _watcher?.held = !(_lightLetsDetect && _knifeReady);
+
+  /// The watcher is held (no throws counted yet).
+  var _held = true;
+  void _updateHeld() {
+    final watcher = _watcher;
+    if (watcher == null) return;
+    final held = !(_lightLetsDetect && _knifeReady);
+    final released = _held && !held;
+    watcher.held = _held = held;
+    // Throwing may start: a simulated scene's throwers start their rounds
+    // (simulation-mode story, Task 7).
+    if (released) ref.read(sessionCuesProvider).publish(SessionCue.play);
+  }
+
+  /// A new session: back to empty boards, and if throwing is allowed, it
+  /// starts again (a simulated scene from its first round).
+  void _cueNewSession() {
+    final cues = ref.read(sessionCuesProvider)..publish(SessionCue.reset);
+    if (_watcher != null && !_held) cues.publish(SessionCue.play);
+  }
 
   @override
   void addBoard(TargetCalibration board) => ref.read(playTargetsProvider.notifier).add(board);
@@ -75,6 +95,7 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
     _watched = targets;
     // Held until the light check passes (LightCheck releases it).
     _lightLetsDetect = _knifeReady = false;
+    _held = true;
     _watcher = PlayBoardsWatcher(camera, targets.boards)
       ..start()
       ..held = true;
@@ -112,6 +133,7 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
 
   void _newGame() {
     ref.read(gameProvider.notifier).newGame();
+    _cueNewSession();
     setState(() {
       for (final m in _marks) {
         m.clear();
@@ -297,6 +319,7 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
                         light: watcher.light,
                         boards: targets.boards.length,
                         keeper: ref.read(knifeCalibrationKeeperProvider),
+                        cues: ref.read(sessionCuesProvider),
                         boardsKey: watcher.boards,
                         atSessionBreak: match.isEmpty || match.isOver,
                         atRoundBreak: match.isEmpty || match.isOver || [for (var b = 0; b < targets.boards.length; b++) match.nextThrowStartsRound(board: b)].every((s) => s),
@@ -323,6 +346,7 @@ class _TwoTargetPlayScreenState extends ConsumerState<TwoTargetPlayScreen> with 
                     const SizedBox(height: 8),
                     for (var p = 0; p < match.players.length; p++)
                       ScoreCorrections(host: this, player: p, board: p, label: rowLabel(match, p)),
+                    AnswerKeyLines(match: match),
                   ],
                 ],
                       ),

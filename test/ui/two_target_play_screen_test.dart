@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thrower_app/game/session_cues.dart';
+import 'package:thrower_app/ui/knife_calibration_panel.dart';
 import 'package:thrower_app/camera/recorded_camera.dart';
 import 'package:thrower_app/camera/target_camera.dart';
 import 'package:thrower_app/game/throw_watcher.dart';
@@ -114,6 +116,25 @@ void main() {
     expect(tester.widget<Text>(find.byKey(const Key('playerTitle1'))).data, 'Player 2: 0');
     expect(tester.widget<Text>(find.byKey(const Key('boardsState'))).data, 'Player 1: ready · Player 2: ready');
     expect(find.byKey(const Key('turnText')), findsNothing, reason: 'nothing to say while both are throwing');
+  });
+
+  // Simulation-mode story, Task 7.
+  testWidgets("the knife panel is given the session's cues, and Reset game publishes reset", (tester) async {
+    await pumpScreen(tester, const TwoTargetPlayScreen());
+    final heard = <SessionCue>[];
+    container.read(sessionCuesProvider).cues.listen(heard.add);
+    await chooseAndLock(tester);
+    final panel = tester.widget<KnifeCalibrationPanel>(find.byType(KnifeCalibrationPanel));
+    expect(panel.cues, same(container.read(sessionCuesProvider)));
+    container.read(gameProvider.notifier).addThrow(3);
+    await tester.pump();
+    await tester.tap(find.text('Reset game'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(heard, contains(SessionCue.reset));
   });
 
   testWidgets('the boards are kept when Play is left and opened again', (tester) async {

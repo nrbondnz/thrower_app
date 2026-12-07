@@ -106,7 +106,7 @@ class LastSessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final last = games?.where((g) => !g.liveTest && !g.test).firstOrNull;
+    final last = games?.where((g) => !g.practice).firstOrNull;
     return Card(
       key: const Key('homeLastSession'),
       clipBehavior: Clip.antiAlias,

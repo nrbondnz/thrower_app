@@ -16,6 +16,7 @@ class GameRecord {
     required this.players,
     this.names = const [],
     this.recording,
+    this.simulation,
     this.type = GameType.scoring,
     this.knives,
     this.changedByHand,
@@ -24,8 +25,9 @@ class GameRecord {
   });
 
   /// [match], finished at [at]; [recording] names the Live test recording it
-  /// was played on (null for the camera).
-  factory GameRecord.fromMatch(Match match, {required DateTime at, String? recording, bool posted = false}) =>
+  /// was played on, [simulation] the simulated scene (null for the camera).
+  factory GameRecord.fromMatch(Match match,
+          {required DateTime at, String? recording, String? simulation, bool posted = false}) =>
       GameRecord(
     id: '${at.microsecondsSinceEpoch}',
     finishedAt: at,
@@ -36,6 +38,7 @@ class GameRecord {
     ],
     names: match.names,
     recording: recording,
+    simulation: simulation,
     type: match.type,
     knives: [
       for (final g in match.players)
@@ -56,6 +59,7 @@ class GameRecord {
     players: players,
     names: names,
     recording: recording,
+    simulation: simulation,
     type: type,
     knives: knives,
     changedByHand: changedByHand,
@@ -85,6 +89,13 @@ class GameRecord {
   /// The Live test recording it was played on, or null for the camera.
   final String? recording;
 
+  /// The simulated scene and sun it was played on in Simulation
+  /// ("Play: one player · morning"; simulation-mode story, Task 7), or null
+  /// for the camera. Marked Simulation in History, left out of the stats and
+  /// Home, never posted. An extra field, so the format's [version] is
+  /// unchanged.
+  final String? simulation;
+
   /// Which game it was: Scoring for games kept before version 3.
   final GameType type;
 
@@ -110,6 +121,12 @@ class GameRecord {
   String nameOf(int player) => names.elementAtOrNull(player) ?? playerNumber(player);
 
   bool get liveTest => recording != null;
+
+  bool get simulated => simulation != null;
+
+  /// Not real throwing: played on a Live test recording, in Simulation, or a
+  /// test session. Left out of the stats and Home's last session.
+  bool get practice => liveTest || simulated || test;
 
   List<int> get totals => [for (final p in players) p.fold(0, (a, b) => a + b)];
 
@@ -143,6 +160,7 @@ class GameRecord {
     'players': players,
     if (names.any((n) => n != null)) 'names': names,
     if (recording != null) 'recording': recording,
+    'simulation': ?simulation,
     // Written only for the newer types, so a Scoring game stays as
     // version 2 wrote it.
     if (type != GameType.scoring) 'type': type.name,
@@ -217,6 +235,7 @@ class GameRecord {
       players: players,
       names: names,
       recording: json['recording'] is String ? json['recording'] as String : null,
+      simulation: json['simulation'] is String ? json['simulation'] as String : null,
       type: type,
     );
   }

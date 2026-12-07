@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thrower_app/game/session_cues.dart';
 import 'package:thrower_app/providers.dart';
 import 'package:thrower_app/scoring/game_session.dart';
 import 'package:thrower_app/scoring/match.dart';
@@ -103,6 +104,36 @@ void main() {
     await tester.tap(find.text('Reset'));
     await settle(tester);
     expect(gameText(tester), 'Game total: 0');
+  });
+
+  // Simulation-mode story, Task 7: a simulated scene goes back to its empty
+  // board for the new session.
+  Future<List<SessionCue>> pumpHearing(WidgetTester tester, int throws) async {
+    final cues = SessionCues();
+    final heard = <SessionCue>[];
+    cues.cues.listen(heard.add);
+    await pumpWithNavBar(tester, const PlayScreen(), overrides: [
+      calibrationProvider.overrideWith(LockedCalibration.new),
+      gameProvider.overrideWith(() => GameWith(throws)),
+      sessionCuesProvider.overrideWithValue(cues),
+    ]);
+    return heard;
+  }
+
+  testWidgets("Reset game tells the session's cues: reset", (tester) async {
+    final heard = await pumpHearing(tester, 2);
+    await tester.tap(find.text('Reset game'));
+    await settle(tester);
+    await tester.tap(find.text('Reset'));
+    await settle(tester);
+    expect(heard, [SessionCue.reset], reason: 'no play: throwing is not allowed yet (no watcher)');
+  });
+
+  testWidgets("New game tells the session's cues: reset", (tester) async {
+    final heard = await pumpHearing(tester, 27);
+    await tester.tap(find.widgetWithText(FilledButton, 'New game'));
+    await settle(tester);
+    expect(heard, [SessionCue.reset]);
   });
 
   testWidgets('no New game button while the game is on', (tester) async {

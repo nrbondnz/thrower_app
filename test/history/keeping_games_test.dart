@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thrower_app/camera/recorded_camera.dart';
+import 'package:thrower_app/camera/simulated_scene.dart';
 import 'package:thrower_app/history/game_history.dart';
 import 'package:thrower_app/providers.dart';
 import 'package:thrower_app/scoring/game_type.dart';
@@ -8,6 +11,7 @@ import 'package:thrower_app/scoring/match.dart';
 import 'package:thrower_app/vision/throw_classifier.dart';
 
 import '../game/game_notifier_test.dart' show calibration, event, stuckAt;
+import '../leaderboard/score_post_test.dart' show FakeLeaderboard;
 import 'memory_game_history.dart';
 
 /// Game-history story, Task 2: a game of Play is kept when it finishes,
@@ -159,6 +163,53 @@ void main() {
     throwBulls(9);
     await pumpEventQueue();
     expect(history.games.single.recording, 'Target 1');
+  });
+
+  // Simulation-mode story, Task 7.
+  test('a Simulation game is kept marked with its scene and sun, and is not postable at its end', () async {
+    final simulated = ProviderContainer(overrides: [
+      gameHistoryProvider.overrideWithValue(history),
+      clockProvider.overrideWithValue(() => now),
+      testToolsProvider.overrideWithValue(true),
+      simulationIndexProvider.overrideWith((ref) async => SimulationIndex.parse(
+          File('assets/simulation/index.json').readAsStringSync())),
+      leaderboardServiceProvider.overrideWithValue(FakeLeaderboard()),
+    ]);
+    addTearDown(simulated.dispose);
+    final index = await simulated.read(simulationIndexProvider.future);
+    simulated.read(cameraChoiceProvider.notifier).choose(CameraChoice.simulation);
+    simulated.read(simulationPlayProvider.notifier).choose(index!.scenes.firstWhere((s) => s.id == 'solo'));
+    simulated.read(gameLengthProvider.notifier).choose(5);
+    final g = simulated.read(gameProvider.notifier);
+    for (var i = 0; i < 15; i++) {
+      g.onEvent(stuckAt(500, 400, i), c);
+      if (i % 3 == 2) g.onEvent(event(ThrowOutcomeKind.boardVisit), c);
+    }
+    await pumpEventQueue();
+    expect(history.games.single.simulation, 'Play: one player · morning');
+    expect(simulated.read(gameProvider).postable, isTrue, reason: 'a normal 5 × 3 session…');
+    expect(simulated.read(scorePostProvider.notifier).canPost, isFalse, reason: '…but not in Simulation');
+  });
+
+  test('choosing a Simulation scene starts the calibration and the game afresh, in the next sun', () async {
+    final simulated = ProviderContainer(overrides: [
+      gameHistoryProvider.overrideWithValue(history),
+      testToolsProvider.overrideWithValue(true),
+      simulationIndexProvider.overrideWith((ref) async => SimulationIndex.parse(
+          File('assets/simulation/index.json').readAsStringSync())),
+    ]);
+    addTearDown(simulated.dispose);
+    final index = await simulated.read(simulationIndexProvider.future);
+    simulated.read(cameraChoiceProvider.notifier).choose(CameraChoice.simulation);
+    final solo = index!.scenes.firstWhere((s) => s.id == 'solo');
+    simulated.read(simulationPlayProvider.notifier).choose(solo);
+    simulated.read(calibrationProvider.notifier).start(c);
+    simulated.read(gameProvider.notifier).onEvent(stuckAt(500, 400, 1), c);
+    expect(simulated.read(gameProvider).isEmpty, isFalse);
+    simulated.read(simulationPlayProvider.notifier).choose(solo);
+    expect(simulated.read(calibrationProvider), isNull);
+    expect(simulated.read(gameProvider).isEmpty, isTrue);
+    expect(simulated.read(simulationPlayProvider)?.sun, 'midday', reason: 'morning, then midday');
   });
 
   test("if it can't be saved, play goes on and the reason is kept for Play to show", () async {
