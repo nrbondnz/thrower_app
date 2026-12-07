@@ -82,6 +82,7 @@ class PlacedKnife:
     c: np.ndarray  # through the thickness
     worn: bool = False
     seed: int = 0
+    contact: float = 1.0  # contact-shadow strength, x the round-3 guess (0.45)
 
     def world(self, u, v, w=0.0):
         return self.entry + np.multiply.outer(u - self.kind.depth, self.a) + np.multiply.outer(v, self.b) + \
@@ -271,7 +272,7 @@ def draw_knives(renderer, layers, knives):
             # Soft contact shadow round the cut (the slot and the blade's
             # shade, open sky cut off close to the knife).
             r = np.linalg.norm(pts - kn.entry, axis=1)
-            ao = 1 - 0.45 * np.exp(-(r / 0.010) ** 2)
+            ao = 1 - min(0.95, 0.45 * kn.contact) * np.exp(-(r / 0.010) ** 2)
             ao = np.where(seen, ao, 1.0).astype(F32)
             layers.ambient.reshape(-1, 3)[idx] *= ao[:, None]
             layers.sun.reshape(-1, 3)[idx] *= (1 - (1 - ao) * 0.5)[:, None]
