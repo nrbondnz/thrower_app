@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "clear-winner",
+      "name": "Clear winner",
+      "description": "Player 2 is clearly first, by 0.1 s",
+      "suns": [
+        "morning",
+        "midday",
+        "afternoon",
+        "overcast"
+      ]
+    },
+    {
+      "id": "same-frame",
+      "name": "Same frame",
+      "description": "Both knives stick on the same frame",
+      "suns": [
+        "morning",
+        "midday",
+        "afternoon",
+        "overcast"
+      ]
+    },
+    {
+      "id": "bounce-out",
+      "name": "Bounce-out",
+      "description": "Player 1 is faster but bounces out; Player 2 sticks",
+      "suns": [
+        "morning",
+        "midday",
+        "afternoon",
+        "overcast"
+      ]
+    }
+  ]
+}

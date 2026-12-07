@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thrower_app/game/session_cues.dart';
 import 'package:thrower_app/camera/live_camera.dart';
 import 'package:thrower_app/camera/recorded_camera.dart';
 import 'package:thrower_app/camera/target_camera.dart';
@@ -306,6 +307,23 @@ void main() {
     }
 
     String text(WidgetTester tester, String key) => tester.widget<Text>(find.byKey(Key(key))).data!;
+
+    // Simulation-mode story, Task 5: a simulated scene follows these.
+    testWidgets('publishes go at the signal, and reset for the next round', (tester) async {
+      await pumpHome(tester, clockCamera);
+      await lockBoth(tester);
+      final cues = <SessionCue>[];
+      final sub = ProviderScope.containerOf(tester.element(find.byType(LiveQuickDrawScreen)))
+          .read(sessionCuesProvider)
+          .cues
+          .listen(cues.add);
+      addTearDown(sub.cancel);
+      await playRound(tester);
+      expect(cues, [SessionCue.go]);
+      await tester.tap(find.byKey(const Key('quickDrawNextRound')));
+      await tester.pump();
+      expect(cues, [SessionCue.go, SessionCue.reset]);
+    });
 
     testWidgets('Next round keeps the boards and shows Start, with the round and the match so far', (tester) async {
       await pumpHome(tester, clockCamera);

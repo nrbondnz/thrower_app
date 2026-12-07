@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "clear-winner",
+  "sun": "afternoon",
+  "fps": 30,
+  "width": 540,
+  "height": 960,
+  "boards": [
+    {
+      "player": 0,
+      "centre": [121.1, 480.4],
+      "outerRadii": [71.9, 69.9],
+      "angleDeg": -36.42,
+      "bull": [121.2, 479.5]
+    },
+    {
+      "player": 1,
+      "centre": [417.9, 480.4],
+      "outerRadii": [71.9, 69.9],
+      "angleDeg": 36.42,
+      "bull": [417.8, 479.5]
+    }
+  ],
+  "throws": [
+    {
+      "player": 0,
+      "reactionMs": 516,
+      "stuckAtMs": 900,
+      "stuck": true,
+      "score": 3,
+      "entry": [89.8, 497.2],
+      "knife": {
+        "kind": "wide",
+        "widthMm": 26,
+        "straight": false
+      }
+    },
+    {
+      "player": 1,
+      "reactionMs": 416,
+      "stuckAtMs": 800,
+      "stuck": true,
+      "score": 4,
+      "entry": [428.0, 461.2],
+      "knife": {
+        "kind": "slim",
+        "widthMm": 16,
+        "straight": true
+      }
+    }
+  ],
+  "winner": 1,
+  "calibration": [
+    {
+      "player": 0,
+      "placedAtMs": 767,
+      "removedAtMs": 800,
+      "knife": {
+        "kind": "wide",
+        "widthMm": 26,
+        "straight": true
+      }
+    },
+    {
+      "player": 1,
+      "placedAtMs": 833,
+      "removedAtMs": 867,
+      "knife": {
+        "kind": "slim",
+        "widthMm": 16,
+        "straight": true
+      }
+    }
+  ]
+}

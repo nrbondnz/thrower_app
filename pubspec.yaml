@@ -78,6 +78,48 @@ flutter:
     - path: assets/live/
       flavors:
         - beta
+    # Simulation mode's Quick draw scenes (story-checkpoint-simulation-mode;
+    # ~39 MB, beta only; rendered by prototype/simulator quickdraw.py). Flutter
+    # doesn't take subfolders, so each scene and sun folder is listed.
+    - path: assets/simulation/
+      flavors:
+        - beta
+    - path: assets/simulation/clear-winner/morning/
+      flavors:
+        - beta
+    - path: assets/simulation/clear-winner/midday/
+      flavors:
+        - beta
+    - path: assets/simulation/clear-winner/afternoon/
+      flavors:
+        - beta
+    - path: assets/simulation/clear-winner/overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/same-frame/morning/
+      flavors:
+        - beta
+    - path: assets/simulation/same-frame/midday/
+      flavors:
+        - beta
+    - path: assets/simulation/same-frame/afternoon/
+      flavors:
+        - beta
+    - path: assets/simulation/same-frame/overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/bounce-out/morning/
+      flavors:
+        - beta
+    - path: assets/simulation/bounce-out/midday/
+      flavors:
+        - beta
+    - path: assets/simulation/bounce-out/afternoon/
+      flavors:
+        - beta
+    - path: assets/simulation/bounce-out/overcast/
+      flavors:
+        - beta
     # Quick draw's start signal and result chime (~60 KB; tool/make_signal_sounds.dart).
     - assets/sounds/
     # The deployed backend's settings (amplify_outputs.json), generated per

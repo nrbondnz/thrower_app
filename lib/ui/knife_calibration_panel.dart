@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../game/knife_calibration_keeper.dart';
+import '../game/session_cues.dart';
 import '../game/throw_watcher.dart';
 import '../vision/light_meter.dart';
 
@@ -28,9 +29,14 @@ class KnifeCalibrationPanel extends StatefulWidget {
     required this.atSessionBreak,
     required this.atRoundBreak,
     required this.onReadyChanged,
+    this.cues,
     this.notSeenAfter = const Duration(seconds: 45),
     this.lightChange = 0.4,
   });
+
+  /// Where the knife's steps are published (a simulated scene follows them),
+  /// or null.
+  final SessionCues? cues;
 
   final KnifeCalibrating watcher;
   final ValueListenable<LightReading> light;
@@ -159,6 +165,16 @@ class _KnifeCalibrationPanelState extends State<KnifeCalibrationPanel> {
 
   void _onStep() {
     if (!mounted) return;
+    if (!_adopting) {
+      switch (_step) {
+        case KnifeCalibrationStep.placeKnife:
+          widget.cues?.publish(SessionCue.placeKnife);
+        case KnifeCalibrationStep.removeKnife:
+          widget.cues?.publish(SessionCue.removeKnife);
+        case KnifeCalibrationStep.off || KnifeCalibrationStep.done:
+          break;
+      }
+    }
     if (_step == KnifeCalibrationStep.removeKnife) {
       // A way out if it never looks gone (Review Agent, 2026-12-07): e.g. a
       // thrown knife was still in the bull when the empty board was taken.

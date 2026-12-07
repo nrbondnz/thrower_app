@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thrower_app/game/knife_calibration_keeper.dart';
+import 'package:thrower_app/game/session_cues.dart';
 import 'package:thrower_app/game/throw_watcher.dart';
 import 'package:thrower_app/ui/knife_calibration_panel.dart';
 import 'package:thrower_app/vision/knife_calibration.dart';
@@ -71,6 +72,15 @@ void main() {
     keeper = KnifeCalibrationKeeper(now: () => now);
   });
 
+  late SessionCues cues;
+  late List<SessionCue> published;
+
+  setUp(() {
+    cues = SessionCues();
+    published = [];
+    cues.cues.listen(published.add);
+  });
+
   Widget panel({int boards = 1, bool sessionBreak = true, bool roundBreak = true}) => MaterialApp(
         home: Scaffold(
           body: KnifeCalibrationPanel(
@@ -82,6 +92,7 @@ void main() {
             atSessionBreak: sessionBreak,
             atRoundBreak: roundBreak,
             onReadyChanged: ready.add,
+            cues: cues,
           ),
         ),
       );
@@ -151,6 +162,21 @@ void main() {
     await tester.pump();
     expect(watcher.starts, 2);
     expect(watcher.knifeStep.value, KnifeCalibrationStep.placeKnife);
+  });
+
+  testWidgets('publishes the knife steps for a simulated scene to follow', (tester) async {
+    await pump(tester);
+    watcher.knifeStep.value = KnifeCalibrationStep.removeKnife;
+    await tester.pump();
+    watcher.finish();
+    await tester.pump();
+    expect(published, [SessionCue.placeKnife, SessionCue.removeKnife]);
+  });
+
+  testWidgets('a kept calibration publishes nothing (no knife to put in)', (tester) async {
+    keeper.keep([board], [measured]);
+    await pump(tester);
+    expect(published, isEmpty);
   });
 
   group('kept across sessions', () {

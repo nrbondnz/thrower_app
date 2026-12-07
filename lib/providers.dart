@@ -199,6 +199,13 @@ final sessionCuesProvider = Provider<SessionCues>((ref) {
   return cues;
 });
 
+/// The answer key of the scene the live Quick draw is showing, or null on a
+/// real camera (simulation-mode story, Task 5).
+final quickDrawAnswerKeyProvider = Provider.autoDispose<SimulatedScene?>((ref) {
+  final camera = ref.watch(liveQuickDrawCameraProvider).value;
+  return camera is SimulatedCamera ? camera.scene : null;
+});
+
 /// Plays [camera]'s scene parts on the session's cues, until cancelled.
 StreamSubscription<SessionCue> followCues(SessionCues cues, SimulatedCamera camera) => cues.cues.listen((cue) {
       switch (cue) {

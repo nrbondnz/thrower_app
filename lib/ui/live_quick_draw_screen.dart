@@ -14,6 +14,9 @@ import '../game/start_signal.dart';
 import '../providers.dart';
 import '../scoring/match.dart';
 import '../scoring/quick_draw_match.dart';
+import '../camera/simulated_scene.dart';
+import '../game/answer_key.dart';
+import '../game/session_cues.dart';
 import '../vision/light_meter.dart';
 import 'camera_view.dart';
 import 'knife_calibration_panel.dart';
@@ -149,6 +152,7 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
             );
           },
           onGo: (goAt) {
+            ref.read(sessionCuesProvider).publish(SessionCue.go);
             if (!mounted) return;
             _resultCheck = Timer.periodic(const Duration(milliseconds: 250), (_) => _checkResult(camera));
           },
@@ -203,10 +207,14 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
 
   /// Next round (or Stop): same boards, ready to Start. A stopped round
   /// doesn't count.
-  void _nextRound() => setState(_endDuel);
+  void _nextRound() {
+    ref.read(sessionCuesProvider).publish(SessionCue.reset);
+    setState(_endDuel);
+  }
 
   /// New match: same boards, no rounds won.
   void _newMatch() => setState(() {
+    ref.read(sessionCuesProvider).publish(SessionCue.reset);
     _endDuel();
     _match = const QuickDrawMatch();
   });
@@ -218,6 +226,7 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
 
   /// Choose boards again: forget the boards too.
   void _startAgain() {
+    ref.read(sessionCuesProvider).publish(SessionCue.reset);
     setState(_endDuel);
     ref.read(quickDrawTargetsProvider.notifier).clear();
   }
@@ -276,7 +285,13 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
           ),
           if (signal != null && signal.phase == StartPhase.countdown) _Lights(lit: signal.lit),
           if (verdict != null || match.isOver)
-            QuickDrawResultPanel(verdict: verdict, match: match, names: playerNames, framesSkipped: _dropped > 0),
+            QuickDrawResultPanel(
+              verdict: verdict,
+              match: match,
+              names: playerNames,
+              framesSkipped: _dropped > 0,
+              answerKey: ref.watch(quickDrawAnswerKeyProvider),
+            ),
           SafeArea(
             child: Stack(
               children: [
@@ -320,6 +335,7 @@ class _LiveQuickDrawScreenState extends ConsumerState<LiveQuickDrawScreen> with 
                           boardsKey: targets.boards,
                           atSessionBreak: match.results.isEmpty || match.isOver,
                           atRoundBreak: true,
+                          cues: ref.read(sessionCuesProvider),
                           onReadyChanged: (ready) => WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (mounted && ready != _knifeReady) setState(() => _knifeReady = ready);
                           }),
@@ -513,7 +529,12 @@ class QuickDrawResultPanel extends StatelessWidget {
     required this.match,
     this.names = const [],
     this.framesSkipped = false,
+    this.answerKey,
   });
+
+  /// A simulated scene's answer key, shown with a tick or a cross under the
+  /// result (simulation-mode story), or null.
+  final SimulatedScene? answerKey;
 
   final QuickDrawVerdict? verdict;
   final QuickDrawMatch match;
@@ -578,6 +599,16 @@ class QuickDrawResultPanel extends StatelessWidget {
                   color: i == verdict.winner ? Colors.white : Colors.white70,
                   fontSize: 34,
                   fontWeight: FontWeight.bold,
+                ),
+              ),
+            if (answerKey case final key?)
+              Text(
+                answerKeyText(key, verdict, (p) => names.elementAtOrNull(p) ?? playerNumber(p)),
+                key: const Key('quickDrawAnswerKey'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: matchesAnswerKey(key, verdict) ? Colors.lightGreenAccent : Colors.orangeAccent,
+                  fontSize: 22,
                 ),
               ),
             const SizedBox(height: 12),
