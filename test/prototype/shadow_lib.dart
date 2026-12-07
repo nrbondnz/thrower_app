@@ -467,8 +467,26 @@ Learned2 learn2(Frame before, Frame calib, TargetCalibration cal, Point2 bull) {
   final dx = sx / knife.length - bull.x, dy = sy / knife.length - bull.y;
   final len = math.sqrt(dx * dx + dy * dy);
   if (len < 0.5) return Learned2(sh, null, 0, ringPx, smoothThr);
-  final u = Point2(dx / len, dy / len);
-  final along = [for (final i in knife) (px(i, w) - bull.x) * u.x + (py(i, w) - bull.y) * u.y]..sort();
+  var u = Point2(dx / len, dy / len);
+  var along = [for (final i in knife) (px(i, w) - bull.x) * u.x + (py(i, w) - bull.y) * u.y]..sort();
+  if (leanFar > 0) {
+    // The outer part of the knife (the handle, in the air) is the cleanest:
+    // take the lean from the pixels beyond [leanFar] of its reach.
+    final reach = along[(along.length * 0.98).floor()];
+    var fx = 0.0, fy = 0.0, n = 0;
+    for (final i in knife) {
+      final ex = px(i, w) - bull.x, ey = py(i, w) - bull.y;
+      if (math.sqrt(ex * ex + ey * ey) < reach * leanFar) continue;
+      fx += ex;
+      fy += ey;
+      n++;
+    }
+    final fl = math.sqrt(fx * fx + fy * fy);
+    if (n >= 3 && fl > 0) {
+      u = Point2(fx / fl, fy / fl);
+      along = [for (final i in knife) (px(i, w) - bull.x) * u.x + (py(i, w) - bull.y) * u.y]..sort();
+    }
+  }
   return Learned2(sh, u, along[(along.length * 0.98).floor()], ringPx, smoothThr);
 }
 
@@ -521,6 +539,8 @@ final coreNeighbours = int.parse(Platform.environment['CORE'] ?? '3');
 final useSmooth = (Platform.environment['SMOOTH'] ?? '0') == '1';
 final faintBand = double.parse(Platform.environment['FAINT'] ?? '0');
 final smoothMinRing = double.parse(Platform.environment['SMOOTHMINRING'] ?? '0');
+final alignCos = double.parse(Platform.environment['ALIGN'] ?? '0.9');
+final leanFar = double.parse(Platform.environment['LEANFAR'] ?? '0');
 final contactSkipsShadow = (Platform.environment['SKIPSHADOW'] ?? '0') == '1';
 final smoothFactor = double.parse(Platform.environment['SMOOTHK'] ?? '1.6');
 
@@ -658,6 +678,24 @@ Map<String, Point2?> estimate2(Frame before, Frame after, TargetCalibration cal,
       // sun where the cast shadow starts); the handle end is in the air.
       final skip = contactSkipsShadow ? {...knife, ...shadow} : knife;
       final da = darkeningNear(before, after, e.a, skip, l.ringPx), db = darkeningNear(before, after, e.b, skip, l.ringPx);
+      if ((da - db).abs() > contactMargin) pick = da > db ? e.a : e.b;
+    }
+    else if (cue == 'd') {
+      // As 'c', but only when the knife lines up with the learned shadow
+      // direction (Nigel's case: a knife slanting toward the sun).
+      final su = l.shadow.u;
+      if (su != null) {
+        final ax = e.b.x - e.a.x, ay = e.b.y - e.a.y, n = math.sqrt(ax * ax + ay * ay);
+        if (n > 0 && ((ax * su.x + ay * su.y) / n).abs() >= alignCos) {
+          final da = darkeningNear(before, after, e.a, knife, l.ringPx), db = darkeningNear(before, after, e.b, knife, l.ringPx);
+          if ((da - db).abs() > contactMargin) pick = da > db ? e.a : e.b;
+        }
+      }
+    }
+    else if (cue == 'c') {
+      // Contact counting the cast shadow too: the shadow starts at the cut,
+      // while the handle's shadow lands away from the handle end.
+      final da = darkeningNear(before, after, e.a, knife, l.ringPx), db = darkeningNear(before, after, e.b, knife, l.ringPx);
       if ((da - db).abs() > contactMargin) pick = da > db ? e.a : e.b;
     }
   }

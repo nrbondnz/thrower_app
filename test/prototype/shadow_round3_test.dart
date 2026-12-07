@@ -24,7 +24,7 @@ void main() {
     final framings = (Platform.environment['FRAMINGS'] ?? 'full,small').split(',');
     final gOnly = Platform.environment['METHODS'] == 'G';
     final model = TargetModel.katta();
-    final csv = StringBuffer('knife,calib,framing,sun,index,ring,angle,pitch,yaw,worn,truth,A,B,E,G,G2,G3\n');
+    final csv = StringBuffer('knife,calib,framing,sun,index,ring,angle,pitch,yaw,worn,truth,A,B,E,G,G2,G3,G4,G5,contact\n');
     for (final framing in framings) {
       for (final sun in (Platform.environment['SUNS'] ?? 'left,right,upper-left,upper-right,high,overcast').split(',')) {
         final folder = '$dir3/$knife/$framing/$sun';
@@ -50,9 +50,11 @@ void main() {
           // Round 3 candidates: the contact cue (any knife), then the lean.
           final g2 = estimate2(before, after, cal, bull, l2, order: 'a', straight: 0);
           final g3 = estimate2(before, after, cal, bull, l2, order: 'a');
+          final g4 = estimate2(before, after, cal, bull, l2, order: 'ac');
+          final g5 = estimate2(before, after, cal, bull, l2, order: 'ad');
           final angle = (((t['angleDeg'] as num).toDouble() % 360) + 360) % 360;
           csv.writeln('$knife,$calibType,$framing,$sun,${t['index']},${t['ring']},${angle.round()},${t['pitchDeg']},${t['yawDeg']},'
-              '${t['worn']},${t['score']},${sc(e1['A']) ?? ''},${sc(e1['B']) ?? ''},${sc(e1['E']) ?? ''},${sc(e2['G']) ?? ''},${sc(g2['G']) ?? ''},${sc(g3['G']) ?? ''}');
+              '${t['worn']},${t['score']},${sc(e1['A']) ?? ''},${sc(e1['B']) ?? ''},${sc(e1['E']) ?? ''},${sc(e2['G']) ?? ''},${sc(g2['G']) ?? ''},${sc(g3['G']) ?? ''},${sc(g4['G']) ?? ''},${sc(g5['G']) ?? ''},${t['contact'] ?? ''}');
         }
       }
     }

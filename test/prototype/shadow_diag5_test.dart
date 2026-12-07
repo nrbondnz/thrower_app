@@ -31,8 +31,10 @@ void main() {
       final e = endsOf(kp, w);
       final entry = t['entry'] as List;
       String p(Point2? q) => q == null ? '-' : '(${q.x.toStringAsFixed(0)},${q.y.toStringAsFixed(0)})';
-      final da = e == null ? 0 : darkeningNear(before, after, e.a, knife, l.ringPx);
-      final db = e == null ? 0 : darkeningNear(before, after, e.b, knife, l.ringPx);
+      final shadowSet = {for (final i in shape) if (l.shadow.isShadow(before, after, i) && !(faintBand > 0 && isFaint(before, after, i))) i};
+      final skip = {...knife, ...shadowSet};
+      final da = e == null ? 0 : darkeningNear(before, after, e.a, skip, l.ringPx);
+      final db = e == null ? 0 : darkeningNear(before, after, e.b, skip, l.ringPx);
       // ignore: avoid_print
       print('#${t['index']} truth ${p(Point2((entry[0] as num).toDouble(), (entry[1] as num).toDouble()))} shape ${shape.length} knife ${knife.length} kept ${kp.length} '
           'ends ${p(e?.a)} ${p(e?.b)} len ${e?.length.toStringAsFixed(0)} straight<=${(l.leanLength * straightFactor + 3).toStringAsFixed(0)} '
