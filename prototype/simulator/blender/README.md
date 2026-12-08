@@ -37,3 +37,11 @@ From the scene's geometry, nothing measured from pixels:
 - Only the board (a 480 x 480 box, `"border"` in the spec): 14 s. Before frames are full frames, shared per sun, board and camera.
 - Estimate for 300 throw pairs: board boxes 300 x ~15-25 s plus ~12 shared before frames x ~105 s: about 1.5-2.5 h. Every after frame in full: about 8 h (overnight).
 - Fixed on the way: material slots must exist before `bm.to_mesh` (otherwise every face falls back to the default white material); the boolean's empty cutter slot is dropped.
+
+## Step 2 (paused 2026-12-08, moving to the desktop)
+
+- **Post step tuned** (`measure_look.py`, against Mark's middle board and three live-clip frames, on the board at ring 1 = 100 px): renders were 3.4x noisier at pixel level; saturation, contrast and sharpness already matched on like boards. Changed: sensor noise x0.45 (now 0.0058 vs real 0.003-0.0058) and colour x0.93 (Mark-style boards 0.21-0.23 vs his 0.227). Exposure and white balance can be held from a set's before frame (`fixed=`).
+- **Rings:** both styles now in equal 0.2 steps (IKTHOF/KATTA 10-50 cm, as the app's `TargetModel.katta`); Mark's measured bull 0.19 taken as 0.2. Regenerate the boards first: `python board_texture.py marks 1 ../out/r9/boards/marks_1` and `python board_texture.py ikthof 2 ../out/r9/boards/ikthof_2`.
+- **scene9.py** renders several frames per process (`"frames"`), keeps only the box for border renders, and goes on past a failed frame (`FAILED` in the log).
+- **photoreal9.py** (written, not yet run): `python photoreal9.py render` (8 scenes, 24 sets, 312 throws plus 24 calibration knives, about 2 h on this PC's CPU; resumes, skipping frames already rendered), then `python photoreal9.py assemble` into `out/photoreal9/<knife>/full/<board>-<sun>/`.
+- **GPU:** for an NVIDIA card, set `cy.device = "GPU"` and enable CUDA or OptiX in the preferences in `scene9.py` (today it is CPU only).

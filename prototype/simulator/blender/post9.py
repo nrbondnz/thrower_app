@@ -23,32 +23,46 @@ from scipy import ndimage
 F32 = np.float32
 
 
-def finish(linear, rng, *, quality=78, blur=0.65, wb_error=0.03, sharpen=0.7, target=0.17):
+def finish(linear, rng, *, quality=78, blur=0.65, wb_error=0.03, sharpen=0.7, target=0.17, noise=0.45, saturation=0.93,
+           luma_nr=0.0, fixed=None, encode=True):
+    """`fixed`: white balance and exposure from another frame (the set's before frame), so the
+    frames of one set are developed alike, as a phone holding its exposure would."""
     x = np.nan_to_num(np.asarray(linear, F32), nan=0, posinf=1e3)
     x = np.clip(x, 0, 1e3)
     # 1. optics
     x = ndimage.gaussian_filter(x, (blur, blur, 0))
     # 2. white balance: part-way to grey world, plus a small error
-    mean = x.reshape(-1, 3).mean(axis=0) + 1e-6
-    g = (mean.mean() / mean) ** 0.5
-    g *= 1 + rng.normal(0, wb_error, 3)
-    x = x * (g / g[1]).astype(F32)
+    if fixed:
+        g = np.array(fixed["wbGains"], F32)
+    else:
+        mean = x.reshape(-1, 3).mean(axis=0) + 1e-6
+        g = (mean.mean() / mean) ** 0.5
+        g *= 1 + rng.normal(0, wb_error, 3)
+        g = g / g[1]
+    x = x * g.astype(F32)
     # 3. exposure
-    lum = x @ np.array([0.2126, 0.7152, 0.0722], F32)
-    scale = target / max(float(np.median(lum)), 1e-6)
-    hi = float(np.percentile(lum, 99.7)) * scale
-    if hi > 4.0:  # protect highlights a little, as phones do
-        scale *= (4.0 / hi) ** 0.35
-    gain = max(1.0, scale / 0.9)  # relative sensor gain (ISO)
+    if fixed:
+        scale, gain = fixed["exposureScale"], fixed["gain"]
+    else:
+        lum = x @ np.array([0.2126, 0.7152, 0.0722], F32)
+        scale = target / max(float(np.median(lum)), 1e-6)
+        hi = float(np.percentile(lum, 99.7)) * scale
+        if hi > 4.0:  # protect highlights a little, as phones do
+            scale *= (4.0 / hi) ** 0.35
+        gain = max(1.0, scale / 0.9)  # relative sensor gain (ISO)
     x = x * F32(scale)
     # 4. sensor noise in linear space
-    sigma = np.sqrt(0.00035 * np.clip(x, 0, None) * gain + 0.000003 * gain * gain).astype(F32)
+    sigma = noise * np.sqrt(0.00035 * np.clip(x, 0, None) * gain + 0.000003 * gain * gain).astype(F32)
     x = x + rng.standard_normal(x.shape, dtype=F32) * sigma
     # 5. chroma noise reduction (luma kept)
     y = x @ np.array([0.2126, 0.7152, 0.0722], F32)
     c = x - y[..., None]
     c = ndimage.gaussian_filter(c, (1.2, 1.2, 0))
-    x = c + y[..., None]
+    if luma_nr > 0:  # phones' (and the codec's) luma smoothing, edge-aware: smooth only small differences
+        ys = ndimage.gaussian_filter(y, luma_nr)
+        d = y - ys
+        y = ys + d * np.clip(np.abs(d) / 0.03, 0, 1)
+    x = saturation * c + y[..., None]
     # 6. tone: soft shoulder, sRGB, mild S
     x = np.clip(x, 0, None)
     x = np.where(x < 0.8, x, 0.8 + 0.2 * np.tanh((x - 0.8) / 0.2))
@@ -58,10 +72,13 @@ def finish(linear, rng, *, quality=78, blur=0.65, wb_error=0.03, sharpen=0.7, ta
     img = Image.fromarray((np.clip(s, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
     # 7. sharpening
     img = img.filter(ImageFilter.UnsharpMask(radius=1.3, percent=int(sharpen * 100), threshold=2))
+    info = {"exposureScale": scale, "gain": gain, "wbGains": [float(v) for v in g]}
+    if not encode:
+        return img, info
     # 8. compression
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=quality, subsampling=2)
-    return buf.getvalue(), {"exposureScale": scale, "gain": gain, "wbGains": (g / g[1]).tolist()}
+    return buf.getvalue(), info
 
 
 def finish_file(npy, out_jpg, seed=0, **kw):

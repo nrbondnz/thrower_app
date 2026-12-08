@@ -1,0 +1,267 @@
+"""PROTOTYPE (round 9, step 2): the photo-real throw set, in the shadow-entry format.
+
+  python photoreal9.py render     (Blender: 8 scenes, one process each; ~2 h)
+  python photoreal9.py assemble   (post step and the set folders; reruns are cheap)
+
+Scenes: 2 boards (Mark's stencilled, IKTHOF) x 4 suns (sun: the sunny-side
+slants, high, overcast, low). Each scene: one full before frame (shared by
+the three knife types), then for each knife type (steel, cord, black) its
+calibration knife pushed into the bull and 13 thrown knives, each rendered
+only in the 480 x 480 box round the board (the app's crop), with the same
+render seed as the before frame. 24 sets, 312 throws.
+
+Out: out/photoreal9/<knife>/full/<board>-<sun>/{before,calib}.jpg, throws/NNN.jpg,
+key.json (format shadow-entry-1, SHADOW_FORMAT.md, plus photo-real extras).
+The crops are developed by post9.py (exposure and white balance held from the
+before frame) and saved as the camera's own JPEG bytes: nothing re-encoded.
+The answer key is the geometry's (scene9.py): truth = the higher-ring rule on
+the knife's section in the face plane.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SIM = os.path.dirname(HERE)
+RAW = f"{SIM}/out/r9/photoreal_raw"
+OUTSET = f"{SIM}/out/photoreal9"
+BOARDS = f"{SIM}/out/r9/boards"
+BLENDER = os.environ.get("BLENDER", "C:/dev/tools/blender/blender-5.2.5-windows-x64/blender.exe")
+sys.path.insert(0, HERE)
+
+KNIVES = ["steel", "cord", "black"]
+BOARD_DIRS = {"marks": "marks_1", "ikthof": "ikthof_2"}
+SUNS = {
+    "sun": dict(hdri="qwantani_afternoon", sunAzimuth=38),
+    "high": dict(hdri="qwantani_noon", sunAzimuth=25, sunElevation=68),
+    "overcast": dict(hdri="kloofendal_overcast", sunAzimuth=30),
+    "low": dict(hdri="spruit_sunrise", sunAzimuth=-50),
+}
+CAMERAS = [(3.0, 10), (3.5, -15), (4.0, 20), (3.0, -8), (3.5, 15), (4.0, -20), (3.0, 5), (3.5, -12)]
+PER_SET = 13
+BOX = 480
+EDGES = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+
+
+def scenes():
+    out = []
+    for bi, board in enumerate(BOARD_DIRS):
+        for si, sun in enumerate(SUNS):
+            out.append((board, sun, CAMERAS[bi * 4 + si], bi * 4 + si))
+    return out
+
+
+def throws_for(board, sun, knife, idx, rng):
+    """13 throws: every ring, random positions, a third straight in, the rest slanted 15-35 degrees;
+    in a sun, a share on the sunny side leaning towards the sun."""
+    az = SUNS[sun]["sunAzimuth"]
+    sunny = sun in ("sun", "low", "high")
+    sun_side = 0.0 if az >= 0 else 180.0
+    out = []
+    for k in range(PER_SET):
+        ring = 1 + (k + idx) % 5
+        lo, hi = EDGES[5 - ring], EDGES[6 - ring]
+        frac = float(rng.uniform(max(lo, 0.03), hi))
+        on_sunny = sunny and rng.random() < 0.4
+        angle = float(sun_side + rng.uniform(-50, 50)) if on_sunny else float(rng.uniform(0, 360))
+        if k % 3 == 0:
+            pitch, yaw = 0, 0
+        else:
+            mag = int(rng.choice([15, 20, 25, 30, 35]))
+            mode = rng.integers(0, 3)
+            pitch = (mag if rng.random() < 0.5 else -mag) if mode != 1 else 0
+            yaw = (mag if rng.random() < 0.5 else -mag) if mode != 0 else 0
+            if on_sunny:  # handle towards the sun
+                yaw = abs(yaw or mag) * (1 if az >= 0 else -1)
+        out.append(dict(index=k, ring=ring, radiusFrac=frac, angleDeg=angle, pitchDeg=pitch, yawDeg=yaw,
+                        roll=float(rng.uniform(-25, 25)), depth=float(rng.uniform(0.02, 0.04)), sunnySide=on_sunny))
+    return out
+
+
+def knife_spec(kind, t, target_r):
+    r = t["radiusFrac"] * target_r
+    p, y = t["pitchDeg"], t["yawDeg"]
+    slant = math.hypot(p, y)
+    toward = math.degrees(math.atan2(p, y)) if slant else 0.0
+    return {"type": kind, "u": r * math.cos(math.radians(t["angleDeg"])), "v": r * math.sin(math.radians(t["angleDeg"])),
+            "pitch": slant, "toward": toward, "roll": t["roll"], "depth": t["depth"]}
+
+
+def box_round(cx, cy):
+    x0 = int(round((cx - BOX / 2) / 16)) * 16
+    y0 = int(round((cy - BOX / 2) / 16)) * 16
+    x0 = min(max(x0, 0), 1920 - BOX)
+    y0 = min(max(y0, 0), 1080 - BOX)
+    return [x0, y0, x0 + BOX, y0 + BOX]
+
+
+def board_centre_px(board, sun, cam):
+    """Where the board's centre lands, from the camera alone (same maths as Blender's projection)."""
+    d, yaw = cam
+    yawr = math.radians(yaw)
+    c = np.array([d * math.sin(yawr), -d * math.cos(yawr), 1.4])
+    t = np.array([0.0, 0.0, 1.5])
+    f = (t - c) / np.linalg.norm(t - c)
+    r = np.cross(f, [0, 0, 1.0])
+    r /= np.linalg.norm(r)
+    u = np.cross(r, f)
+    v = t - c
+    x, y, z = v @ r, v @ u, v @ f
+    fpx = 960 / math.tan(math.radians(33))
+    return 960 + fpx * x / z, 540 - fpx * y / z
+
+
+def render():
+    os.makedirs(RAW, exist_ok=True)
+    log = open(f"{RAW}/render.log", "a")
+    for board, sun, cam, idx in scenes():
+        name = f"{board}-{sun}"
+        bd = json.load(open(f"{BOARDS}/{BOARD_DIRS[board]}/board.json"))
+        rng = np.random.default_rng(900 + idx)
+        box = box_round(*board_centre_px(board, sun, cam))
+        frames = [{"name": f"{name}__before", "knives": []}]
+        for kind in KNIVES:
+            frames.append({"name": f"{name}__{kind}__calib", "border": box,
+                           "knives": [{"type": kind, "u": 0.0, "v": 0.0, "pitch": 0, "toward": 0, "roll": 0,
+                                       "depth": 0.03}]})
+            for t in throws_for(board, sun, kind, idx, rng):
+                frames.append({"name": f"{name}__{kind}__{t['index']:03d}", "border": box, "throw": t,
+                               "knives": [knife_spec(kind, t, bd["targetRadiusMetres"])]})
+        todo = [f for f in frames if not os.path.exists(f"{RAW}/{f['name']}.json")]
+        if not todo:
+            continue
+        spec = {"out": RAW, "name": name, "board": f"{BOARDS}/{BOARD_DIRS[board]}", "hdri": SUNS[sun]["hdri"],
+                "sunAzimuth": SUNS[sun]["sunAzimuth"], "camera": {"distance": cam[0], "yaw": cam[1], "height": 1.4},
+                "resolution": [1920, 1080], "samples": 128, "seed": idx, "frames": todo}
+        if "sunElevation" in SUNS[sun]:
+            spec["sunElevation"] = SUNS[sun]["sunElevation"]
+        path = f"{RAW}/{name}.spec.json"
+        json.dump(spec, open(path, "w"), indent=1)
+        t0 = time.time()
+        p = subprocess.Popen([BLENDER, "-b", "--factory-startup", "-P", f"{HERE}/scene9.py", "--", path],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in p.stdout:
+            if line.startswith(("RENDERED", "FAILED", "Traceback")) or "Error" in line:
+                log.write(line)
+                log.flush()
+                print(line.rstrip(), flush=True)
+        p.wait()
+        print(f"SCENE {name} done in {time.time() - t0:.0f} s ({len(todo)} frames)", flush=True)
+        log.write(f"SCENE {name} {time.time() - t0:.0f} s {len(todo)} frames\n")
+
+
+def fit_ellipse(pts):
+    """Exact conic through points of a projected circle (as quickdraw.py) -> centre, radii, angle."""
+    pts = np.asarray(pts, float)
+    x, y = pts[:, 0], pts[:, 1]
+    m = np.stack([x * x, x * y, y * y, x, y, np.ones_like(x)], axis=1)
+    _, _, vt = np.linalg.svd(m)
+    A, B, C, D, E, F = vt[-1]
+    den = B * B - 4 * A * C
+    cx = (2 * C * D - B * E) / den
+    cy = (2 * A * E - B * D) / den
+    theta = 0.5 * math.atan2(B, A - C)
+    ct, st = math.cos(theta), math.sin(theta)
+    f0 = A * cx * cx + B * cx * cy + C * cy * cy + D * cx + E * cy + F
+    a1 = A * ct * ct + B * ct * st + C * st * st
+    a2 = A * st * st - B * ct * st + C * ct * ct
+    r1, r2 = math.sqrt(-f0 / a1), math.sqrt(-f0 / a2)
+    angle = math.degrees(theta)
+    if r2 > r1:
+        r1, r2 = r2, r1
+        angle += 90
+    angle = (angle + 90) % 180 - 90
+    return (cx, cy), (r1, r2), angle
+
+
+def assemble():
+    import post9
+    made = 0
+    failed = []
+    for board, sun, cam, idx in scenes():
+        name = f"{board}-{sun}"
+        bkey = f"{RAW}/{name}__before.json"
+        if not os.path.exists(bkey):
+            print("missing before:", name)
+            continue
+        before_key = json.load(open(bkey))
+        before = np.load(f"{RAW}/{name}__before.npy").astype(np.float32)
+        _, params = post9.finish(before, np.random.default_rng(idx), encode=False)
+        box = box_round(*board_centre_px(board, sun, cam))
+        x0, y0, x1, y1 = box
+        M = 24  # margin for the filters
+
+        def develop(lin_box, seed):
+            full = before.copy()
+            full[y0:y1, x0:x1] = lin_box
+            ya, yb, xa, xb = max(0, y0 - M), min(1080, y1 + M), max(0, x0 - M), min(1920, x1 + M)
+            img, _ = post9.finish(full[ya:yb, xa:xb], np.random.default_rng(seed), fixed=params, encode=False)
+            img = img.crop((x0 - xa, y0 - ya, x0 - xa + BOX, y0 - ya + BOX))
+            import io
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=78, subsampling=2)
+            return buf.getvalue()
+
+        before_jpg = develop(before[y0:y1, x0:x1], 10_000 + idx)
+        c, radii, ang = fit_ellipse([(x - x0, y - y0) for x, y in before_key["ringEdgesPx"][4]])
+        bx, by = before_key["boardCentrePx"]
+        sw = before_key["sunWorld"]
+        board_key = {"centre": [round(c[0], 2), round(c[1], 2)], "outerRadii": [round(radii[0], 2), round(radii[1], 2)],
+                     "angleDeg": round(ang, 3), "bull": [round(bx - x0, 2), round(by - y0, 2)]}
+        for kind in KNIVES:
+            folder = f"{OUTSET}/{kind}/full/{name}"
+            os.makedirs(f"{folder}/throws", exist_ok=True)
+            open(f"{folder}/before.jpg", "wb").write(before_jpg)
+            ck = f"{RAW}/{name}__{kind}__calib"
+            if not os.path.exists(ck + ".npy"):
+                failed.append(ck)
+                continue
+            open(f"{folder}/calib.jpg", "wb").write(develop(np.load(ck + ".npy").astype(np.float32), 20_000 + idx))
+            throws = []
+            for k in range(PER_SET):
+                base = f"{RAW}/{name}__{kind}__{k:03d}"
+                if not os.path.exists(base + ".npy"):
+                    failed.append(base)
+                    continue
+                key = json.load(open(base + ".json"))
+                t = key["frame"]["throw"]
+                kn = key["knives"][0]
+                fn = f"throws/{k:03d}.jpg"
+                open(f"{folder}/{fn}", "wb").write(develop(np.load(base + ".npy").astype(np.float32),
+                                                           30_000 + idx * 100 + k))
+                ex, ey = kn["entryPx"]
+                ends = kn["cutEndsPx"]
+                throws.append({
+                    "index": k, "ring": t["ring"], "radiusFrac": t["radiusFrac"], "angleDeg": t["angleDeg"],
+                    "pitchDeg": t["pitchDeg"], "yawDeg": t["yawDeg"], "slantDeg": round(math.hypot(t["pitchDeg"], t["yawDeg"]), 1),
+                    "sunnySide": t["sunnySide"], "knife": kind, "file": fn,
+                    "score": kn["ringByCut"], "ringAtEntry": kn["ringAtEntry"], "lineTouch": kn["lineTouch"],
+                    "entry": [round(ex - x0, 2), round(ey - y0, 2)],
+                    "cut": [[round(p[0] - x0, 2), round(p[1] - y0, 2)] for p in ends] if ends else None,
+                    "footprint": [round(v - o, 1) for v, o in zip(kn["footprintPx"], (x0, y0, x0, y0))] if kn["footprintPx"] else None,
+                    "renderSeconds": key["timing"]["renderSeconds"],
+                })
+                made += 1
+            out = {
+                "format": "shadow-entry-1", "photoReal": True, "renderer": "blender-cycles", "heldOut": True,
+                "framing": "full", "sun": name, "light": sun, "boardStyle": board, "knife": kind,
+                "width": BOX, "height": BOX, "appScale": 6.0, "box": box,
+                "camera": {"distanceM": cam[0], "yawDeg": cam[1], "hfovDeg": 66.0},
+                "sunDirection": None if sun == "overcast" else [round(sw[0], 4), round(sw[2], 4), round(sw[1], 4)],
+                "board": board_key,
+                "calibration": {"file": "calib.jpg", "entry": board_key["bull"], "knife": kind},
+                "post": params, "throws": throws,
+            }
+            json.dump(out, open(f"{folder}/key.json", "w"), indent=1)
+    print("assembled", made, "throws; missing", len(failed), failed[:5])
+
+
+if __name__ == "__main__":
+    {"render": render, "assemble": assemble}[sys.argv[1]]()

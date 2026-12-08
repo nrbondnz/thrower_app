@@ -31,9 +31,11 @@ N = 2048
 BOARD_DIAMETER = 0.60  # metres, mean across the outline
 
 # painted ring edges as fractions of the target radius (ring 5 inside the first)
-EDGES = {"ikthof": [0.2188, 0.3955, 0.6196, 0.8, 1.0], "marks": [0.19, 0.40, 0.60, 0.80, 1.0]}
-# target radius as a fraction of the board's mean radius
-TARGET_FRAC = {"ikthof": 0.86, "marks": 0.69}
+# IKTHOF / KATTA: rings 10-50 cm across, equal steps (the app's TargetModel.katta). Mark's boards measure
+# the same within a sprayed edge (bull 0.19, test/fixtures/marks_boards/truth.json), taken as 0.2.
+EDGES = {"ikthof": [0.2, 0.4, 0.6, 0.8, 1.0], "marks": [0.2, 0.40, 0.60, 0.80, 1.0]}
+# target radius as a fraction of the board's mean radius (IKTHOF: 25 cm on a 60 cm log)
+TARGET_FRAC = {"ikthof": 0.8333, "marks": 0.69}
 
 
 def srgb_to_lin(x):

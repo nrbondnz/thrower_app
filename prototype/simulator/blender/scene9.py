@@ -517,11 +517,18 @@ rs_.image_settings.file_format = "OPEN_EXR"
 rs_.image_settings.color_depth = "16"
 rs_.image_settings.exr_codec = "ZIP"
 rs_.film_transparent = False
-if "border" in spec:  # render only this box (px, top-left origin); the rest comes from a before frame
-    x0, y0, x1, y1 = spec["border"]
+
+
+def set_border(box):
+    """Render only this box (px, top-left origin); the rest comes from a before frame."""
+    if box is None:
+        rs_.use_border = False
+        return
+    x0, y0, x1, y1 = box
     rs_.use_border, rs_.use_crop_to_border = True, False
     rs_.border_min_x, rs_.border_max_x = x0 / rs_.resolution_x, x1 / rs_.resolution_x
     rs_.border_min_y, rs_.border_max_y = 1 - y1 / rs_.resolution_y, 1 - y0 / rs_.resolution_y
+
 
 # ---------------------------------------------------------------- knives in
 edges = board["ringEdgesMetres"]
@@ -534,40 +541,48 @@ def ring_of(r):
     return 0
 
 
-key_knives = []
-dg = bpy.context.evaluated_depsgraph_get()
-for i, kn in enumerate(spec.get("knives", [])):
-    ob, parts = make_knife(kn["type"], f"knife{i}")
-    E, a = place(ob, kn)
-    bpy.context.view_layer.update()
-    # the cut: the knife's section in the face plane
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    bm.transform(ob.matrix_world)
-    res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0),
-                                 plane_no=(0, 1, 0))
-    cut = [v.co.copy() for v in res["geom_cut"] if isinstance(v, bmesh.types.BMVert)]
-    outside = [ob.matrix_world @ v.co for v in ob.data.vertices if (ob.matrix_world @ v.co).y < -1e-5]
-    bm.free()
-    rad = [math.hypot(p.x, p.z - H) for p in cut]
-    r_e = math.hypot(E.x, E.z - H)
+def to_px(p):
+    q = world_to_camera_view(scene, cam, p)
+    return [q.x * rs_.resolution_x, (1 - q.y) * rs_.resolution_y]
 
-    def to_px(p):
-        q = world_to_camera_view(scene, cam, p)
-        return [q.x * rs_.resolution_x, (1 - q.y) * rs_.resolution_y]
 
-    fp = [to_px(p) for p in outside]
-    xs_, ys_ = [p[0] for p in fp], [p[1] for p in fp]
-    key_knives.append({
-        "type": kn["type"], "spec": kn,
-        "entryWorld": list(E), "entryPx": to_px(E),
-        "entryRadiusMetres": r_e, "ringAtEntry": ring_of(r_e),
-        "cutPx": [to_px(p) for p in cut[:: max(1, len(cut) // 16)]],
-        "cutMinRadiusMetres": min(rad) if rad else None,
-        "ringByCut": ring_of(min(rad)) if rad else None,
-        "footprintPx": [min(xs_), min(ys_), max(xs_), max(ys_)] if fp else None,
-        "handleEndPx": to_px(E + a * (KNIVES[kn["type"]]["L"] - kn["depth"])),
-    })
+def knives_in(knives):
+    key_knives, objs = [], []
+    for i, kn in enumerate(knives):
+        ob, parts = make_knife(kn["type"], f"knife{i}")
+        objs += parts
+        E, a = place(ob, kn)
+        bpy.context.view_layer.update()
+        # the cut: the knife's section in the face plane
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.transform(ob.matrix_world)
+        res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0),
+                                     plane_no=(0, 1, 0))
+        cut = [v.co.copy() for v in res["geom_cut"] if isinstance(v, bmesh.types.BMVert)]
+        outside = [ob.matrix_world @ v.co for v in ob.data.vertices if (ob.matrix_world @ v.co).y < -1e-5]
+        bm.free()
+        rad = [math.hypot(p.x, p.z - H) for p in cut]
+        r_e = math.hypot(E.x, E.z - H)
+        fp = [to_px(p) for p in outside]
+        xs_, ys_ = [p[0] for p in fp], [p[1] for p in fp]
+        far = max(cut, key=lambda p: math.hypot(p.x, p.z - H)) if cut else None
+        near = min(cut, key=lambda p: math.hypot(p.x, p.z - H)) if cut else None
+        key_knives.append({
+            "type": kn["type"], "spec": kn,
+            "entryWorld": list(E), "entryPx": to_px(E),
+            "entryRadiusMetres": r_e, "ringAtEntry": ring_of(r_e),
+            "cutPx": [to_px(p) for p in cut[:: max(1, len(cut) // 16)]],
+            "cutEndsPx": [to_px(near), to_px(far)] if cut else None,
+            "cutMinRadiusMetres": min(rad) if rad else None,
+            "cutMaxRadiusMetres": max(rad) if rad else None,
+            "ringByCut": ring_of(min(rad)) if rad else None,
+            "lineTouch": (ring_of(min(rad)) != ring_of(max(rad))) if rad else False,
+            "footprintPx": [min(xs_), min(ys_), max(xs_), max(ys_)] if fp else None,
+            "handleEndPx": to_px(E + a * (KNIVES[kn["type"]]["L"] - kn["depth"])),
+        })
+    return key_knives, objs
+
 
 centre_px = world_to_camera_view(scene, cam, Vector((0, 0, H)))
 ring_px = []
@@ -575,35 +590,56 @@ for e in edges:
     pts = []
     for k in range(0, 360, 10):
         p = Vector((e * math.cos(math.radians(k)), 0, H + e * math.sin(math.radians(k))))
-        q = world_to_camera_view(scene, cam, p)
-        pts.append([q.x * rs_.resolution_x, (1 - q.y) * rs_.resolution_y])
+        pts.append(to_px(p))
     ring_px.append(pts)
 
 # ---------------------------------------------------------------- render
 t_setup = time.time() - T0
-exr = f"{OUT}/{NAME}.exr"
-rs_.filepath = exr
-t1 = time.time()
-bpy.ops.render.render(write_still=True)
-t_render = time.time() - t1
-ex = bpy.data.images.load(exr)
-w_, h_ = ex.size
-pix = np.empty(w_ * h_ * 4, np.float32)
-ex.pixels.foreach_get(pix)
-pix = pix.reshape(h_, w_, 4)[::-1, :, :3]
-np.save(f"{OUT}/{NAME}.npy", pix.astype(np.float16))
-os.remove(exr)
-
-key = {
-    "format": "sim-blender-key/0", "name": NAME, "spec": spec,
-    "resolution": [rs_.resolution_x, rs_.resolution_y],
-    "board": {k: board[k] for k in ("style", "seed", "targetRadiusMetres", "ringEdgesMetres", "ringEdgesFraction")},
-    "boardCentrePx": [centre_px.x * rs_.resolution_x, (1 - centre_px.y) * rs_.resolution_y],
-    "ringEdgesPx": ring_px,
-    "sunWorld": list(sun_world), "sunElevationDeg": math.degrees(el_w), "hdriSunElevationDeg": math.degrees(el_img),
-    "knives": key_knives,
-    "timing": {"setupSeconds": round(t_setup, 1), "renderSeconds": round(t_render, 1),
-               "threads": rs_.threads, "samples": cy.samples},
-}
-json.dump(key, open(f"{OUT}/{NAME}.json", "w"), indent=1)
-print("RENDERED", NAME, "render s", round(t_render, 1), "setup s", round(t_setup, 1))
+frames = spec.get("frames") or [{"name": NAME, "knives": spec.get("knives", []), "border": spec.get("border")}]
+for fr in frames:
+    t0 = time.time()
+    name = fr["name"]
+    try:
+        key_knives, objs = knives_in(fr.get("knives", []))
+        box = fr.get("border")
+        set_border(box)
+        exr = f"{OUT}/{name}.exr"
+        rs_.filepath = exr
+        t1 = time.time()
+        bpy.ops.render.render(write_still=True)
+        t_render = time.time() - t1
+        ex = bpy.data.images.load(exr)
+        w_, h_ = ex.size
+        pix = np.empty(w_ * h_ * 4, np.float32)
+        ex.pixels.foreach_get(pix)
+        pix = pix.reshape(h_, w_, 4)[::-1, :, :3]
+        if box is not None:  # keep only the box
+            x0, y0, x1, y1 = [int(round(v)) for v in box]
+            pix = pix[y0:y1, x0:x1]
+        np.save(f"{OUT}/{name}.npy", pix.astype(np.float16))
+        bpy.data.images.remove(ex)
+        os.remove(exr)
+        key = {
+            "format": "sim-blender-key/0", "name": name, "spec": {k: v for k, v in spec.items() if k != "frames"},
+            "frame": fr, "resolution": [rs_.resolution_x, rs_.resolution_y], "box": box,
+            "board": {k: board[k] for k in ("style", "seed", "targetRadiusMetres", "ringEdgesMetres",
+                                            "ringEdgesFraction")},
+            "boardCentrePx": [centre_px.x * rs_.resolution_x, (1 - centre_px.y) * rs_.resolution_y],
+            "ringEdgesPx": ring_px,
+            "sunWorld": list(sun_world), "sunElevationDeg": math.degrees(el_w),
+            "hdriSunElevationDeg": math.degrees(el_img),
+            "knives": key_knives,
+            "timing": {"setupSeconds": round(t_setup, 1), "renderSeconds": round(t_render, 1),
+                       "threads": rs_.threads, "samples": cy.samples},
+        }
+        json.dump(key, open(f"{OUT}/{name}.json", "w"), indent=1)
+        print("RENDERED", name, "render s", round(t_render, 1), "setup s", round(t_setup, 1), flush=True)
+        for o in objs:
+            bpy.data.objects.remove(o, do_unlink=True)
+    except Exception as e:  # keep going: one bad frame must not stop the set
+        import traceback
+        traceback.print_exc()
+        print("FAILED", name, repr(e), flush=True)
+        for o in list(bpy.data.objects):
+            if o.name.startswith("knife"):
+                bpy.data.objects.remove(o, do_unlink=True)
