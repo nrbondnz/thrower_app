@@ -17,6 +17,7 @@ How these map to the build plan: [[Accounts Roadmap]] (the stages from friends o
 - [[Game Type|Setting game type (scoring, quick draw, Precision, Three targets)]] ✅ (Precision and Three targets scored by hand for now; their camera planned; Quick draw boards can be drawn round, timed only, round or four-cornered, 2026-10-21; Ranked: 5 × 3 at 3 m, 2026-10-22)
 - [[Board Finding|Finding the board (calibration)]] 🟡 (automatic on most boards; stencilled boards with broken rings by Tap the board, 2026-10-21; Quick draw: or draw round each board, round or four-cornered)
 - [[Light Check|Checking the light]] 🟡 (a marker, Light: Good or red with the reason, checked before throwing; Throw anyway in normal sessions, Ranked pauses in poor light; built 2026-12-06, night footage and device checks to come)
+- [[Calibration Knife|The calibration knife]] ✅ (a knife in each bull before throwing, required everywhere with no Skip, one hour across sessions; built 2026-12-06 and 2026-12-07; device checks CK0–CK8 to come)
 
 ## Basic Play
 - [[Round Play|Round play]] ✅
@@ -30,6 +31,7 @@ How these map to the build plan: [[Accounts Roadmap]] (the stages from friends o
 
 ## Across the App
 - [[Instructions and Safety|In-app instructions and safety]] ✅ (Setup → Instructions; the safety points that guard every screen)
+- [[Simulation Mode|Simulation mode]] 🟡 (Setup → Camera → Simulation in test builds: Quick draw on simulated scenes with an answer key, built 2026-12-07; Play and History marking to come; device checks SM0–SM11 to come)
 - [[Look and Feel|Look and feel]] ✅ (2026-10-23: light and dark themes, a bottom bar, the new Home; device checks to come)
 - [[Throwing Stats|Throwing stats]] ✅ (2026-10-23: sessions, knives, per knife, 5s, hit rate, best; History and Home's last session; device checks to come)
 - [[Website]] 🟡 (knifeandaxethrower.com: the domain, branches and a starter page; domain going live)

@@ -1,17 +1,45 @@
 # Mac Handoff: Current State, App Store Setup and Committing
 
-Written 2026-10-09 for **Claude Code on Nigel's Mac**; **latest: build 15, posting from History, leaderboard tables (new Swift to compile), store hygiene and the beta and store flavors (new Xcode schemes), section 0000000000 (2026-10-23)**; build 14, the app design, section 000000000 (2026-10-23; carried by build 15 if 14 never went); builds 11–13 done and handed back to the PC, section 00000000 (2026-10-23); build 11, section 0000000 (2026-10-22); build 10, section 000000 (done 2026-10-21); build 9, section 0000. Nigel will ask you to read this file. Work through it with him. CLAUDE.md and `docs/working-with-nigel.md` load automatically and their rules apply here too, above all the commit rules (below).
+Written 2026-10-09 for **Claude Code on Nigel's Mac**; **latest: build 17, Simulation mode and the calibration knife everywhere, section 000000000000 (2026-12-07; no new Swift, plugins or permissions; the beta scheme is needed for Simulation to reach the iPhone)**; build 16, the calibration knife, section 00000000000 (2026-12-06); build 15, posting from History, leaderboard tables (new Swift to compile), store hygiene and the beta and store flavors (new Xcode schemes), section 0000000000 (2026-10-23)**; build 14, the app design, section 000000000 (2026-10-23; carried by build 15 if 14 never went); builds 11–13 done and handed back to the PC, section 00000000 (2026-10-23); build 11, section 0000000 (2026-10-22); build 10, section 000000 (done 2026-10-21); build 9, section 0000. Nigel will ask you to read this file. Work through it with him. CLAUDE.md and `docs/working-with-nigel.md` load automatically and their rules apply here too, above all the commit rules (below).
 
 Related: [[Common Tasks]] → Ship a Build to TestFlight (the checklist this expands), [[Device Test Plan]], [[backlog]], [[Known Issues]].
 
 ---
+
+## 000000000000. Build 17 (2026-12-07): Simulation Mode, and the Calibration Knife Everywhere
+
+From the PC, pushed to `main`: commits `cf0d0c0` (Task 1), `f0f2513` (Task 2), `9be8f4e` with merge `3b0fd06` (Task 4) and `e56c575` (Task 5) of [[story-checkpoint-simulation-mode]], on top of build 16. Nigel can't test Quick draw without a board or a mount; this lets a tester run it on simulated footage. **Not yet in it (another agent, to come):** a walk-up delay before the knife goes in and a play-every-frame test mode: check `git log` before building.
+
+### What's in it
+- **Calibration knife required everywhere, no Skip:** Play, two-target Play, Ranked and the **live Quick draw** (after the boards are locked and before Start). One calibration lasts an hour across sessions on the same locked boards; when the hour is up the session in progress finishes and the next waits; a big light change asks again at the end of the round. Not seen, or the knife not taken out, in 45 s: **Try again**. The instructions say "collect any knives" first.
+- **Simulation mode (test builds only):** Setup → **Camera (test build only): Real / Simulation**, then Home → Quick draw shows a list of scenes (Clear winner, Same frame, Bounce-out); the boards are tapped and locked as usual, the calibration knife is done by a simulated hand, Start runs the start signal and two simulated throwers throw, and the result shows the scene's **answer key** with a tick or a cross. The sun position (morning, midday, afternoon, overcast) turns each time Quick draw is opened.
+- **New asset:** `assets/simulation/`, 12 folders of `.tfrm` clips and `scene.json`, about **38 MB**, **beta flavor only** (`flavors: [beta]` in `pubspec.yaml`). The earlier "no new assets" lines in this file are out of date for build 17.
+- No new plugins, permissions or `Info.plist` keys; `ios/Podfile.lock` shouldn't change.
+
+### Simulation reaches the iPhone only with the beta scheme
+- Simulation's scenes are in the **beta** flavor only. Until the Mac has the beta and store schemes (build 15 → Flavors), a build has no flavor, so **no `assets/simulation`**, and Setup shows no Camera choice. The calibration knife changes are in every build.
+- So for build 17 on the iPhone: either make the schemes (build 15 → Flavors) and archive the **beta** scheme, or accept a build with the knife changes and **no Simulation**. Simulation can be tested now on Android (`flutter run --flavor beta`, or `adb install -r app-beta-release.apk`).
+
+### To build (Nigel, at the Mac)
+1. `git pull`; bump `version: 1.0.0+17` in `pubspec.yaml`.
+2. `flutter build ios --config-only --release --flavor beta` (without `--flavor` until the Mac has the schemes; then Simulation isn't in the build).
+3. `open ios/Runner.xcworkspace` → scheme **beta**, **Any iOS Device (arm64)** → **Product → Archive** → **Distribute App → App Store Connect → Upload**.
+4. Check the archive: beta has `flutter_assets/assets/simulation/` (~38 MB) and Setup shows Camera → Simulation; a **store** archive has **no** `assets/simulation`, no `assets/live` and no test tools.
+
+### What to Test (for TestFlight)
+- **Calibration knife:** it is asked for every time, on Play, two-target Play and Quick draw; there is no Skip. Push a knife into the bull of each board when no one is throwing, step back, take it out when it says Got it. A second session on the same boards within the hour asks for nothing.
+- **Simulation (if your build has it):** Setup → Camera → Simulation. Home → Quick draw, pick a scene, tap both boards, Lock boards, the calibration knife (watch the simulated hand), Start, and read the result and the answer key (a tick means the app agrees). Try each scene, and come back to Quick draw to see a different light. This one is on a simulated clip: no board needed.
+- Tell us whether slim knives thrown straight are scored, and whether any answer key shows a cross.
+
+### Checks to send
+- CK0–CK8 (updated: no Skip) and SM0–SM11 in [[Device Test Plan]]; FL0–FL3 for the store archive (no `assets/simulation`).
 
 ## 00000000000. Build 16 (2026-12-06): Calibration Knife, for Mark
 
 Nigel wants this on Mark's iPhone as soon as possible (Mark is in the UK). From the PC, pushed to `main` (commits `6e93eb5`, `4d898f0`, `2634d39`), on top of the light check (2026-12-05/06) and everything since build 13.
 
 ### What's in it
-- **Calibration knife** ([[story-checkpoint-calibration-knife]]): after locking the target on Play or two-target Play, the app asks for a knife in the bull of each board, then for it to be taken out; slim knives thrown straight are then scored instead of taken for bounce-outs. Skip in normal sessions; required in Ranked; asks again after an hour or a big light change.
+- **Calibration knife** ([[story-checkpoint-calibration-knife]]): after locking the target on Play or two-target Play, the app asks for a knife in the bull of each board, then for it to be taken out; slim knives thrown straight are then scored instead of taken for bounce-outs. (Build 16 as sent: Skip in normal sessions, required in Ranked, asks again after an hour or a big light change. **Build 17 removes Skip**, see below.)
 - **Light check** ([[story-checkpoint-light-check]]): the Light: Good / red marker on Play, two-target Play and the live Quick draw.
 
 ### To build (Nigel, at the Mac)
@@ -20,7 +48,7 @@ Nigel wants this on Mark's iPhone as soon as possible (Mark is in the UK). From 
 3. `open ios/Runner.xcworkspace` → **Any iOS Device (arm64)** → **Product → Archive** → **Distribute App → App Store Connect → Upload**.
 
 ### What to Test (for TestFlight)
-- After locking the target, push a knife into the bull of each board when no one is throwing, step back, then take it out when it says Got it. Then throw as usual, including slim knives thrown straight. Try a session with Skip too, and tell us whether slim knives are scored.
+- After locking the target, push a knife into the bull of each board when no one is throwing, step back, then take it out when it says Got it. Then throw as usual, including slim knives thrown straight. Tell us whether slim knives are scored. (Build 16 had a Skip; build 17 has none.)
 
 ## 0000000000. Build 15 (2026-10-23): Posting From History, Leaderboards Tab, Test Sessions
 
@@ -35,7 +63,7 @@ Waiting for the Mac. Build 13 is the last one out (`e4a1f6c`). If build 14 (sect
 - **A Leaderboards tab** in place of Throw: **3 m knives · 3 × 5** opens the app's own table (see Also in it: leaderboard tables). Home's "Quick actions" is now **Throwing types**.
 - **Test sessions** (test builds only): Setup → Test sessions (test build only) → **Add 10 test sessions** and **Remove test sessions**. Marked Test, left out of the stats, never backed up. They post only to a separate test leaderboard, `test.ranked.3m.5x3`, shown on the Leaderboards tab only in test builds.
 - Commits `7030b33` (Tasks 1–4) and `46ed757` (Review Agent fixes), then Task 5 (docs).
-- **New:** two build flavors, **beta** and **store** (see Flavors: beta and store schemes, below). And a build flag, `THROWER_TEST_TOOLS`, needed only until the schemes exist. No new permissions, assets or `Info.plist` keys. Nothing for Signing & Capabilities. The bundle ID and signing are unchanged. (One plugin made direct, `url_launcher`: see Also in it, below.)
+- **New:** two build flavors, **beta** and **store** (see Flavors: beta and store schemes, below). And a build flag, `THROWER_TEST_TOOLS`, needed only until the schemes exist. No new permissions, assets or `Info.plist` keys (as of build 15; build 17 adds the beta-only `assets/simulation/`, below). Nothing for Signing & Capabilities. The bundle ID and signing are unchanged. (One plugin made direct, `url_launcher`: see Also in it, below.)
 - The history file has three extra fields (`changedByHand`, `posted`, `test`); its version is unchanged, so earlier builds still read it.
 
 ### Also in it: Help and support (compliance, 2026-10-23)
@@ -62,7 +90,7 @@ Waiting for the Mac. Build 13 is the last one out (`e4a1f6c`). If build 14 (sect
 - **Setup → Tools** shows **Live test** and **Scoring test target** only in test builds, commit `ae22576`. **Calibrate target** stays.
 - The Instructions mention the Live test recording only in test builds.
 - **Two flavors** (Task 2, commit `8ed8624`; why in [[Design Decisions]] → Build Flavors: Beta and Store):
-  - **beta:** for testers. Has the Live test recordings (`assets/live/`, about 87 MB, real people with voices) and the test tools.
+  - **beta:** for testers. Has the Live test recordings (`assets/live/`, about 87 MB, real people with voices), the test tools and, from build 17, the Simulation scenes (`assets/simulation/`, about 38 MB).
   - **store:** neither. Every App Store build.
   - The test tools show in a debug build, the beta flavor, or with `THROWER_TEST_TOOLS`, and **never** in the store flavor.
   - Live test shows only when the recordings are in the build (`liveRecordingsProvider`).
@@ -104,7 +132,7 @@ Do this first, before the archive, if there's time. Then build 15 is a **beta** 
 8. **Check:**
    - `flutter build ios --config-only --release --flavor beta`, then `grep FLAVOR ios/Flutter/Generated.xcconfig` shows `FLAVOR=beta`.
    - Archive **beta**: the archive's `flutter_assets/assets/live/` is there, and Setup has Live test and Test sessions.
-   - Archive **store**: no `assets/live`, no test tools.
+   - Archive **store**: no `assets/live`, **no `assets/simulation`** (from build 17), no test tools.
 9. **Commit** `project.pbxproj`, `xcshareddata/xcschemes/beta.xcscheme` and `store.xcscheme`, the Runner scheme's deletion, and `Podfile.lock` if it changed. **The Review Agent checks the `project.pbxproj` diff first.**
 10. **From then on:**
     - TestFlight: `flutter build ios --config-only --release --flavor beta`, archive the **beta** scheme.

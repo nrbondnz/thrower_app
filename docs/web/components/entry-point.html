@@ -26,14 +26,20 @@
   </dl>
 
   <div class="detail-body">
-    <p>Seen face on, <code>faceOnEntry</code> takes the knife's shape nearest the bull. From the side, <code>GeometricEntryEstimator</code> compares the before and after pictures by colour, keeps the grey steel pixels (a shadow keeps the board's hue), finds the knife's axis, and takes the end away from the outward direction.</p>
-    <p>Nigel's rule: "find the solid shape of the knife; score where the blade goes into the wood; a shadow comes from the knife, on the side away from the light". Improving this is the paused entry-point story.</p>
+    <p><strong>Two estimators, one switch.</strong> <code>isFaceOn</code> asks whether the outer ring's short axis is at least 0.9 x its long axis (the Live test recordings, filmed from the throwing line, are 0.95 to 0.97; the intended mount, 45 degrees to the side, is about 0.7). Face on, <code>ThrowWatcher</code> calls <code>faceOnEntry</code> at once; from the side it waits one frame and runs <code>GeometricEntryEstimator</code> off the UI thread on the full-size before and after pictures.</p>
+    <p><code>faceOnEntry</code> takes the classifier's new shape (in the 320 px frame), the distance of each pixel from the bull, and the centre of the pixels within 1 px of the 2nd percentile distance. A camera in front of the board sees a handle lean away from the point it looks along, roughly the bull, so the pixels nearest the bull are where it went in; it is also the line rule. <strong>16 of 19</strong> knives exactly as Nigel scored them on the dusk Live test; all three misses score too high, because a shadow is new too and pulls the entry inwards (Gap 3).</p>
+    <p><code>GeometricEntryEstimator</code> compares the pictures by <em>colour</em> (largest channel difference over 20, re-aligned, 2 px tolerance), keeps the largest changed shape touching the board, then the <em>steel</em> pixels (saturation under 0.3, so a shadow, which keeps the board's hue, is left out; the whole shape if too little is grey). Their principal axis is the knife's line; <code>outwardDirection</code> (bull centre minus outer centre: a tilted circle's centre shifts towards the far side, and a stick leans that way) says which end is the handle; the entry is the centre of the pixels at the other end (within 2 px of the 2nd percentile). On face-on footage its tilt cue is noise and it scored 5 to 9 of 19.</p>
+    <p><strong>Known weaknesses:</strong> shadows (Gap 3: today's rule is 58% exact on the simulator's full-size board, 11% for a straight knife on the sunny side), and the 320 px frame (the board is about 56 px across on the simulated scenes; the same rule at full resolution scored 68%). The blade is a single point: <code>bladeHalfWidth</code> is never passed in play.</p>
+    <p>Nigel's rule: "find the solid shape of the knife; score where the blade goes into the wood; a shadow comes from the knife, on the side away from the light". A prototype toolbag that tries to follow it is on <a href="scoring-toolbag.html">the Scoring toolbag page</a> (not in the app). Everything is on <a href="../flows/scoring-a-throw.html">Scoring a throw</a>.</p>
   </div>
 
   <h2 class="section-heading">Functions</h2>
   <dl class="functions">
-    <div><dt><code>findKnifeEntry</code></dt><dd>faceOnEntry or GeometricEntryEstimator</dd></div>
-    <div><dt><code>outwardDirection</code></dt><dd>which way the handle points in the picture</dd></div>
+    <div><dt><code>findKnifeEntry</code></dt><dd>compute() wrapper: GeometricEntryEstimator on the full-size before and after pictures</dd></div>
+    <div><dt><code>isFaceOn(calibration, ratio 0.9)</code></dt><dd>short axis at least 0.9 x long axis: the switch between the two estimators</dd></div>
+    <div><dt><code>faceOnEntry(knife, calibration)</code></dt><dd>pixels nearest the bull (2nd percentile + 1 px), on the 320 px frame</dd></div>
+    <div><dt><code>GeometricEntryEstimator.estimate</code></dt><dd>colour change (20), steel pixels (saturation under 0.3), principal axis, end away from outwardDirection</dd></div>
+    <div><dt><code>outwardDirection</code></dt><dd>bull centre minus outer centre; the outer ellipse&#x27;s short axis if they almost coincide</dd></div>
   </dl>
 
   <h2 class="section-heading">Used in</h2>
@@ -42,6 +48,12 @@
       <div class="cat"><span class="swatch" style="background:var(--game)"></span>Game flow</div>
       <h3>A throw → a score (Play)</h3>
       <p>Motion → episode → stuck or bounce-out → entry point → score; collecting the knives closes the round.</p>
+      <span class="more">Open →</span>
+    </a>
+    <a class="flow-card" href="../flows/scoring-a-throw.html">
+      <div class="cat"><span class="swatch" style="background:var(--scoring)"></span>Core mechanism</div>
+      <h3>Scoring a throw: frame to score</h3>
+      <p>Every tool from camera frame to score: the classifier, the calibration knife&#x27;s 40% floor, the entry estimators, the mapping and the rings; weaknesses and the prototype.</p>
       <span class="more">Open →</span>
     </a>
   </div>

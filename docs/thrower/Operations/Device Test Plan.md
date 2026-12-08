@@ -667,13 +667,13 @@ For [[story-checkpoint-store-release-hygiene]] Task 2 (two build flavors, **beta
 
 - **FL0 (the store APK: no Live test, no test tools)**
   - **Do:** On the Samsung, `flutter build apk --release --flavor store`, then `adb install -r build/app/outputs/flutter-apk/app-store-release.apk`. Open **Setup**, **Leaderboards** and Setup → **Instructions** → Quick draw
-  - **Look for:** Tools has only **Calibrate target**. No **Test sessions (test build only)** section, no Test leaderboard card. The Quick draw instructions don't mention the Live test recording. The APK is about 76 MB, not about 164 MB. History and names are still there (same app ID)
+  - **Look for:** Tools has only **Calibrate target**. No **Test sessions (test build only)** section, no Test leaderboard card. The Quick draw instructions don't mention the Live test recording. The APK is about 76 MB, not about 164 MB (the beta, bigger by the Simulation scenes since 2026-12-07: about 200–230 MB now). **Setup has no Camera (Real / Simulation) choice**; the APK has no `assets/simulation`. History and names are still there (same app ID)
 - **FL1 (the beta APK: both)**
   - **Do:** `flutter build apk --release --flavor beta`, then `adb install -r build/app/outputs/flutter-apk/app-beta-release.apk`. Open the same screens
-  - **Look for:** Tools has **Calibrate target**, **Live test** and **Scoring test target**. **Test sessions** is on Setup, and the Test board on Leaderboards. Live test plays a recording. The Quick draw instructions mention the Live test recording
+  - **Look for:** Tools has **Calibrate target**, **Live test** and **Scoring test target**. **Test sessions** is on Setup, and the Test board on Leaderboards. Live test plays a recording. **Setup has Camera (test build only): Real / Simulation** (SM0). The Quick draw instructions mention the Live test recording
 - **FL2 (an iPhone archive from each scheme)**
   - **Do:** On the Mac, once the schemes exist: archive **beta** and install it (TestFlight), then archive **store** (an App Store build; check it before any submission)
-  - **Look for:** The beta archive has `flutter_assets/assets/live/`, and Setup has Live test and Test sessions. The store archive has no `assets/live/`, and Setup has no test tools. `grep FLAVOR ios/Flutter/Generated.xcconfig` showed the matching flavor before each archive
+  - **Look for:** The beta archive has `flutter_assets/assets/live/`, and Setup has Live test and Test sessions. The store archive has no `assets/live/` and **no `assets/simulation/`**, and Setup has no test tools and no Camera choice. `grep FLAVOR ios/Flutter/Generated.xcconfig` showed the matching flavor before each archive
 - **FL3 (Live test absent when the recordings are missing)**
   - **Do:** On the iPhone, before the Xcode schemes exist: a build with no flavor, made with `THROWER_TEST_TOOLS` (or a debug run from Xcode). It has test tools but no recordings
   - **Look for:** Setup has **Scoring test target** and Test sessions, but **no Live test**. The Quick draw instructions don't mention the Live test recording. Nothing crashes
@@ -727,7 +727,7 @@ For [[story-checkpoint-light-check]] (requirement [[Light Check]]; why in [[Desi
 
 ## Calibration Knife Checks (added 2026-12-06)
 
-For [[story-checkpoint-calibration-knife]] (why in [[Design Decisions]] → Calibration Knife). Any build from commit `2634d39` on. Go to the board only when no one is throwing.
+For [[story-checkpoint-calibration-knife]], with the rules of [[story-checkpoint-simulation-mode]] (2026-12-07: required everywhere, **no Skip**, one hour across sessions; why in [[Design Decisions]] → Calibration Knife). CK3, CK4, CK6 and CK7 were rewritten for build 17 (commit `cf0d0c0` on); CK8 is new. Go to the board only when no one is throwing.
 
 - **CK0 (asked for after locking)**
   - **Do:** Play, one board; Calibrate; **Lock target**
@@ -737,22 +737,89 @@ For [[story-checkpoint-calibration-knife]] (why in [[Design Decisions]] → Cali
   - **Look for:** Within a second or two: "Got it. When no one is throwing, take the knife out, then step back." Take it out and step back: "Calibration knife: done", and throwing starts (once the light is good)
 - **CK2 (a slim knife thrown straight is scored)**
   - **Do:** After CK1, throw a slim knife that goes in straight, in dull light if you can
-  - **Look for:** Scored, not taken for a bounce-out. Compare with a session where you Skip (CK3)
-- **CK3 (Skip)**
-  - **Do:** New session; at the panel tap **Skip**
-  - **Look for:** "Calibration knife skipped: slim knives may be missed." Throwing starts. The **Calibration knife** button asks again
+  - **Look for:** Scored, not taken for a bounce-out. Compare with the same knife before a calibration, if you have a recording or a note of it
+- **CK3 (no Skip; a second session within the hour asks for nothing)**
+  - **Do:** Finish the session (or a Quick draw match), then start another on the same locked boards within the hour. Also look at the panel in a new session
+  - **Look for:** There is **no Skip** anywhere on the panel. The second session on the same boards starts throwing with no knife asked for (the kept calibration). Locking different boards, or an app restart, asks again
 - **CK4 (not seen)**
   - **Do:** At the panel, don't put a knife in; wait 45 s
-  - **Look for:** "Can't see a knife in the bull. When no one is throwing, check the light…", with **Try again** and **Skip**
+  - **Look for:** "Can't see a knife in the bull. When no one is throwing, check the light…", with **Try again** (no Skip)
 - **CK5 (two boards)**
   - **Do:** Two-target Play; lock both boards
   - **Look for:** "…push a knife into the bull of each board…"; "Got them" only once both are seen; done once both are out
 - **CK6 (Ranked)**
   - **Do:** Ranked: 5 × 3 at 3 m; lock the target
-  - **Look for:** The panel has no Skip; throwing waits until it's done
+  - **Look for:** The panel has no Skip (as every mode); throwing waits until it's done
 - **CK7 (asks again when the light changes)**
   - **Do:** After CK1, let the light change a lot (the sun going in or out, or a lamp switched off) when no one is throwing
-  - **Look for:** "The light has changed (or an hour has passed): when no one is throwing, a calibration knife again would help." A normal session keeps scoring; Ranked stops scoring until it's done again
+  - **Look for:** Mid-round nothing changes and scoring goes on. At the **end of the round** (Play: the knives collected; Quick draw: before the next Start) the panel says "The light has changed: when no one is throwing, a calibration knife again would help", and throwing (Start) waits until it's done again. The same for "An hour has passed", but only **before the next session**: a session in progress is never interrupted
+- **CK8 (the knife on the live Quick draw)**
+  - **Do:** Home → Quick draw; tap and lock both boards
+  - **Look for:** After the light is Good, the panel asks for "…collect any knives, push one into each board's bull, then step back"; **Start** is greyed until both knives are in and out. Then a slim knife that sticks straight counts, and wins if it is first. Leave the knife in for 45 s after Got them: the panel offers **Try again**
+
+## Simulation Mode Checks (added 2026-12-07)
+
+For [[story-checkpoint-simulation-mode]] (why in [[Design Decisions]] → Simulation Mode; the requirement is [[Simulation Mode]]). **On Android first** (the beta APK: `flutter run --flavor beta`, or `adb install -r build/app/outputs/flutter-apk/app-beta-release.apk`, never `flutter install`); the iPhone has Simulation only once the Mac has the beta scheme ([[Mac Handoff]] → Build 17). No board, mount or throwing needed. Named **SM**n.
+
+- **SM0 (Setup: the Camera choice)**
+  - **Do:** Open Setup, scroll to **Camera (test build only)**
+  - **Look for:** A **Real / Simulation** switch with **Real** selected, and a line saying Quick draw and Play show simulated throwers. Choose **Simulation**. Close the app and open it again: it is **Real** again
+- **SM1 (the scene picker)**
+  - **Do:** With Simulation on, Home → **Quick draw**
+  - **Look for:** A list first: **Clear winner**, **Same frame**, **Bounce-out**, each with a one-line description. Back from the list opens nothing. Pick **Clear winner**
+- **SM2 (the simulated camera, and finding the boards)**
+  - **Do:** Tap Player 1's board, then Player 2's; **Lock boards**
+  - **Look for:** The picture is a simulated scene marked **Simulation**, with two boards left and right and no one in view; the taps find both boards and outline them. Light check: **Light: Good**
+- **SM3 (the calibration knife parts)**
+  - **Do:** At the knife panel, wait for the simulated knife
+  - **Look for:** "Calibration knife: when no one is throwing, collect any knives, push one into each board's bull…". The picture shows a hand pushing a knife into each bull, then no one; the panel says "Got them"; the hand takes the knives out; "Calibration knife: done". **Start** is available only now
+- **SM4 (Start, the signal and the throws)**
+  - **Do:** Tap **Start**
+  - **Look for:** The 5 beeps and lights, a pause, the go beep; the simulated throwers throw on go and the knives stick (or, in Bounce-out, one bounces). Nobody touches the phone between Start and the result
+- **SM5 (the result and the answer key)**
+  - **Do:** Read the result panel for each scene
+  - **Look for:** The usual result (who won, each player's time), then a line under it: "Answer key: Player 2 first (0.80 s v 0.90 s) ✓" (green) or ✗ (orange). Clear winner: Player 2 first. Same frame: decided on score. Bounce-out: the other player wins. A ✗ is a finding: send the screenshot
+- **SM6 (the next round, and a new match)**
+  - **Do:** **Next round**, then Start again after the knife is kept (no new knife within the hour)
+  - **Look for:** The picture goes back to empty boards (`reset`); a round on the same boards asks for no new calibration knife (CK3); **New match** and **Choose boards again** also reset to empty boards
+- **SM7 (the sun turns)**
+  - **Do:** Back out to Home, open Quick draw again, pick the same scene; repeat three times
+  - **Look for:** A different light each time (morning low from the left, midday high, afternoon low from the right, overcast), in that order, then round again. The sun stays the same through one lock, calibration and match
+- **SM8 (all three scenes)**
+  - **Do:** Run SM2–SM5 on **Same frame** and **Bounce-out** too, in at least two sun positions each
+  - **Look for:** The answer key ticks (the app agrees with the scene) in good light; where it shows ✗ in overcast or sun, note the scene and sun
+- **SM9 (back and Choose boards again)**
+  - **Do:** Back out of Quick draw mid-calibration; open it again. In another run, **Choose boards again** after a result
+  - **Look for:** Nothing crashes; the picture is empty boards at the start of each; a new lock asks for the calibration knife again (CK3)
+- **SM10 (Real again)**
+  - **Do:** Setup → Camera → **Real**, then Home → Quick draw
+  - **Look for:** No scene list; the phone's real camera opens as before, with no "Simulation" mark
+- **SM11 (the store build hides it)**
+  - **Do:** `flutter build apk --release --flavor store`, install it, open Setup
+  - **Look for:** No **Camera (test build only)** section and no Simulation anywhere; Home → Quick draw opens the real camera. The APK has no `assets/simulation` (FL0)
+
+### Play in Simulation (added 2026-12-07, Task 7)
+
+Run after SM0–SM11, with Setup → Camera → **Simulation**. Each check ends with History (SP5). Findings expected: the round scenes don't yet match their answer keys ([[15-play-simulation-findings]]), so a cross is a finding to note, not a failure of the check.
+
+- **SP0 (1 player: Play on the solo scene)**
+  - **Do:** Home → Play (or Throw), 1 player, **Start**; pick the scene (**Play: one player**); tap Find target or Tap the board on the picture as usual, lock the board
+  - **Look for:** The scene list shows only the scenes for the setup chosen (here the solo one), each choice in the next sun. Back from the list opens nothing. No Ranked option. The picture is marked **Simulation**. Light check, then the calibration knife by the simulated hand, then **Start throwing**
+- **SP1 (rounds play on their own)**
+  - **Do:** After the knife, once throwing is allowed, watch without touching the phone
+  - **Look for:** Round 1's three knives arrive about 1.5 s apart, a hand pulls them out, a pause of about 3 s, then round 2, then round 3. The scores appear as each knife sticks; a bounce-out scores 0. After round 3 the picture holds on the empty board
+- **SP2 (the answer key per round)**
+  - **Do:** Read the line after each completed round
+  - **Look for:** "Answer key, round 1: 3 · 5 · 2 ✓" (green) or ✗ (orange) for each round. Note each ✗ with the scene and sun
+- **SP3 (2 players on 1 target: the turns scene)**
+  - **Do:** Play setup: 2 players, 1 target, **Start**; pick **Play: two players, one target**; lock the board and do the knife
+  - **Look for:** Player 1's three knives, collected, then Player 2's three, collected, in each round; the turn passes after the collection. Rounds 1–3 check against the key
+- **SP4 (2 targets: the two-boards scene)**
+  - **Do:** Play setup: 2 players, 2 targets, **Start**; pick **Play: two players, two targets**; tap and lock both boards; the knife for each
+  - **Look for:** Both boards get knives at about the same time (Player 2 a little after Player 1) and both are collected; each player's scores on their own board; the key per round
+- **SP5 (History marks it Simulation)**
+  - **Do:** Finish the game (or Finish game), open History, then Home
+  - **Look for:** The session says **Simulation: <scene> · <sun>**, and "played in Simulation" where it says it cannot be posted. It is not in the stats and Home's last session still shows the last real one. **New game** / **Reset game** mid-way restarts at round 1 with empty boards. Setup → Camera → **Real**: Play opens the real camera again
 
 ## When Results Come Back
 

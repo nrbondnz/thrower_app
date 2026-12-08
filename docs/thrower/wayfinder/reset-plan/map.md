@@ -48,7 +48,7 @@ An approved **reset plan**, decided by **20 December 2026**, in four parts: (a) 
 - **Simulated tester:** whether automated runs of the app on recordings (emulator or integration tests) can replace a share of the device checks. Revisit after the triage shows how many checks remain.
 - **Fair play in remote competitions:** how a competitor trusts the other phone's score (strict mode, recordings kept as proof, disputes). Sharpens once the remote-match ticket says what a match is.
 - **Finding someone to compete with:** friends, invites, open challenges, rankings between players. Ties to accounts stage 3 (friends) in the Accounts Roadmap; sharpens after the remote-match ticket.
-- **Order inside the vision work:** the six gaps are now listed (gap inventory); which goes first depends on the trust bar and the fidelity check.
+- **Order inside the vision work:** the six gaps are now listed (gap inventory); which goes first depends on the trust bar and the fidelity check. The simulated Quick draw scenes add findings (a slanted wide knife missed in overcast light, throws timed in flight, scores a ring out): [What do the simulated Quick draw scenes say about the vision gaps?](14-quick-draw-simulation-findings.md). The simulated Play rounds add more (calibration knife unseen, entries a ring out, collections miscounted): [What do the simulated Play rounds say about the vision gaps?](15-play-simulation-findings.md).
 
 ## Out of scope
 

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KnifeCalibrationPanel and KnifeCalibrationKeeper — Thrower App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<div class="page">
+  <nav class="breadcrumb"><a href="../index.html">← Architecture overview</a></nav>
+
+  <header class="title-block">
+    <span class="eyebrow"><span class="swatch" style="background:var(--game);display:inline-block;margin-right:6px;border-radius:2px;width:9px;height:9px;"></span>Game · Component</span>
+    <h1>KnifeCalibrationPanel and KnifeCalibrationKeeper</h1>
+    <p class="dek">A knife in each bull, then taken out: required on every board, every session, with no Skip, and kept for an hour across sessions.</p>
+  </header>
+
+  <dl class="facts-strip">
+    <div><dt>Type</dt><dd>Widget + class</dd></div>
+    <div><dt>Defined in</dt><dd><code>lib/ui/knife_calibration_panel.dart</code><br><code>lib/game/knife_calibration_keeper.dart</code><br><code>lib/vision/knife_calibration.dart</code><br></dd></div>
+    <div><dt>Used when</dt><dd>After the boards are locked and the light is Good, on Play, two-target Play and the live Quick draw</dd></div>
+  </dl>
+
+  <div class="detail-body">
+    <p>The panel asks for a knife in the bull of each board (collect any knives first), then for it to be taken out; thrown knives down to 40% of the calibration knife then count as stuck, so slim knives thrown straight are scored. Not seen, or not taken out, in 45 s: Try again.</p>
+    <p><code>KnifeCalibrationKeeper</code> keeps the last calibration for the same locked boards for an hour, so the next session asks for nothing. When the hour is up the session in progress finishes and the next waits; a big light change (40%) asks again at the end of the round. Quick draw gives each board's calibration to <code>QuickDrawWatcher(knives:)</code>.</p>
+  </div>
+
+  <h2 class="section-heading">Functions</h2>
+  <dl class="functions">
+    <div><dt><code>keptFor(boards) · lastFor(boards)</code></dt><dd>the kept calibration under an hour · however old</dd></div>
+    <div><dt><code>keep · noteLight · timeLeft</code></dt><dd>store it, with the light&#x27;s brightness · what is left</dd></div>
+    <div><dt><code>atSessionBreak · atRoundBreak</code></dt><dd>when the hour, or a light change, may ask again</dd></div>
+    <div><dt><code>onReadyChanged</code></dt><dd>throwing (Quick draw: Start) waits until it is done</dd></div>
+    <div><dt><code>cues</code></dt><dd>publishes placeKnife and removeKnife for a simulated scene</dd></div>
+  </dl>
+
+  <h2 class="section-heading">Used in</h2>
+  <div class="used-in-grid">
+    <a class="flow-card" href="../flows/calibration-knife.html">
+      <div class="cat"><span class="swatch" style="background:var(--game)"></span>Game flow</div>
+      <h3>Calibration knife: a knife in each bull, once an hour</h3>
+      <p>A knife in each bull, then out: required on every board, no Skip, kept an hour across sessions on the same boards.</p>
+      <span class="more">Open →</span>
+    </a>
+    <a class="flow-card" href="../flows/live-quick-draw.html">
+      <div class="cat"><span class="swatch" style="background:var(--game)"></span>Game flow</div>
+      <h3>Live Quick draw: start signal to result</h3>
+      <p>The start signal, both boards queued at 60 fps from 1 s before go, the result in large type.</p>
+      <span class="more">Open →</span>
+    </a>
+  </div>
+
+  <footer class="colophon">lib/ui/knife_calibration_panel.dart · lib/game/knife_calibration_keeper.dart · lib/vision/knife_calibration.dart</footer>
+</div>
+</body>
+</html>

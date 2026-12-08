@@ -518,11 +518,11 @@ Requirement: [[Look and Feel]], [[Throwing Stats]], [[Game Recording]]. Design: 
 **Requirement:** [[Instructions and Safety]], [[Rankings]]. **Story:** [[story-checkpoint-store-release-hygiene]] Task 2 (backlog #6). Nigel approved 2026-10-23.
 
 ### Decision: two flavors, beta and store
-- **beta:** for testers (TestFlight, Play testing) and development. Has the Live test recordings and the test tools.
-- **store:** for the App Store and Google Play. Neither.
+- **beta:** for testers (TestFlight, Play testing) and development. Has the Live test recordings, the test tools and (2026-12-07) the Simulation scenes (`assets/simulation/`, ~77 MB: Quick draw and Play).
+- **store:** for the App Store and Google Play. None of them.
 - **Same app ID** (`nz.nrbond.thrower`) and signing: they're the same app, built for testers or the store.
 - **Named beta, not test:** Android forbids flavor names starting with "test".
-- **Why:** the recordings are real people, with voices in the Quick draw clip. They stay with testers and never reach the public. A store build is also smaller: the Android store APK is 76 MB, the beta 164 MB.
+- **Why:** the recordings are real people, with voices in the Quick draw clip. They stay with testers and never reach the public. A store build is also smaller: the Android store APK is 76 MB, the beta 164 MB before Simulation (about 200–230 MB with the scenes, [[Known Issues]]).
 - *Not chosen:* removing the recordings (testers lose Live test, which Nigel kept for TestFlight on 2026-10-11); keeping them with written consent (the app stays 87 MB bigger).
 
 ### Decision: the recordings are a beta-only asset
@@ -530,6 +530,11 @@ Requirement: [[Look and Feel]], [[Throwing Stats]], [[Game Recording]]. Design: 
 - **`liveRecordingsProvider`** (`lib/providers.dart`) reads the asset manifest and says whether any `assets/live/` file is in this build.
 - **Live test** on Setup, and the Instructions' line about its recording, show only when the test tools are on **and** the recordings are there.
 - **Why the check:** an iPhone build with no flavor (before the Xcode schemes exist) can have the test tools (the define) but no recordings. It mustn't offer a Live test it can't play.
+
+### Decision: the Simulation scenes are a beta-only asset (2026-12-07)
+- `pubspec.yaml` lists `assets/simulation/` and its 24 scene and sun folders (6 scenes × 4 suns) with `flavors: [beta]` ([[Design Decisions]] → Simulation Mode). The beta APK is about 77 MB bigger than without them (about 200–230 MB in all, [[Known Issues]]).
+- **A store archive must have no `assets/simulation`** as well as no `assets/live` and no test tools; the release checklist ([[Store Compliance]], [[Mac Handoff]]) checks for it.
+- **On the iPhone, Simulation reaches a build only once the Mac has the beta scheme:** a build with no flavor has no `assets/simulation`, so Setup shows no Camera choice. Until then Simulation is for Android (`flutter run --flavor beta`, `app-beta-release.apk`).
 
 ### Decision: test tools follow the flavor
 - `testToolsEnabled = appFlavor != 'store' && (kDebugMode || appFlavor == 'beta' || THROWER_TEST_TOOLS)`.
@@ -757,7 +762,7 @@ The camera path keeps frames at full camera resolution for this (`frameToRgb(max
 
 - **Someone passing close to the camera** (board 2 at 97 s: a body filled the picture for 2.6 s) ended a round with one knife thrown. → A "visit" under **3 s** (`minVisit`) in which no one stood still and no known knife was taken is **nothing**. The shortest real collection took 3.9 s.
 
-**Where a face-on knife went in (Task 6):** the side-view estimator decides which end is the handle from the board's tilt, which is noise on a face-on board (both recordings' rings are 0.95–0.97 as tall as wide), and it re-finds the knife by colour without the compression handling. On a **face-on** board (`isFaceOn`: short axis ≥ 0.9 × long axis), `faceOnEntry` takes the classifier's knife shape and uses its pixels **nearest the bull**. A camera in front of the board sees a handle lean away from the point it looks along (roughly the bull), and it's also the line rule (touching a line scores the higher ring).
+**Where a face-on knife went in (Task 6; all the scoring tools in one place: [[Scoring Tools]]):** the side-view estimator decides which end is the handle from the board's tilt, which is noise on a face-on board (both recordings' rings are 0.95–0.97 as tall as wide), and it re-finds the knife by colour without the compression handling. On a **face-on** board (`isFaceOn`: short axis ≥ 0.9 × long axis), `faceOnEntry` takes the classifier's knife shape and uses its pixels **nearest the bull**. A camera in front of the board sees a handle lean away from the point it looks along (roughly the bull), and it's also the line rule (touching a line scores the higher ring).
 - Against Nigel's scores (19 knives): **11 exact**, off by 12 rings in all. Alternatives: the shape's middle 11 exact (off by 13); the end along its axis nearer the bull 10; the side-view estimator 5–9.
 - All but two are within a ring. The two are board 1 at 40.5 s and 43.2 s, where the changed shape isn't where Nigel places the knife (dark knives in the dark bull barely change the picture).
 - At 140 px the rings are ~8 px apart and Nigel's own reading "is not always clear", so the replay test sets a floor (5 of 10 and 6 of 9), not a match.
@@ -773,6 +778,9 @@ The camera path keeps frames at full camera resolution for this (`frameToRgb(max
 - **Results:** rings found right every 10 s at 17 of 19 times (board 1) and 10 of 19 (board 2), against 13 and 8 on the copy. Knives scored exactly as Nigel did: **12 of 19** (11 on the copy). Nearest-the-bull is still the best entry rule (the middle of the shape: 9; the axis end: 7). Nigel's key was read from the copy, so some of the 7 differences may be the key's.
 - **2026-10-13: the key re-scored from the original.** Nigel re-scored every stuck knife ("as close as I can get"), then reviewed the app's misses: three were his (now changed in the key), three are the app's. Now **16 of 19** exact (Target 1: 9 of 10; Target 2: 7 of 9; the replay test floors are 9 and 7). All three misses score too high: `faceOnEntry` takes the pixels nearest the bull, and a shadow pulls that in (board 1 at 2:17 and board 2 at 1:10 followed the shadow; board 2 at 1:46 put the tip in red where the board below it is white).
 - **How Nigel scores a knife (the rule the app should follow):** "find the solid shape of the knife; score where the blade goes into the wood; a shadow comes from the knife, on the side away from the light". And: *"we need the app to focus on finding the entry point. If it's obscured, it's likely the score that you can see, as the knife has gone in directly in line with the camera."* Planned in [[story-checkpoint-entry-point]]; the misses and his reasons are in the Live Camera README → Answer Key.
+
+> **Prototype, not part of the app (2026-12-08):** a **shadow-aware entry point** was tried on the PC in branches `prototype/shadow-entry` and `prototype/scoring-check` (the latter with a Scoring check screen, installed only on Nigel's test phone). Neither is merged; nothing in `lib/` on `main` uses it, and it is **not** part of the app's architecture. Its results, on the Simulation round scenes, are in [[15-play-simulation-findings]]. The entry point in the app is still `faceOnEntry` as above. Every tool, today's and the prototype's, is laid out in [[Scoring Tools]].
+
 ## Light Check (2026-12-05)
 
 **Requirement:** [[Light Check]]. **Story:** [[story-checkpoint-light-check]] (backlog #24). Also serves [[Rankings]] (fair scores).
@@ -1275,11 +1283,69 @@ Each tone fades in and out over 5 ms so it doesn't click. Generated rather than 
 ### Decision: how it's asked for
 - On Play and two-target Play, once the target is locked (`KnifeCalibrationPanel`); throwing starts when both the light check and the calibration knife allow it.
 - The step looks only at still frames (board in view), twice in a row 400 ms apart: in, then out. A shape over 6% of the board is someone at the board, not a knife.
-- Normal sessions: **Skip**. Ranked: required. Not seen within 45 s: says so, **Try again**.
-- **Asks again** after 1 hour, or when `LightReading.mean` moves 40% from its value at calibration: normal sessions keep scoring and are offered it; Ranked pauses detection until it's done.
+- *Replaced 2026-12-07 (below):* Skip in normal sessions, Ranked required, and asking again while throwing. Not seen within 45 s: says so, **Try again**.
+- *Replaced 2026-12-07 (below):* asking again after 1 hour or a 40% light change, with normal sessions still scoring and Ranked pausing.
 - Every line that sends someone to the board says "when no one is throwing" (Review Agent, checklist 7).
 - *Not chosen:* asking only in Ranked (slim knives are missed in every session); asking before the light check (the light decides whether throwing can start at all).
 - **Open:** checked only in the simulator; Mark's clips (each starts with a knife in each bull: [[Footage Request for Mark]]) are the real-footage check. The shadow and brightness ideas for scoring remain prototype work.
+
+### Decision: required everywhere, once an hour, with breaks (2026-12-07)
+
+**Requirement:** [[Calibration Knife]]. **Story:** [[story-checkpoint-simulation-mode]] Tasks 1 and 2 (commits `cf0d0c0`, `f0f2513`). Nigel's decisions in the story's grilling (Q1–Q19).
+- **Required on every board in use, in every mode:** Play, two-target Play, Ranked and the live Quick draw. **No Skip**, normal sessions or Ranked. Throwing (Quick draw: Start) waits for it as well as the light.
+- **Once an hour, across sessions** (`KnifeCalibrationKeeper`): one calibration covers throwing for 1 hour while the boards stay locked, so a second session on the same boards asks for nothing. A different lock (new boards) is a new calibration. It is kept in memory only: a new start of the app asks again.
+- **The hour runs out between sessions, never during one:** the session (a Play session, or a Quick draw match) finishes with the calibration it has; the next waits for a new knife (`atSessionBreak`). *Why:* nobody should walk to the board mid-session; the sun moves in an hour, a session is shorter.
+- **A big light change** (the mean brightness moves 40% from its value at calibration) asks again **at the end of the round** (`atRoundBreak`), not mid-round. *My reading of "trigger a recalibration"; correct it if the end of the session was meant.*
+- **Not seen** (bad light): throwing waits, with **Try again** and the light advice. **Taking the knife out** has a way out too: after 45 s it says so and offers **Try again** (Review Agent: a knife thrown earlier and left in the bull would otherwise trap Start).
+- **"Collect any knives" first** (Review Agent): the first instruction, so a thrown knife left in a bull isn't taken for the calibration knife.
+- **Quick draw uses it:** `QuickDrawWatcher(knives:)` gives each board's calibration to its `ThrowWatcher`, so a slim knife that sticks counts as stuck (down to 40% of the calibration knife) and can win. A kept calibration carries a match on past the hour.
+- **Why no Skip:** Nigel's decision (2026-12-07, Q-series). The simulator's gain (slim knives 2 of 15 found → 15 of 15) is lost on any session that skips.
+- *Not chosen:* asking per round or per throw (Nigel: once, with the hour). The calibration isn't kept across app starts only because the keeper is in memory; whether it should be is open.
+- **Device checks:** CK0–CK8 ([[Device Test Plan]]).
+
+## Simulation Mode (2026-12-07)
+
+**Requirement:** [[Simulation Mode]]. **Story:** [[story-checkpoint-simulation-mode]] Tasks 3–5 (commits `9be8f4e`, `3b0fd06`, `e56c575`) and 7 (commits `ef3803c`, `bb7f0b8`). Format: [[Scene Format]].
+
+### Decision: pre-rendered scenes, not a live simulation
+- A tester with no board or mount (Nigel, 2026-12-07: "it wants me to have a target or two and a sturdy camera position, I dont have that") runs the real flow on **footage rendered on the PC** and bundled with the app. The app plays it as a `TargetCamera` (`SimulatedCamera`), so the screens, the board finding, the throw detection and the Quick draw judge run unchanged.
+- *Not chosen:* drawing the scene live in the app (a second renderer in the app, and the footage couldn't carry its own answer key); more Live test recordings (filmed, so real people, and no answer key).
+- **Scenes:** Clear winner, Same frame, Bounce-out, each in 4 sun positions, on Mark's boards and camera position (the camera between the two throwers, the boards in the left and right thirds).
+
+### Decision: the simulator shares no code with the app
+- The simulator (`prototype/simulator`, on its own branch) writes the scenes and each `scene.json` answer key; the app reads them. The only agreement is [[Scene Format]]. *Why:* an answer key written by the app's own code could inherit the app's mistakes. The scenes themselves are on `main` under `assets/simulation/`.
+
+### Decision: scenes are a beta-only asset
+- `pubspec.yaml`: `assets/simulation/` and each of the 24 scene and sun folders (Flutter takes no subfolders) with `flavors: [beta]`, as `assets/live/`. About **77 MB** (Quick draw's 39.1 MB, Play's round scenes about 41 MB).
+- Setup → **Camera (test build only): Real / Simulation** shows only when the test tools are on (`testToolsProvider`) **and** the scenes are in the build (`simulationIndexProvider`, from `assets/simulation/index.json`). A store build never offers it and is always Real (`simulationOnProvider`). The choice is kept in memory, so each start of the app is Real. A store archive must have **no `assets/simulation`** ([[Mac Handoff]] and Build Flavors above).
+
+### Decision: cues, not a camera interface
+- The screens and panels **publish session cues** (`SessionCues`: `placeKnife`, `removeKnife`, `go`, `play`, `reset`) and know nothing of who listens. `lib/providers.dart` connects the channel to a `SimulatedCamera` (`followCues`) only in Simulation, so no screen has an `if (simulation)` and the camera layer knows nothing of screens. A real camera is never told.
+- *Not chosen:* an optional `Cued` interface on the camera (the first plan): it would need the screens or `CameraView` to ask the camera whether it can be cued.
+- Cues are delivered **synchronously**, so `go` starts the `throwing` part at the very moment of the start signal's go. A cue that arrives mid-part waits for it to finish, except `go` and `reset`.
+
+### Decision: the sun turns once per camera opened
+- `sunTurnsProvider` gives morning, midday, afternoon, overcast in turn, one per `SimulatedCamera` opened. Quick draw's boards are found and locked afresh each time it opens, so the sun stays the same through one calibration and one match; leaving and coming back is a new sun. *Why:* a tester sees the calibration knife and the light check meet different light without choosing it.
+
+### Decision: 30 fps and 540 × 960, not 60 fps
+- Every part is 540 × 960 portrait at 30 fps (JPEG quality 25): 158 frames a scene and sun, 3.0–3.4 MB, **39.1 MB** in all. The real Quick draw clip is 720 × 1280 at 60 fps; that would be roughly 150–200 MB for the scenes.
+- **Cost:** frames are 33 ms apart, so Clear winner's 0.1 s gap is 3 frames; the boards' ring 1 is ~144 px across (the real clip's ~163 px). Each knife reaches the board less than a quarter of a frame before the frame that shows it.
+- **Trade-off:** Nigel's aim was 60 fps, "then report what is reached". 30 fps is what's reached for a download a tester accepts. A twin check against real footage (reset plan) decides whether the scenes are trusted for scoring; until then Simulation tests the flow, not the camera's accuracy.
+
+### Decision: the answer key shows under the result
+- `QuickDrawResultPanel` shows "Answer key: Player 2 first (0.80 s v 0.90 s) ✓" (or ✗) under the result (`lib/game/answer_key.dart`). The expected result follows Quick draw's rules: the first knife to stick wins; knives in on the same frame are decided on score; equal scores are a draw.
+- **Built since:** a walk-up delay (`knifeWalkUp`, 1.5 s) before the knife goes in, and a play-every-frame test mode (`everyFrame`).
+- **Device checks:** SM0–SM11 and the Play-in-Simulation checks SP0–SP5 ([[Device Test Plan]]).
+
+### Decision: Play plays round scenes on a `play` cue (Task 7, 2026-12-07)
+- **Kinds:** `solo` (Play, 1 player), `turns` (2 players, 1 target) and `twoBoards` (2 players, 2 targets), each in the 4 suns. A scene's `kind` is in `index.json`; the live Quick draw lists only `quickDraw` scenes, and Play's setup lists the kind that fits (`SimulationKind`). Setup → Camera still decides Real or Simulation.
+- **One new cue, `play`:** Play and two-target Play publish it when throwing is allowed (light check and calibration knife done), and `reset` on New game / Reset game. The camera then plays `round_1`, loops `still` for `roundGap` (3 s, the throwers walking back), then each next round, then loops `end`. *Why a cue, not a timer from the start:* the rounds must begin only once the app is ready to watch, the same reason `go` is a cue.
+- **`cameraProvider` gives a `SimulatedCamera`** in Simulation when no Live test recording is chosen (a recording still wins). The chosen scene is `simulationPlayProvider`, each choice in the next sun; choosing starts the calibration, two-target boards and game afresh (they watch it), so the sun stays the same through one calibration. Board finding stays by hand.
+- **Ranked isn't offered** in Simulation (it can never be posted).
+- **Answer key on Play:** each completed round is checked against the scene's key (`checkRounds`; "Answer key, round 1: 3 · 5 · 2 ✓"). Today none of the 12 round scenes passes: a finding, not a failure to fix here ([[15-play-simulation-findings]]).
+- **History:** `GameRecord.simulation` ("<scene> · <sun>") is saved and shown "Simulation: ...". `GameRecord.practice` (Live test, Simulation or test session) leaves it out of the stats and Home; `NotPostable.simulation` ("played in Simulation") and `canPost` false in Simulation keep it from being posted.
+- **Older builds drop the field.** `simulation` is an extra JSON field and the history format stays at its version (as `knives`, `posted` and `test` were), so a build from before Task 7 reads the file, ignores `simulation`, and shows and counts a Simulation session as a real one (and a later save by it loses the marking). *Not chosen:* a new history version, which would make an older app set the file aside. Only test builds can make these sessions, so the exposure is testers who roll back.
+- **Instructions:** a test-builds-only "Simulation (test builds)" section (`lib/ui/instructions.dart`); Setup's Camera caption says Quick draw and Play.
 
 ## Quick Draw: the Live Duel and the Result (2026-10-15)
 

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SessionCues — Thrower App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<div class="page">
+  <nav class="breadcrumb"><a href="../index.html">← Architecture overview</a></nav>
+
+  <header class="title-block">
+    <span class="eyebrow"><span class="swatch" style="background:var(--game);display:inline-block;margin-right:6px;border-radius:2px;width:9px;height:9px;"></span>Game · Component</span>
+    <h1>SessionCues</h1>
+    <p class="dek">One channel of session cues: placeKnife, removeKnife, go, play and reset. The screens publish and know nothing of who listens.</p>
+  </header>
+
+  <dl class="facts-strip">
+    <div><dt>Type</dt><dd>Class (pure Dart)</dd></div>
+    <div><dt>Defined in</dt><dd><code>lib/game/session_cues.dart</code><br><code>lib/providers.dart</code><br></dd></div>
+    <div><dt>Used when</dt><dd>The calibration knife panel, the live Quick draw and Play publish; a simulated camera follows</dd></div>
+  </dl>
+
+  <div class="detail-body">
+    <p>Delivered synchronously, so a listener acts on <code>go</code> at the moment it is published. <code>followCues</code> in <code>lib/providers.dart</code> connects the channel to a <code>SimulatedCamera</code> only in Simulation; a real camera is never told. Neither the screens nor the camera layer know of the other.</p>
+  </div>
+
+  <h2 class="section-heading">Functions</h2>
+  <dl class="functions">
+    <div><dt><code>publish(cue)</code></dt><dd>tells whoever listens, at once</dd></div>
+    <div><dt><code>cues</code></dt><dd>the broadcast stream</dd></div>
+    <div><dt><code>followCues(cues, camera)</code></dt><dd>plays the matching part of a SimulatedCamera</dd></div>
+  </dl>
+
+  <h2 class="section-heading">Used in</h2>
+  <div class="used-in-grid">
+    <a class="flow-card" href="../flows/simulation-quick-draw.html">
+      <div class="cat"><span class="swatch" style="background:var(--camera)"></span>Game flow</div>
+      <h3>Simulation: Quick draw on a simulated scene</h3>
+      <p>Test builds: a simulated scene as the camera, session cues, the calibration knife, the result and its answer key.</p>
+      <span class="more">Open →</span>
+    </a>
+    <a class="flow-card" href="../flows/simulation-play.html">
+      <div class="cat"><span class="swatch" style="background:var(--camera)"></span>Game flow</div>
+      <h3>Simulation: Play on a round scene</h3>
+      <p>Test builds: Play on simulated rounds, each round against the answer key, the session marked Simulation in History.</p>
+      <span class="more">Open →</span>
+    </a>
+  </div>
+
+  <footer class="colophon">lib/game/session_cues.dart · lib/providers.dart</footer>
+</div>
+</body>
+</html>

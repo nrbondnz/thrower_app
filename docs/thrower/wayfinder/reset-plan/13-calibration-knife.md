@@ -43,3 +43,7 @@ Results, without → with the calibration:
 - Night, flickering lamp: the calibration never finished (walk-ups there don't look like visits to the prototype), so the session reported nothing. The light check said Flickering throughout.
 
 **Not done yet:** methods 2 (brightness comparison) and the shadow part of 3 (scoring: 49 of 70 exact with the calibration; scoring is the remaining gap, not detection). No twin yet: Mark's clips with the calibration step will check it on real footage.
+
+## Second job: where the shadow falls (proposed by Nigel, 2026-12-07)
+
+The calibration knife is in the bull, so the part of its shape beyond the bull is its shadow. Its direction and length would tell scoring which end of a thrown knife is shadow, fixing knives scored too high when their shadow points at the bull (Gap 3). Detail and how to measure it: [[15-play-simulation-findings]] → Proposal.

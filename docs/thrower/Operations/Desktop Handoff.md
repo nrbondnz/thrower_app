@@ -1,0 +1,88 @@
+# Desktop Handoff: Photo-real Rendering (Round 9)
+
+Written 2026-12-08 on the laptop, for a Claude Code session on Nigel's desktop. Nigel is moving the Blender rendering there because the desktop has more power and possibly an NVIDIA GPU. **Start by reading this page, then [[15-play-simulation-findings]]** (`docs/thrower/wayfinder/reset-plan/15-play-simulation-findings.md`, rounds 1–8 under "Proposal").
+
+## What This Work Is
+
+- **The question:** can the app find where a knife went in without being fooled by its shadow? Today's rule (`faceOnEntry`) takes the shape's pixels nearest the bull, and the shadow counts, so knives score too high (reset plan Gap 3).
+- **The prototype:** a "toolbag" entry rule ("New"). It fits the knife and its shadow as two lines, takes a clear bend as the entry, and otherwise lets tools vote: contact darkening, the lean from the locked board's shape, the width taper and others. Detail: [[Scoring Tools]] (`docs/thrower/Architecture/Scoring Tools.md`) and `docs/web/components/scoring-toolbag.html`.
+- **Where it stands:** on the simple (numpy) scenes, the New rule scores about 95% exact on held-out throws on a full-size board, against 52–59% for today's rule. But Nigel couldn't tell a 2 from a 3 by eye on those scenes, so they aren't realistic enough to trust. **Round 9 renders photo-real scenes in Blender** and reruns both rules on them, unchanged.
+- **Status:** a prototype, not in the app, and nothing on main except docs. The reset plan's freeze still applies.
+
+## Branches and Worktrees
+
+- **`prototype/simulator`** (latest `d2aaa9a`): the Python simulator, which never imports `lib/`. Round 9's Blender code is in `prototype/simulator/blender/`:
+  - `scene9.py`, `board_texture.py`, `post9.py`, `photoreal9.py`
+  - `fetch_assets.py`
+  - `ASSETS.md` (sources and licences, all CC0)
+  - `README.md`
+- **`prototype/scoring-check`** (latest `25b0ba1`): the Flutter app with the Scoring check screen and the New rule in `lib/`. The harness is in `test/prototype/`; its scripts run only with `PROTOTYPE=1`.
+- **`prototype/shadow-entry`**: the harness for rounds 1–5, superseded by `prototype/scoring-check`.
+- **On the laptop** these were worktrees beside the main repo (`thrower_app-simulator-prototype`, `thrower_app-shadow-prototype`). On the desktop, make the same with `git worktree add ../thrower_app-simulator-prototype prototype/simulator` (and the same for `prototype/scoring-check`), after `git fetch`.
+
+## Step 1 on the Desktop: Check the Machine
+
+1. **GPU:** run `nvidia-smi`. Note the card, its memory and the driver. No output means no NVIDIA card or driver.
+2. **Blender:** Nigel thinks it's installed but may be old. Check `C:\Program Files\Blender Foundation\` and `blender --version`.
+   - Whatever is there, **use the same version as the laptop: Blender 5.2.5 LTS, the portable zip**, unzipped to `C:\dev\tools\blender\blender-5.2.5-windows-x64\`.
+   - Get it from https://download.blender.org/release/Blender5.2/ and check the sha256 against `blender-5.2.5.sha256`. Don't run an installer and don't need admin.
+   - Using the same version keeps renders comparable.
+3. **Assets:** `python fetch_assets.py` (in `prototype/simulator/blender`) downloads the CC0 HDRIs and textures to `C:\dev\tools\sim-assets` (or `SIM_ASSETS`). They're not in git.
+4. **Test render:** render one shot on CPU and one on GPU, if there is one, and time them.
+   - The laptop CPU took 79–110 s for a full 1080p frame and about 14 s for a board-region crop.
+   - For GPU, set Cycles to OptiX (RTX cards) or CUDA in `scene9.py` (see the README).
+5. **Decide** from the timings. GPU at a few seconds a frame means render full frames, and consider more than 312 throws. CPU only means use the board-region crops as planned (about 2 h on the laptop).
+   - Tell Nigel the card, the timings and the choice before the long render.
+
+## Step 2: Resume Round 9
+
+In `prototype/simulator/blender`:
+
+1. `python board_texture.py marks 1 ../out/r9/boards/marks_1`
+2. `python board_texture.py ikthof 2 ../out/r9/boards/ikthof_2`
+3. `python photoreal9.py render`: 312 throws plus 24 calibration knives. It skips frames already done, so it can be stopped and restarted. **Run it in the background.**
+4. `python photoreal9.py assemble`
+
+`photoreal9.py` has only passed a syntax check: expect to fix small things on its first run.
+
+**Done so far in round 9:**
+- The look-check sheet was approved by Nigel ("2 hours is not an issue, do that please").
+- The post step was tuned against Mark's frames (`test/fixtures/marks_boards/`) and the live clip. Only noise was off, so sensor noise is now 0.45× and colour 0.93×. Each set shares its before frame's exposure.
+- Rings are equal 0.2 steps in both board styles, matching the app's ring model.
+- ffmpeg isn't installed on the laptop, so JPEG stands in for H.264 compression. If the desktop has ffmpeg, use real H.264.
+
+## Step 3: After the Render
+
+1. **Write the harness for photo-real scenes.** It doesn't exist yet. Run **Today's and the New rule (round 8), unchanged**, at the camera's resolution.
+   - Report exact %, too high and too low, by knife type × sun × slant.
+   - This is a held-out test on a new renderer. **Don't tune on it this round**; just report, and diagnose the biggest new failures with crops. Tune the simulator, never the detector, to match real footage (ticket 05).
+2. **Phone:** add a "Scenes: Simple / Photo-real" filter to the Scoring check.
+   - Store the frames losslessly (PNG or `.tfrm`, not JPEG). If they add over ~80 MB, use a representative subset.
+   - Keep the phone/harness agreement test passing. Run analyze and the full suite.
+3. **Install on Nigel's Samsung** (SM-A065F, package `nz.nrbond.thrower`):
+   - Build with `flutter build apk --flavor beta --release`.
+   - Install with **`adb install -r build/app/outputs/flutter-apk/app-beta-release.apk`**.
+   - **Never `flutter install`: it wipes his History.**
+   - It was on wireless debugging on the laptop. If the desktop doesn't see it, `adb mdns services`, then `adb connect <ip:port>`; otherwise ask Nigel to plug in or pair.
+   - adb is at `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe` if it isn't on PATH.
+4. **Write-up:**
+   - "Prototype results, round 9" in ticket 15;
+   - [[Scoring Tools]];
+   - the web pages: `tool/web_docs/content.py`, then `python tool/web_docs/build.py`.
+5. **Commit and push** the prototype branches. **Docs on main stay unstaged** (the usual rule): this handoff's commit was a one-off so the desktop could sync.
+
+## Working With Nigel (the essentials)
+
+- Read `docs/working-with-nigel.md` and `docs/dont-ask-again.md` (auto-loaded by `CLAUDE.md`).
+- **Plain words, short answers.** He tests on the phone and judges by eye. He likes tools that decide on their own when the evidence is clear and weighted votes otherwise.
+- **Vision findings go to the reset plan**, not into the app. The prototype stays on its branches until the reset plan's story list builds it properly.
+- **Simulator independence:** the simulator never references `lib/`. The only shared thing is the file format.
+- **Always build with a flavor:** `--flavor beta` for his phone.
+
+## Other Open Work (not this handoff)
+
+- **Simulation mode story, Task 6:**
+  - device checks SM0–SM11 and SP0–SP5;
+  - the Traceability Agent;
+  - Mac build 17 (Simulation reaches the iPhone only once the Mac has the beta scheme).
+- **Reset plan tickets 14 and 15:** the Quick draw and Play simulation findings, still open.

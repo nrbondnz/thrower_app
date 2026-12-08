@@ -28,12 +28,16 @@
   <div class="detail-body">
     <p>It is a board visit if someone stood there, if 10% or more of the region changed at once, or if one shape covering 3% or more of the region moved. People are 4% and up; knives are up to 2.2%. A visit closes the round, and the known knives are forgotten.</p>
     <p><code>findNewObject</code> looks for a connected changed shape touching the board (its <code>shape</code>: the outer ring, or a drawn board's four corners), and checks it against the knives already in the board, so a knife falling out isn't taken for a new one.</p>
+    <p>A <strong>stuck</strong> knife is the largest such shape that is at least 0.25% of the board's area (or 40% of the calibration knife's, never more than that floor), at most 6% (<code>maxKnifeShare</code>: the largest real knife was 1.9%, the board re-exposing 15%) and at least 2 px thick (a camera nudge leaves a 1 px sliver along a ring edge). Anything else is a bounce-out when a knife-sized shape (<code>bounceShape</code> 0.12 board lengths) was seen moving on the target, otherwise nothing. A visit under 3 s (<code>minVisit</code>) with no one standing still and no known knife taken is someone passing: nothing. The whole chain, with the entry tools after it, is on <a href="../flows/scoring-a-throw.html">Scoring a throw</a>.</p>
   </div>
 
   <h2 class="section-heading">Functions</h2>
   <dl class="functions">
     <div><dt><code>ThrowTracker.onEpisode</code></dt><dd>classifyThrow(knownKnives) → stuck / fell out / visit / bounce-out</dd></div>
     <div><dt><code>classifyThrow</code></dt><dd>visit tests, then findNewObject</dd></div>
+    <div><dt><code>findNewObject</code></dt><dd>changed pixels, 8-connected, within 1.5 x the board&#x27;s edge; the largest touching the board (1.05); a small camera shift re-aligned first</dd></div>
+    <div><dt><code>appeared</code></dt><dd>placed or pulled out: does the shape stand out from the board round it in the after picture or the before picture?</dd></div>
+    <div><dt><code>minKnifeArea</code></dt><dd>the size floor: 0.25% of the board&#x27;s area (at least 4 px), or the calibration knife&#x27;s 40%</dd></div>
   </dl>
 
   <h2 class="section-heading">Used in</h2>
@@ -42,6 +46,12 @@
       <div class="cat"><span class="swatch" style="background:var(--game)"></span>Game flow</div>
       <h3>A throw → a score (Play)</h3>
       <p>Motion → episode → stuck or bounce-out → entry point → score; collecting the knives closes the round.</p>
+      <span class="more">Open →</span>
+    </a>
+    <a class="flow-card" href="../flows/scoring-a-throw.html">
+      <div class="cat"><span class="swatch" style="background:var(--scoring)"></span>Core mechanism</div>
+      <h3>Scoring a throw: frame to score</h3>
+      <p>Every tool from camera frame to score: the classifier, the calibration knife&#x27;s 40% floor, the entry estimators, the mapping and the rings; weaknesses and the prototype.</p>
       <span class="more">Open →</span>
     </a>
   </div>

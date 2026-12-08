@@ -21,6 +21,7 @@
   --sound:   hsl(15 70% 46%);
   --history: hsl(95 45% 34%);
   --auth:    hsl(300 40% 42%);
+  --prototype: hsl(0 0% 45%);
   --accent:  hsl(35 88% 43%);
   --external:hsl(215 8% 46%);
 
@@ -54,6 +55,7 @@
     --sound:   hsl(15 82% 67%);
     --history: hsl(95 50% 62%);
     --auth:    hsl(300 55% 70%);
+    --prototype: hsl(0 0% 66%);
     --accent:  hsl(35 92% 62%);
     --external:hsl(215 10% 62%);
 
@@ -456,4 +458,14 @@ header.hero { position: relative; padding-right: 160px; min-height: 132px; }
 @media (max-width: 600px) {
   header.hero { padding-right: 0; }
   .hero-board { position: static; width: 84px; height: 84px; }
+}
+
+/* a prototype page: not in the app */
+.banner {
+  display: block;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--external);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
 }

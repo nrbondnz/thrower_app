@@ -28,6 +28,8 @@ Every screen and the throw detection use a `TargetCamera`. Both kinds deliver th
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+**A fourth source, in test builds only (2026-12-07):** `SimulatedCamera` plays a simulated scene's pre-rendered parts (540 × 960 at 30 fps, BGRA, already upright, `minChange` 20) as the live Quick draw's camera, or (round scenes) Play's, when Setup → Camera is **Simulation**; see Simulation Mode below. Nothing downstream knows which camera it has.
+
 Quick draw's analysis uses a third `TargetCamera`, `RecordingAnalysisFeed`: every frame of a `RecordedCamera`'s clip, in order, stamped with its place in the clip, while the picture may skip frames (see Quick Draw: a Throw per Board, and the Winner, below). The live Quick draw puts each board's crop of the `LiveCamera` through a `QueuedCamera` instead: every frame, in order, stamped when it arrived (see Quick Draw (Live): Every Frame, Cropped and Queued, below).
 
 ## A Frame → a Calibration
@@ -125,6 +127,30 @@ Requirement [[Light Check]]; decision [[Design Decisions]] → Light Check. The 
 │   once the boards are locked; Start waits for the light or Throw    │
 │   anyway; not measured during a round (every frame is analysed).    │
 └─────────────────────────────────────────────────────────────────────┘
+```
+
+## The Calibration Knife (all sessions, 2026-12-07)
+
+Requirement [[Calibration Knife]]; decision [[Design Decisions]] → Calibration Knife. After the boards are locked and the light is Good, before throwing (Quick draw: before Start):
+
+```
+KnifeCalibrationPanel (Play, two-target Play, live Quick draw; no Skip)
+  keeper.keptFor(boardsKey)  --- same locked boards, under an hour --->
+        |                                       useKnifeCalibrations(kept): done at once, nothing asked
+        | none / expired / the light has changed
+        v
+  placeKnife (publishes SessionCue.placeKnife)  "collect any knives, push one into each bull"
+        v     watcher.knifeStep: the board in view and still, twice 400 ms apart
+  removeKnife (SessionCue.removeKnife)          "take it out"   (45 s: Try again)
+        v
+  done: KnifeCalibration per board --> keeper.keep(boards, calibrations, lightMean)
+        v
+  onReadyChanged(true): throwing (Quick draw: Start) may begin; thrown knives down to 40% of
+  the calibration knife count as stuck (QuickDrawWatcher(knives:) for Quick draw)
+
+  Asking again: the hour up  -> before the NEXT session (atSessionBreak)
+                light 40% off -> at the end of the ROUND (atRoundBreak)
+  A session in progress finishes with the calibration it has.
 ```
 
 ## A Throw → a Score (Play)
@@ -425,6 +451,56 @@ Once the boards are locked, **Start** runs a duel (Tasks 3–4 of [[story-checkp
 │   Finish match (asks) or the match over: "Player 2 wins the match"  │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+## Simulation Mode: a Scene as a Camera, and the Cues (Quick draw and Play, 2026-12-07)
+
+Requirement [[Simulation Mode]]; decision [[Design Decisions]] → Simulation Mode; format [[Scene Format]]. Only when Setup → Camera is **Simulation**, in a test build that has `assets/simulation/` (`simulationOnProvider`).
+
+```
+Home -> Quick draw: openLiveQuickDraw -> SimulationScenePicker -> simulationSceneProvider
+        |
+        v
+liveQuickDrawCameraProvider: SimulatedCamera.load(scene, sunTurnsProvider.take(scene.suns))
+   reads assets/simulation/<scene>/<sun>/*.tfrm + scene.json (the answer key)
+   followCues(sessionCuesProvider, camera): the camera listens to the cues
+        |
+        v  CameraFrame (BGRA, upright, 30 fps; stamps on one monotonic clock across the parts)
+   the same board finding, light check and QuickDrawWatcher as a real camera
+        ^
+   SessionCues.publish(cue), synchronous; the screens know nothing of who listens
+     KnifeCalibrationPanel: placeKnife -> knife_in, then loops knife_held
+                            removeKnife -> knife_out, then loops still
+     LiveQuickDrawScreen:   go    -> throwing from its first frame (acts at once), then loops end
+                            reset -> still   (Next round, New match, Choose boards again)
+        |
+        v
+QuickDrawResultPanel(answerKey: quickDrawAnswerKeyProvider): the result, then
+  "Answer key: Player 2 first (0.80 s v 0.90 s) tick/cross"  (expectedQuickDraw, matchesAnswerKey)
+```
+
+### Play rounds (Task 7)
+
+```
+Play setup -> Start (in Simulation): the scenes for the setup chosen
+   1 player: solo   |  2 on 1 target: turns  |  2 on 2 targets: two-boards
+   openPlay -> simulationPlayProvider.choose(scene)  (next sun; calibration and game start afresh)
+        |
+        v
+cameraProvider (no Live test recording chosen): SimulatedCamera.load(scene, sun) + followCues
+   the same board finding by hand, light check, calibration knife (placeKnife / removeKnife)
+        |
+        v  throwing allowed -> PlayScreen publishes `play`
+SimulatedCamera: round_1, loop still for roundGap (3 s), round_2, ... then loops end
+   the same ThrowWatcher and Match as a real camera
+   New game / Reset game -> `reset` -> back to round 1
+        |
+        v
+each completed round: checkRounds(playAnswerKeyProvider, Match) -> "Answer key, round 1: 3 · 5 · 2 ✓"
+game finished -> GameRecord.fromMatch(simulation: "<scene> · <sun>")
+   -> History: "Simulation: ..."; practice = true (out of stats and Home); NotPostable.simulation
+```
+
+A cue that arrives while a part plays once (knife in, knife out) waits for it to finish; `go` and `reset` act at once; `play` is ignored while rounds play. A real camera is never published to or told: with Real chosen, `followCues` isn't made and the cues go nowhere.
 
 ## Player Names: Into the Game, History and Quick Draw
 

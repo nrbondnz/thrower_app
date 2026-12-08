@@ -35,6 +35,27 @@ Three kinds of thing (Docs Agent §5): **components** (system elements), the **f
   - `maxBytes`: 75 MB by default; past it the oldest frames are dropped and counted
   - `dispose`: stops listening and clears the queue (the source isn't its to dispose)
   - `now`: the source's
+- **`SimulatedCamera`** (`lib/camera/simulated_camera.dart`, 2026-12-07, [[story-checkpoint-simulation-mode]]): a simulated scene's parts played as a camera, in test builds only (Setup → Camera → Simulation): a Quick draw scene for the live Quick draw, a round scene for Play and two-target Play (Task 7)
+  - `load(info, sun, read:, decoder:)`: the scene's `.tfrm` parts (`SceneFileReader`, `readSimulationAsset` reads `assets/simulation/`) and its `SimulatedScene` answer key; `FrameDecoder` is `decodeFrameNatively` (tests: the pure-Dart decoder)
+  - `ScenePart`: `still` (loops), `knifeIn`, `knifeHeld` (loops), `knifeOut`, `throwing`, `round` (round scenes: `round_1`..`round_N`), `end` (loops); `next` is the part after one played once
+  - `play` (round scenes, Task 7): from `still`, plays `round_1` at once, then loops `still` for `roundGap` (3 s) before each next round, then loops `end`; a `play` during the rounds or `end` is ignored; one during `knife_out` waits for it; `reset` goes back to round 1 and cancels a gap
+  - `placeKnife`, `removeKnife`: wait for a part played once to finish; `go`, `reset`: act at once (`go` starts `throwing` at its first frame)
+  - `frames`: BGRA, `uprightRotation` 0, stamped on one monotonic clock across all the parts; `now`; `current` (`SimulatedFrame` for `SimulatedPreview`); `part`; `scene`; `dispose`
+  - `knifeWalkUp` (1.5 s): a delay before `knife_in` / `knife_out`; `everyFrame: true`: the play-every-frame test mode
+  - **`SimulationIndex`** / **`SimulationSceneInfo`** / **`SimulatedScene`** (`lib/camera/simulated_scene.dart`): `parse` of `index.json` (the scenes in order, their `suns` and `kind`: `SimulationKind` quickDraw, solo, turns, twoBoards) and `scene.json` (the answer key: `boards`, `throws` with `reactionMs`, `stuckAtMs`, `stuck`, `score`, `winner`, `calibration`; a round scene instead has `players`, `throwsPerRound` and per-round `SceneRound` / `RoundThrow` entries)
+- **`SessionCues`** / **`SessionCue`** (`lib/game/session_cues.dart`, `sessionCuesProvider`): the app's one channel of session cues (`placeKnife`, `removeKnife`, `go`, `play`, `reset`)
+  - `publish(cue)`: tells whoever listens, synchronously (a listener acts on `go` at that moment); nothing happens if no one does
+  - `cues`: the broadcast stream; `dispose`
+  - published by `KnifeCalibrationPanel(cues:)` (the knife steps), `LiveQuickDrawScreen` (`go`, `reset`) and `PlayScreen` / the two-target Play screen (`play` once throwing is allowed, `reset` on New game / Reset game); listened to only by `followCues(cues, camera)` in `lib/providers.dart`, which plays the matching part of a `SimulatedCamera`
+- **`KnifeCalibrationKeeper`** (`lib/game/knife_calibration_keeper.dart`, `knifeCalibrationKeeperProvider`): the last calibration knife, in memory, for an hour across sessions
+  - `keep(boards, calibrations, lightMean:)`: kept as a `KeptKnifeCalibration` (the locked boards, each board's `KnifeCalibration`, when, the light's mean)
+  - `keptFor(boards)`: the kept one if on the same locked boards and `timeLeft` is above zero, else null; `lastFor(boards)`: the last one however old (a session in progress goes on with it)
+  - `timeLeft(kept)`: `lastsFor` (1 hour) minus its age; `noteLight(mean)`: records the light's brightness when it wasn't measured at the time
+- **`KnifeCalibrationPanel`** (`lib/ui/knife_calibration_panel.dart`): the calibration knife step on Play, two-target Play and the live Quick draw; no Skip
+  - asks for a knife in each bull (`placeKnife`, "collect any knives" first), then for it to be taken out (`removeKnife`), then done; `notSeenAfter` 45 s → "Try again"
+  - `atSessionBreak` / `atRoundBreak`: when an hour up (`KnifeDue.hour`) or a light change of `lightChange` 0.4 (`KnifeDue.light`) may ask again: the next session's start, or the end of the round
+  - `onReadyChanged`: whether throwing can start; `cues`: where the steps are published; `knifeCalibrationText`
+- **`answer_key.dart`** (`lib/game/answer_key.dart`): `expectedQuickDraw(scene)` (winner, and whether on score), `matchesAnswerKey(scene, verdict)`, `answerKeyText(scene, verdict, name)` ("Answer key: Player 2 first (0.80 s v 0.90 s) ✓"); `quickDrawAnswerKeyProvider` gives the scene being played, or null
 - **`QuickDrawScreen`** (`lib/ui/quick_draw_screen.dart`), the recording (Live test → Quick draw): `quickDrawCameraProvider` → full-screen `RecordedPreview`, Play / Play again → `restart`
   - `_GoFlash`: "GO!" over the picture for 0.7 s from `Recording.go`, while playing (follows `RecordedCamera.position`)
   - `_progress`: the bottom line while a locked game plays: "Watching…", "Analysing… 0.4 s behind the picture." (more than 0.2 s behind), then `verdictText` once both throws are in or the whole clip is analysed
@@ -346,6 +367,27 @@ Three kinds of thing (Docs Agent §5): **components** (system elements), the **f
 - **Entry point (how a knife is scored)**
   - **Meaning:** Where the blade goes into the wood. Nigel's rule (2026-10-13): "find the solid shape of the knife; score where the blade goes into the wood; a shadow comes from the knife, on the side away from the light". Not the handle, and not the end of the shadow nearest the bull.
   - **Used by:** `faceOnEntry`, `GeometricEntryEstimator`, [[story-checkpoint-entry-point]]
+- **Scoring tools** (2026-12-08)
+  - **Meaning:** Everything between a camera frame and a score: the classifier, the calibration knife's size rule, the entry estimators, the mapping and `TargetModel`; plus the prototype's toolbag (not in the app). All in [[Scoring Tools]].
+  - **Used by:** [[Scoring Tools]], the web pages "Scoring a throw" and "Scoring toolbag (prototype)"
+- **Bend angle** (prototype, 2026-12-08; not in the app)
+  - **Meaning:** The angle between the knife's line and its shadow's line where they start together, the cut. Nigel's idea: "normally the knife will be at a different angle to the shadow". Clear between 20 and 160 degrees (168 uncommitted); then it is the entry, **deterministic**, and was right 97.5% of the time on 32% of held-out simulated throws.
+  - **Used by:** `fitTwoRays`, `estimate7` (`lib/scoring_check/round7.dart`, branch `prototype/scoring-check`); [[Scoring Tools]]
+- **Two-line fit** (prototype, 2026-12-08; not in the app)
+  - **Meaning:** The changed shape fitted as two lines from one point, the knife and its shadow, before any pixel is labelled: the bend that leaves the fewest pixels off a line wins. The line with less shadow colour is the knife. Nigel: "both knife and shadow should always be a line."
+  - **Used by:** `fitTwoRays`; [[Scoring Tools]]
+- **Contact darkening** (prototype, 2026-12-08; not in the app)
+  - **Meaning:** The board darkens round the cut (the contact shadow, and in sun the start of the cast shadow) while the handle end is in the air, so the end with more darkening round it (leaving out knife and shadow pixels) is the entry. A **weighted vote**, difference margin 0.015.
+  - **Used by:** `darkeningNear`, `estimate7`; [[Scoring Tools]]
+- **Lean** (prototype, 2026-12-08; not in the app)
+  - **Meaning:** The direction in the picture a knife standing straight out of the board points, at that knife's own position (away from the point straight in front of the camera). Taken from the locked board's shape (outer ring and bull, a pinhole camera, an assumed 70 degree field of view); the calibration knife only sets its length and cross-checks it. Decides a straight knife's entry end; a weak vote for a slanted one.
+  - **Used by:** `BoardGeom.leanAt` (`lib/scoring_check/board_geom.dart`), `estimate2`; [[Scoring Tools]]
+- **Noise-based change** (prototype, 2026-12-08; not in the app)
+  - **Meaning:** A pixel counts as changed when the 3 x 3 mean colour difference passes 1.6 times the 99.5th percentile of that difference on the calibration pair, away from the calibration knife (at least 4), instead of a fixed level. Used only when a ring is at least 22 px wide. Brings back mirror steel that hardly changes pixel by pixel.
+  - **Used by:** `noiseLevel`, `smoothDiff`; [[Scoring Tools]]
+- **Deterministic tool and weighted vote** (prototype, 2026-12-08)
+  - **Meaning:** Two kinds of scoring tool. A **deterministic** tool decides alone when its evidence is clear (a gate) and says nothing otherwise: the bend angle, the line crossing, the lean for a straight knife, the flat-light fallback. A **weighted vote** adds a signed vote for one end of the knife, scaled by a weight fitted on the fitted scenes: contact darkening, bend, crossing, lean, which line is the knife. A positive total picks end `a`, otherwise `b`.
+  - **Used by:** `estimate7`; [[Scoring Tools]]
 - **Quick draw**
   - **Meaning:** Two throwers, one board each, both in one camera view, throwing together after a countdown. The first knife to stick wins; a bounce-out loses ([[story-checkpoint-quick-draw]]). Two versions: the Live test clip (played full screen with its sound, the boards chosen by tapping, every frame analysed, each board's time after go and result, and the winner), and the live camera from Home → Quick draw ([[story-checkpoint-live-quick-draw]]: choose and lock the boards, Start, the start signal, both boards watched on every frame at 60 fps from 1 s before go, then the result in large type). Since 2026-10-19 the live one is a **Quick draw match**. Since 2026-10-21 the boards can be tapped (found by their rings, scored) or **drawn round** (timed only: see Drawn board).
   - **Used by:** `QuickDrawScreen`, `LiveQuickDrawScreen`, `StartSignal`, `quickDrawRecording`, `quickDrawCameraProvider`, `liveQuickDrawCameraProvider`, `BoardChoosing`, `QuickDrawTargets`, `QuickDrawWatcher`, `RecordingAnalysisFeed`, `QueuedCamera`, `judgeQuickDraw`, `areaBoard`, `LoopDrawer`, `boardsDrawnProvider`
@@ -415,12 +457,24 @@ Three kinds of thing (Docs Agent §5): **components** (system elements), the **f
 - **Simulated footage** (2026-12-06)
   - **Meaning:** A recording rendered on the PC rather than filmed, delivered with its answer key (where each board is, which knives stuck, each score). The app's vision is built and measured against it; the simulator that makes it shares no code with the app, so the answer key can't inherit the app's mistakes. Distinct from **real footage**, which is filmed and has a truth file written by hand.
   - **Used by:** `render_game`, `throw_scenes`, `SyntheticScene`
+- **Simulation mode / Real mode** (2026-12-07, built for Quick draw and Play)
+  - **Meaning:** A choice in Setup → Camera, in test builds that have the scenes only, of what the live Quick draw's and Play's camera shows. **Real** is the phone's camera (always, in the store build, and again at each start of the app). **Simulation** is a simulated scene bundled with the app, so a tester with no board or mount can run the whole flow: choose a scene, tap and lock the boards, do the calibration knife, press Start, and see the result next to the scene's answer key. In Play it is the same, on a round scene chosen by the setup (1 player: solo; 2 on 1 target: turns; 2 on 2 targets: two-boards), and each completed round is checked against the key. Sessions are saved to History marked Simulation (`GameRecord.simulation`), left out of stats and Home, never posted. Distinct from **Live test**, which plays filmed recordings.
+  - **Used by:** `cameraChoiceProvider`, `simulationOnProvider`, `liveQuickDrawCameraProvider`, `cameraProvider`, `simulationPlayProvider`, `openLiveQuickDraw`, `openPlay`, `SimulationScenePicker`; [[story-checkpoint-simulation-mode]]; [[Simulation Mode]]
+- **Simulated scene / scene parts** (2026-12-07)
+  - **Meaning:** One rendered scene in four sun positions (morning, midday, afternoon, overcast), each a folder of parts: `still` (loops), `knife_in`, `knife_held` (loops), `knife_out`, `end` (loops), plus `scene.json`, and either `throwing` (Quick draw: Clear winner, Same frame, Bounce-out; starts at "go"; 540 × 960 at 30 fps, 39.1 MB) or `round_1`..`round_3` (Play: solo, turns, two-boards; about 41 MB). About 77 MB in all, in the beta build only. The format is [[Scene Format]].
+  - **Used by:** `SimulatedCamera`, `ScenePart`, `SimulatedScene`
+- **Answer key** (2026-12-07)
+  - **Meaning:** What a simulated scene says should happen, written by the simulator that rendered it: where each board is, each throw's reaction and stuck times, its knife, the winner; for a round scene, each round's throws and scores. The app shows it under the result with a tick (the app agrees) or a cross (on Play, one line per completed round: "Answer key, round 1: 3 · 5 · 2 ✓"), so a tester can see whether the camera pipeline read the scene right. The simulator shares no code with the app.
+  - **Used by:** `SimulatedScene`, `expectedQuickDraw`, `matchesAnswerKey`, `checkRounds`, `roundCheckText`, `playAnswerKeyProvider`, `QuickDrawResultPanel`, `PlayScreen`
+- **Session cue** (2026-12-07)
+  - **Meaning:** A moment in a throwing session that something outside the screen may follow: the calibration knife asked for (`placeKnife`) or to be taken out (`removeKnife`), the start signal's `go`, `play` (Play's rounds may begin: light check and calibration knife done), and `reset` (the next round, or a new game). Screens and panels publish them and know nothing of who listens; today only a simulated camera does.
+  - **Used by:** `SessionCues`, `followCues`, `KnifeCalibrationPanel`, `LiveQuickDrawScreen`, `PlayScreen`, `SimulatedCamera`
 - **Twin** (2026-12-06)
   - **Meaning:** A simulated copy of a real recording or photo, built from hand measurements of the real scene, so the app's results on the two can be compared. A type of scene counts as trusted in simulation only once its twin matches the real footage; until then its results on simulated footage are not trusted.
   - **Used by:** the simulator's twin comparison (reset plan → fidelity check)
 - **Calibration knife** (2026-12-06, built)
-  - **Meaning:** A knife the thrower pushes into the bull of each board before throwing, then takes out, so the app sees how big a knife looks on that board in the light of the moment. Thrown knives down to 40% of its size then count as stuck. Asked for again after an hour or when the light changes a lot; normal sessions can skip it, Ranked requires it.
-  - **Used by:** `measureCalibrationKnife` / `KnifeCalibration` (`lib/vision/knife_calibration.dart`), `ThrowWatcher.startKnifeCalibration`, `KnifeCalibrationPanel`; [[story-checkpoint-calibration-knife]]; reset plan → "Does a calibration knife help tell knife from shadow?"
+  - **Meaning:** A knife the thrower pushes into the bull of each board before throwing, then takes out, so the app sees how big a knife looks on that board in the light of the moment. Thrown knives down to 40% of its size then count as stuck. Rules since 2026-12-07 ([[story-checkpoint-simulation-mode]], built): **required on every board in every mode** (Play, two-target Play, Ranked and the live Quick draw), with **no Skip**; one calibration lasts up to an hour **across sessions** while the boards stay locked (`KnifeCalibrationKeeper`); once the hour is up the session in progress finishes and the next waits for a new knife; a big light change (40% of the brightness at calibration) asks again at the end of the round; if the knife isn't seen in 45 s, **Try again** with the light advice. (Before then: Skip in normal sessions, asked again while throwing.)
+  - **Used by:** `measureCalibrationKnife` / `KnifeCalibration` (`lib/vision/knife_calibration.dart`), `ThrowWatcher.startKnifeCalibration`, `KnifeCalibrationPanel`, `KnifeCalibrationKeeper`, `QuickDrawWatcher(knives:)`; [[story-checkpoint-calibration-knife]]; reset plan → "Does a calibration knife help tell knife from shadow?"
 - **Confirmation (real-footage check)** (2026-12-06)
   - **Meaning:** A check of work already built and passing on simulated footage, made on real footage or a real phone (often Mark's). A confirmation can find a gap and send work back, but no task waits for one before it is built.
   - **Used by:** stories' device checks; [[Device Test Plan]]

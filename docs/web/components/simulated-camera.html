@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimulatedCamera — Thrower App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<div class="page">
+  <nav class="breadcrumb"><a href="../index.html">← Architecture overview</a></nav>
+
+  <header class="title-block">
+    <span class="eyebrow"><span class="swatch" style="background:var(--camera);display:inline-block;margin-right:6px;border-radius:2px;width:9px;height:9px;"></span>Camera · Component</span>
+    <h1>SimulatedCamera</h1>
+    <p class="dek">A pre-rendered scene (Quick draw, or Play&#x27;s rounds) played as a camera, in parts, on the session&#x27;s cues; its answer key comes with it.</p>
+  </header>
+
+  <dl class="facts-strip">
+    <div><dt>Type</dt><dd>TargetCamera</dd></div>
+    <div><dt>Defined in</dt><dd><code>lib/camera/simulated_camera.dart</code><br><code>lib/camera/simulated_scene.dart</code><br></dd></div>
+    <div><dt>Used when</dt><dd>Quick draw or Play, when Setup → Camera is Simulation (test builds only)</dd></div>
+  </dl>
+
+  <div class="detail-body">
+    <p>A scene is six parts (<code>still</code>, <code>knife_in</code>, <code>knife_held</code>, <code>knife_out</code>, <code>throwing</code>, <code>end</code>), each a FramePack, 540 × 960 at 30 fps, in <code>assets/simulation/</code> (beta flavor only; about 77 MB with Play's scenes). A Play round scene has <code>round_1</code> … <code>round_3</code> in place of <code>throwing</code> (solo, turns and two-boards, 15 fps; its <code>kind</code> is in index.json). <code>still</code>, <code>knife_held</code> and <code>end</code> loop; the others play once and hand on. The simulator that renders them shares no code with the app.</p>
+    <p><code>go</code> and <code>reset</code> act at once; <code>placeKnife</code> and <code>removeKnife</code> wait for a part played once to finish. Frames are stamped on one monotonic clock across the parts, so the Quick draw judge times from go as on a real camera. A knife cue waits a walk-up delay (1.5 s) first; <code>everyFrame</code> is the test mode that plays every frame.</p>
+    <p>Play's <code>play</code> cue starts <code>round_1</code> at once, then <code>still</code> loops for the round gap (3 s) before each next round, then <code>end</code> loops; a <code>play</code> during the rounds is ignored, and <code>reset</code> goes back to round 1.</p>
+  </div>
+
+  <h2 class="section-heading">Functions</h2>
+  <dl class="functions">
+    <div><dt><code>load(info, sun)</code></dt><dd>the scene&#x27;s parts and its scene.json answer key</dd></div>
+    <div><dt><code>placeKnife · removeKnife · go · play · reset</code></dt><dd>the cues it follows</dd></div>
+    <div><dt><code>frames · now</code></dt><dd>BGRA upright frames on one clock</dd></div>
+    <div><dt><code>SimulationIndex · SimulatedScene</code></dt><dd>parse index.json (with each scene&#x27;s kind) and scene.json (boards, throws, winner; a round scene&#x27;s rounds and each throw&#x27;s score)</dd></div>
+  </dl>
+
+  <h2 class="section-heading">Used in</h2>
+  <div class="used-in-grid">
+    <a class="flow-card" href="../flows/simulation-quick-draw.html">
+      <div class="cat"><span class="swatch" style="background:var(--camera)"></span>Game flow</div>
+      <h3>Simulation: Quick draw on a simulated scene</h3>
+      <p>Test builds: a simulated scene as the camera, session cues, the calibration knife, the result and its answer key.</p>
+      <span class="more">Open →</span>
+    </a>
+    <a class="flow-card" href="../flows/simulation-play.html">
+      <div class="cat"><span class="swatch" style="background:var(--camera)"></span>Game flow</div>
+      <h3>Simulation: Play on a round scene</h3>
+      <p>Test builds: Play on simulated rounds, each round against the answer key, the session marked Simulation in History.</p>
+      <span class="more">Open →</span>
+    </a>
+    <a class="flow-card" href="../flows/frame-sources.html">
+      <div class="cat"><span class="swatch" style="background:var(--camera)"></span>Core mechanism</div>
+      <h3>Frame sources: one camera interface</h3>
+      <p>Live, recorded, cropped and queued cameras behind one interface, so the app runs on a PC and in tests.</p>
+      <span class="more">Open →</span>
+    </a>
+  </div>
+
+  <footer class="colophon">lib/camera/simulated_camera.dart · lib/camera/simulated_scene.dart</footer>
+</div>
+</body>
+</html>

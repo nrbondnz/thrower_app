@@ -16,6 +16,8 @@ E = html.escape
 # Every cited source file must exist.
 for cid, c in COMPONENTS.items():
     for f in c['files']:
+        if c['lane'] == 'prototype':
+            continue  # lives on a branch, not in this tree
         assert os.path.exists(os.path.join(ROOT, f)), (cid, f)
     for fl in c['flows']:
         assert fl in FLOWS, (cid, fl)
@@ -55,6 +57,7 @@ SUB = {
     'light-meter': 'is the light good enough?',
     'light-gate': 'check, warn or pause',
     'entry-point': 'where the blade went in',
+    'scoring-toolbag': 'prototype, not in the app',
     'signal-sounds': 'beep · go · chime',
     'providers': 'Riverpod: each layer behind a provider, so tests swap in fakes',
 }
@@ -102,6 +105,7 @@ GLYPH = {
     'scoring': '<circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="4.5"/><circle cx="10" cy="10" r="1.4" fill="#fff"/>',
     'sound': '<path d="M3,8 H6.5 L11,4 V16 L6.5,12 H3 Z"/><path d="M13.5,7 A4,4 0 0 1 13.5,13 M15.5,5 A7,7 0 0 1 15.5,15"/>',
     'history': '<circle cx="10" cy="10" r="7.5"/><path d="M10,5.5 V10 L13,12"/>',
+    'prototype': '<path d="M7,2.5 H13 M8,2.5 V8 L3.5,16 A1.6,1.6 0 0 0 5,18 H15 A1.6,1.6 0 0 0 16.5,16 L12,8 V2.5"/>',
     'auth': '<rect x="4.5" y="9" width="11" height="8.5" rx="1.5"/><path d="M7,9 V6.5 A3,3 0 0 1 13,6.5 V9"/>',
     'external': '<rect x="5" y="5" width="10" height="10" rx="1.5"/><path d="M8,2 V5 M12,2 V5 M8,15 V18 M12,15 V18 M2,8 H5 M2,12 H5 M15,8 H18 M15,12 H18"/>',
 }

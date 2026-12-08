@@ -266,3 +266,9 @@ From the Review Agent's Safety Report on the start signal ([[story-checkpoint-li
 ## The Posting Week Uses the Phone's Clock (2026-10-23)
 - **What:** whether a session was thrown "this leaderboard week" (`sameWeek`) is checked on the phone, against the phone's clock and the session's kept time. Changing the phone's clock could get round it.
 - **Accepted for now** (Review Agent, 2026-10-23): the leaderboard is small and Game Center files a score in the week it's posted anyway. A server check needs the app's own leaderboard (backlog #21, [[Accounts Roadmap]] stage 6).
+
+## The Beta APK Is Large With the Simulation Scenes (2026-12-08)
+- **What:** `assets/simulation/` is about 77 MB (6 scenes × 4 suns: Quick draw 39.1 MB, Play's round scenes about 41 MB), beta flavor only ([[Design Decisions]] → Simulation Mode). With the Live test recordings the beta release APK measured **200.6 MB** (2026-12-07, after Task 7); the store APK is about 76 MB, with none of it. The shadow-entry prototype build (`prototype/scoring-check`, not main) adds its Scoring check scenes and measured 279 MB.
+- **Why it matters:** sideloading and `adb install` are slower, and phones with little free space may refuse it. It matters for **Google Play** if a beta ever goes there: Play limits the compressed download of an app bundle's base module (200 MB at the time of writing; larger apps need Play Asset Delivery or on-demand asset packs). Check the current limit in Play Console before the first upload. Android beta testers get the APK directly, and iPhone beta goes through TestFlight (a much higher limit).
+- **The store build is unaffected:** it has no `assets/simulation`, no `assets/live` and no test tools (FL0, SM11).
+- **If it grows or Play rejects it:** move the scenes to an asset pack or a download on first use; or render fewer suns. Not needed today.

@@ -26,13 +26,17 @@
   </dl>
 
   <div class="detail-body">
-    <p>The line-touch rule decides a blade exactly on a line: the higher ring (KATTA and IKTHOF, used today) or the lower (WATL). Per-sport rules are backlog #3.</p>
+    <p><strong>The rings.</strong> <code>TargetModel.katta()</code>: outer radii 0.2, 0.4, 0.6, 0.8 and 1.0 (normalised: the centre at 0,0 and the outer edge of ring 1 at radius 1), scoring 5, 4, 3, 2, 1; 0 outside. A <code>TargetPoint</code> has <code>x</code>, <code>y</code> and <code>distanceFromCentre</code>; scoring never sees pixels.</p>
+    <p><strong>The line-touch rule</strong> decides a blade on a line. <code>scoreAt(point, bladeHalfWidth)</code> goes ring by ring from the centre. <code>LineTouchRule.higher</code> (KATTA and IKTHOF, used today): in the ring when r minus the half-width is at most the ring's radius. <code>LineTouchRule.lower</code> (WATL): when r plus the half-width is under it. <code>bladeHalfWidth</code> is how far the blade reaches either side of the point; <strong>the app never passes it</strong> (only the debug target screen does), so in play the blade is one point. IATF's "majority of the blade" is not built (backlog #3).</p>
+    <p><strong>Before it:</strong> <a href="target-mapping.html"><code>TargetMapping</code></a> turns the entry pixel into a <code>TargetPoint</code> along the ray from the bull, between the board's own painted edges, so a painted edge gets exactly its ideal radius. The calibration (<a href="target-calibration.html"><code>TargetCalibration</code></a>: <code>boundaries</code>, <code>outer</code>, <code>shape</code>) is the locked board. Nothing teaches <code>TargetModel</code>: the answer key's own point scores 100% on the simulator, so errors are in the entry point. The tools that decide that point are on <a href="../flows/scoring-a-throw.html">Scoring a throw</a>.</p>
   </div>
 
   <h2 class="section-heading">Functions</h2>
   <dl class="functions">
-    <div><dt><code>scoreAt(point, bladeHalfWidth)</code></dt><dd>the ring score, with a LineTouchRule</dd></div>
-    <div><dt><code>TargetModel.katta()</code></dt><dd>ideal radii 0.2 / 0.4 / 0.6 / 0.8 / 1.0</dd></div>
+    <div><dt><code>scoreAt(point, bladeHalfWidth)</code></dt><dd>the ring score, with a LineTouchRule; 0 outside the outermost ring</dd></div>
+    <div><dt><code>TargetModel.katta()</code></dt><dd>ideal radii 0.2 / 0.4 / 0.6 / 0.8 / 1.0, scores 5 to 1</dd></div>
+    <div><dt><code>LineTouchRule.higher</code></dt><dd>a line scores the higher ring (KATTA, IKTHOF): r - halfWidth &lt;= radius</dd></div>
+    <div><dt><code>LineTouchRule.lower</code></dt><dd>a line scores the lower ring (WATL): r + halfWidth &lt; radius</dd></div>
   </dl>
 
   <h2 class="section-heading">Used in</h2>
@@ -41,6 +45,12 @@
       <div class="cat"><span class="swatch" style="background:var(--scoring)"></span>Core mechanism</div>
       <h3>A point → a score</h3>
       <p>A pixel measured against the board&#x27;s own painted edges, placed on the ideal rings, scored 5 to 0.</p>
+      <span class="more">Open →</span>
+    </a>
+    <a class="flow-card" href="../flows/scoring-a-throw.html">
+      <div class="cat"><span class="swatch" style="background:var(--scoring)"></span>Core mechanism</div>
+      <h3>Scoring a throw: frame to score</h3>
+      <p>Every tool from camera frame to score: the classifier, the calibration knife&#x27;s 40% floor, the entry estimators, the mapping and the rings; weaknesses and the prototype.</p>
       <span class="more">Open →</span>
     </a>
     <a class="flow-card" href="../flows/play.html">

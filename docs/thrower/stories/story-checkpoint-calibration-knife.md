@@ -13,6 +13,8 @@ Before throwing, the thrower pushes a knife into the bull of each board, steps b
 
 5 (Large): vision, game, UI layers; branches (seen, not seen, skipped, again after an hour or a light change); Ranked vs normal.
 
+> **Rules changed 2026-12-07:** Skip was removed, the knife is required on every board in every mode (Quick draw too), and one calibration lasts an hour across sessions: see [[story-checkpoint-simulation-mode]] Tasks 1 and 2 and [[Design Decisions]] → Calibration Knife. The Skip wording in this file is the original plan.
+
 ## Status
 
 IN PROGRESS: Tasks 1–4 complete 2026-12-06 (commits `6e93eb5`, `4d898f0`, `2634d39`); Task 5: docs done, device checks CK0–CK7 and Mark's iPhone build (Mac Handoff → Build 16) to come. Nigel: "write the story plan … lets get it done now" (taken as approval to run it, committing per task).

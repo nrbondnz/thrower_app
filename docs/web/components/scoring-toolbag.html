@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoring toolbag (prototype) — Thrower App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<div class="page">
+  <nav class="breadcrumb"><a href="../index.html">← Architecture overview</a></nav>
+
+  <header class="title-block">
+    <span class="eyebrow"><span class="swatch" style="background:var(--prototype);display:inline-block;margin-right:6px;border-radius:2px;width:9px;height:9px;"></span>Prototype (not in the app) · Component</span>
+    <h1>Scoring toolbag (prototype)</h1>
+    <p class="dek">Prototype: not in the app. The PC prototype&#x27;s tools for finding where a knife went in when its shadow is in the way: each tool, what teaches it, whether it decides alone or votes.</p>
+  </header>
+
+  <dl class="facts-strip">
+    <div><dt>Type</dt><dd>Prototype library, not in the app</dd></div>
+    <div><dt>Defined in</dt><dd><code>prototype/scoring-check: lib/scoring_check/round7.dart</code><br><code>prototype/scoring-check: lib/scoring_check/shadow_rules.dart</code><br><code>prototype/scoring-check: lib/scoring_check/board_geom.dart</code><br><code>prototype/scoring-check: test/prototype/shadow_lib.dart</code><br></dd></div>
+    <div><dt>Used when</dt><dd>Nothing: it runs on the PC and in the beta Scoring check screen only</dd></div>
+  </dl>
+
+  <div class="detail-body">
+    <p><span class="banner"><strong>Prototype: not in the app, and may change.</strong> Branches <code>prototype/shadow-entry</code> and <code>prototype/scoring-check</code> (round 8). Nothing in <code>lib/</code> on <code>main</code> uses it. Every figure is from <strong>simulated</strong> scenes (no real footage, no twin yet), so it shows direction, not frequency. A clear bend is 20 to 168 degrees and wins wherever it lies (commit <code>09b0882</code>, Nigel's throw 26).</span></p>
+    <p><strong>Two kinds of tool.</strong> A <em>deterministic</em> tool decides alone when its evidence is clear (a gate) and is silent otherwise. A <em>weighted vote</em> gives a signed vote for one end of the knife; the votes are added with weights fitted on the fitted scenes, and a positive total picks end a, otherwise b (an exact zero goes to b). Some tools only prepare pixels.</p>
+    <p><strong>The order (estimate7):</strong> no knife line, then round 6's answer; flat light (the calibration knife cast no shadow), round 6's answer, except that a slanted knife first tries the flat-light contact (over 0.008) and then the width taper (over 0.5); a straight knife, a clear bend else the end against the lean; a slanted knife, the five votes, then the bend if clear and within 0.8 of a ring of the chosen end, else the line crossing if within 0.8 of a ring, else the chosen end.</p>
+    <p><strong>Results</strong> (held-out simulated scenes, full-size board, exact ring; today's rule 52, 56, 59%): round 4 steel, cord, black 91, 88, 91%; round 5 92, 89, 91%; round 6 94, 91, 93%; round 7 95.7, 92.5, 95.0%; with the throw 26 change 96.8, 92.6, 96.0%; round 8 97.1, 92.7, 96.1%. On a small board (about 150 px) round 8 is 83.8, 76.6, 84.1%. Overcast, slanted, full board (fitted): steel 99.1 to 100%, cord 97.2 to 99.1%, black 98.8 to 99.7%. The trust bar is 95%. Full write-up: <code>docs/thrower/Architecture/Scoring Tools.md</code>.</p>
+  </div>
+
+  <h2 class="section-heading">Functions</h2>
+  <dl class="functions">
+    <div><dt><code>1. Noise-based change (round 3)</code></dt><dd>Measures the 3 x 3 mean colour difference. Taught by the calibration photos (1.6 x the 99.5th percentile away from the knife, at least 4). Prepares pixels; decides nothing. Only when a ring is 22 px or wider. Brings back mirror steel.</dd></div>
+    <div><dt><code>2. Leave out barely-changed pixels (round 3)</code></dt><dd>Measures whether every channel changed under 8%. Taught by nothing. Prepares pixels: neither knife nor shadow. Stops a black knife growing a tail.</dd></div>
+    <div><dt><code>3. Merge nearby parts (round 2)</code></dt><dd>Parts within 0.3 of a ring (at least 3 px) of the kept shape join it. Taught by the locked board&#x27;s ring width. Prepares one object: in high sun the knife and its shadow were separate patches.</dd></div>
+    <div><dt><code>4. Full-size entry crop (round 2)</code></dt><dd>The picture the tools run on; motion stays on the 320 px frame. Taught by nothing. Today&#x27;s rule at 320 px: 58%. New rule at 640 px 86%, 1080 px 92%, 1920 px 96%; 0.4 to 2.8 ms on the PC.</dd></div>
+    <div><dt><code>5. Shadow&#x27;s look (round 2)</code></dt><dd>Measures the shadow&#x27;s darkening per channel. Taught by the calibration knife, on the board face only. Labels each pixel knife or shadow. No shadow learned in flat light.</dd></div>
+    <div><dt><code>6. Two-line fit (round 7)</code></dt><dd>Fits the shape as two lines from one bend point, fewest pixels off a line wins; the second line needs 1.5% of the pixels. Taught by the shadow&#x27;s look (to say which line is the knife). Finds the bend; Nigel: both knife and shadow are a line.</dd></div>
+    <div><dt><code>7. Bend angle (round 7, Nigel)</code></dt><dd>The angle between knife and shadow at the cut. Taught by nothing. DETERMINISTIC when clear (20 to 168 degrees, commit 09b0882) and also a vote (weight 7.1). Decides 32% of throws, 97.5% exact; a straight knife 8% of throws at 96.8% (was 73.2%).</dd></div>
+    <div><dt><code>8. Line crossing (round 6)</code></dt><dd>Where the knife&#x27;s line meets the shadow&#x27;s: they cross at 25 degrees or more, the point is at an end of both, the shadow at least 0.4 of a ring. Taught by the shadow&#x27;s look. Deterministic fallback after the vote (4% of throws) and a vote (weight 4.2, under 1%).</dd></div>
+    <div><dt><code>9. Lean from the locked board (round 5)</code></dt><dd>Which way a knife standing out of the board points at its own position. Taught by the locked board&#x27;s shape (pinhole camera, assumed 70 degrees); the calibration knife sets its length and cross-checks (15 degrees). DETERMINISTIC for a straight knife (12% of throws); a vote for a slanted one (weight 1.5, right 55% of the 4% it decides).</dd></div>
+    <div><dt><code>10. Contact darkening (round 3)</code></dt><dd>How much darker the board got round each end of the knife (a small disc, without knife or shadow pixels). Taught by nothing (margin 0.015). WEIGHTED VOTE, the biggest (weight 80 raw, 2.7 per SD): decides 9% of slanted ends, right 87%. Strength guess barely matters (0.5 to 2 x: 89 to 92%).</dd></div>
+    <div><dt><code>11. Which line is the knife (round 7)</code></dt><dd>The line with less shadow colour. Taught by the shadow&#x27;s look. A vote (weight 1.2), decides under 1%.</dd></div>
+    <div><dt><code>12. Flat-light fallback (round 7)</code></dt><dd>The calibration knife cast no shadow, so round 6&#x27;s answer stands (the bend there cost cord on the small board 2.2 points). Deterministic; 22% of held-out throws, unchanged.</dd></div>
+    <div><dt><code>12a. Flat-light contact (round 8)</code></dt><dd>In flat light, contact darkening decides a slanted knife&#x27;s end down to a margin of 0.008 (0.015 elsewhere). Taught by nothing. Deterministic: 277 held-out throws, 69% exact. Fixed 6 of the 7 paracord overcast slant-30 misses.</dd></div>
+    <div><dt><code>12b. Width taper (round 8, Nigel)</code></dt><dd>Which end of the knife is narrower: per slice the outer width (holes and cord weave don&#x27;t thin it), the median over each end&#x27;s 30%. Taught by the calibration knife: whether its board end looks narrower or wider (here wider, 1.14 to 1.27, so &quot;narrow end is the tip&quot; alone was right only 26 to 48%); no vote if it shows no clear taper (a spear). Deterministic in flat light when one end is 50% narrower: 60 held-out throws, 70% exact. In sun a coin toss (46 to 55%), not used.</dd></div>
+    <div><dt><code>13. Colour cue (dropped)</code></dt><dd>Steel end is the blade; later colour change along the line. Dropped: mirror steel reflects the board and sky, black knives and shadows read alike; cord lost 1.8 points.</dd></div>
+    <div><dt><code>14. Shadow direction from the calibration knife (dropped)</code></dt><dd>Round 1: 46%, 3% on a knife slanting to the sun. Later forms helped the fitted suns but cost held-out (end right 87% to 84%): overfits.</dd></div>
+    <div><dt><code>15. The vote order and ties</code></dt><dd>vote = 80.07 contact + 1.501 lean + 7.139 bend + 4.171 meet + 1.18 rays; above 0 picks end a, else end b. Weights fitted by logistic regression on the fitted sets only.</dd></div>
+  </dl>
+
+  <h2 class="section-heading">Used in</h2>
+  <div class="used-in-grid">
+    <a class="flow-card" href="../flows/scoring-a-throw.html">
+      <div class="cat"><span class="swatch" style="background:var(--scoring)"></span>Core mechanism</div>
+      <h3>Scoring a throw: frame to score</h3>
+      <p>Every tool from camera frame to score: the classifier, the calibration knife&#x27;s 40% floor, the entry estimators, the mapping and the rings; weaknesses and the prototype.</p>
+      <span class="more">Open →</span>
+    </a>
+  </div>
+
+  <footer class="colophon">prototype/scoring-check: lib/scoring_check/round7.dart · prototype/scoring-check: lib/scoring_check/shadow_rules.dart · prototype/scoring-check: lib/scoring_check/board_geom.dart · prototype/scoring-check: test/prototype/shadow_lib.dart</footer>
+</div>
+</body>
+</html>

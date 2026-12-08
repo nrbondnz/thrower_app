@@ -12,6 +12,7 @@ LANES = {
     'history': ('History and settings', 'lib/history · lib/settings'),
     'auth':    ('Auth and leaderboard', 'lib/auth · lib/leaderboard'),
     'native':  ('Plugins and native code', 'external'),
+    'prototype': ('Prototype (not in the app)', 'branch prototype/scoring-check'),
 }
 
 # id: dict(name, lane, files, type, dek, body[paras], functions[(name, what)], flows[ids])
@@ -93,7 +94,12 @@ COMPONENTS = {
         functions=[
             ('cameraProvider / recordingChoiceProvider', 'the back camera, or a recording'),
             ('quickDrawCameraProvider', 'the Quick draw clip as a RecordedCamera'),
-            ('liveQuickDrawCameraProvider', 'LiveCamera.open(fps: 60), auto-disposed'),
+            ('liveQuickDrawCameraProvider', 'LiveCamera.open(fps: 60), auto-disposed; in Simulation, the chosen scene as a SimulatedCamera in the next sun'),
+            ('cameraProvider (in Simulation)', 'Play\'s chosen round scene as a SimulatedCamera in the next sun, following the cues; a Live test recording still wins'),
+            ('simulationPlayProvider · playAnswerKeyProvider', 'the round scene and sun Play plays (each choice starts the calibration and game afresh); the scene\'s answer key, or null'),
+            ('cameraChoiceProvider · simulationOnProvider · simulationIndexProvider', 'Setup\'s Real / Simulation (in memory); on only in a test build that has the scenes; the scenes in the build, or null'),
+            ('sessionCuesProvider · simulationSceneProvider · sunTurnsProvider · quickDrawAnswerKeyProvider', 'the cues channel; the Quick draw scene chosen; the sun in turn; that scene\'s answer key, or null'),
+            ('knifeCalibrationKeeperProvider', 'the last calibration knife, kept for an hour on the same locked boards'),
             ('calibrationProvider (CalibrationNotifier)', 'start, adjust, lock, unlock'),
             ('playModeProvider · gameTypeProvider · gameLengthProvider', 'the setup screen\'s choices, kept for the session (a length the game type doesn\'t offer → its default)'),
             ('gameProvider (GameNotifier)', 'onEvent(board) → Match → a GameSession per player'),
@@ -114,7 +120,7 @@ COMPONENTS = {
             ('appearanceProvider (AppearanceNotifier) · appearanceStoreProvider', 'Setup → Appearance: Phone at first, then the kept setting; choose saves it'),
             ('scorePostProvider (ScorePostNotifier)', 'post a postable game\'s total once: sign in, submit, keep it Posted (GameNotifier.keepPosted); ready / posting / posted / signedOut / failed; ready again for a new game'),
         ],
-        flows=['frame-sources', 'play', 'score-pad', 'game-history', 'throw-stats', 'player-names', 'live-quick-draw', 'backup', 'ranked-post'],
+        flows=['frame-sources', 'play', 'score-pad', 'game-history', 'throw-stats', 'player-names', 'live-quick-draw', 'backup', 'ranked-post', 'simulation-quick-draw', 'calibration-knife'],
     ),
     'target-camera': dict(
         name='TargetCamera', lane='camera', type='Interface', files=['lib/camera/target_camera.dart', 'lib/camera/camera_frame.dart'],
@@ -180,6 +186,37 @@ COMPONENTS = {
             ('now', 'the playback position'),
         ],
         flows=['quick-draw-recording'],
+    ),
+    'simulated-camera': dict(
+        name='SimulatedCamera', lane='camera', type='TargetCamera', files=['lib/camera/simulated_camera.dart', 'lib/camera/simulated_scene.dart'],
+        trigger='Quick draw or Play, when Setup → Camera is Simulation (test builds only)',
+        dek='A pre-rendered scene (Quick draw, or Play\'s rounds) played as a camera, in parts, on the session\'s cues; its answer key comes with it.',
+        body=[
+            'A scene is six parts (<code>still</code>, <code>knife_in</code>, <code>knife_held</code>, <code>knife_out</code>, <code>throwing</code>, <code>end</code>), each a FramePack, 540 × 960 at 30 fps, in <code>assets/simulation/</code> (beta flavor only; about 77 MB with Play\'s scenes). A Play round scene has <code>round_1</code> … <code>round_3</code> in place of <code>throwing</code> (solo, turns and two-boards, 15 fps; its <code>kind</code> is in index.json). <code>still</code>, <code>knife_held</code> and <code>end</code> loop; the others play once and hand on. The simulator that renders them shares no code with the app.',
+            '<code>go</code> and <code>reset</code> act at once; <code>placeKnife</code> and <code>removeKnife</code> wait for a part played once to finish. Frames are stamped on one monotonic clock across the parts, so the Quick draw judge times from go as on a real camera. A knife cue waits a walk-up delay (1.5 s) first; <code>everyFrame</code> is the test mode that plays every frame.',
+            'Play\'s <code>play</code> cue starts <code>round_1</code> at once, then <code>still</code> loops for the round gap (3 s) before each next round, then <code>end</code> loops; a <code>play</code> during the rounds is ignored, and <code>reset</code> goes back to round 1.',
+        ],
+        functions=[
+            ('load(info, sun)', 'the scene\'s parts and its scene.json answer key'),
+            ('placeKnife · removeKnife · go · play · reset', 'the cues it follows'),
+            ('frames · now', 'BGRA upright frames on one clock'),
+            ('SimulationIndex · SimulatedScene', 'parse index.json (with each scene\'s kind) and scene.json (boards, throws, winner; a round scene\'s rounds and each throw\'s score)'),
+        ],
+        flows=['simulation-quick-draw', 'simulation-play', 'frame-sources'],
+    ),
+    'session-cues': dict(
+        name='SessionCues', lane='game', type='Class (pure Dart)', files=['lib/game/session_cues.dart', 'lib/providers.dart'],
+        trigger='The calibration knife panel, the live Quick draw and Play publish; a simulated camera follows',
+        dek='One channel of session cues: placeKnife, removeKnife, go, play and reset. The screens publish and know nothing of who listens.',
+        body=[
+            'Delivered synchronously, so a listener acts on <code>go</code> at the moment it is published. <code>followCues</code> in <code>lib/providers.dart</code> connects the channel to a <code>SimulatedCamera</code> only in Simulation; a real camera is never told. Neither the screens nor the camera layer know of the other.',
+        ],
+        functions=[
+            ('publish(cue)', 'tells whoever listens, at once'),
+            ('cues', 'the broadcast stream'),
+            ('followCues(cues, camera)', 'plays the matching part of a SimulatedCamera'),
+        ],
+        flows=['simulation-quick-draw', 'simulation-play'],
     ),
     'cropped-camera': dict(
         name='CroppedCamera', lane='camera', type='TargetCamera', files=['lib/camera/cropped_camera.dart'],
@@ -262,6 +299,24 @@ COMPONENTS = {
         ],
         flows=['light-check'],
     ),
+    'knife-calibration': dict(
+        name='KnifeCalibrationPanel and KnifeCalibrationKeeper', lane='game', type='Widget + class',
+        files=['lib/ui/knife_calibration_panel.dart', 'lib/game/knife_calibration_keeper.dart', 'lib/vision/knife_calibration.dart'],
+        trigger='After the boards are locked and the light is Good, on Play, two-target Play and the live Quick draw',
+        dek='A knife in each bull, then taken out: required on every board, every session, with no Skip, and kept for an hour across sessions.',
+        body=[
+            'The panel asks for a knife in the bull of each board (collect any knives first), then for it to be taken out; thrown knives down to 40% of the calibration knife then count as stuck, so slim knives thrown straight are scored. Not seen, or not taken out, in 45 s: Try again.',
+            '<code>KnifeCalibrationKeeper</code> keeps the last calibration for the same locked boards for an hour, so the next session asks for nothing. When the hour is up the session in progress finishes and the next waits; a big light change (40%) asks again at the end of the round. Quick draw gives each board\'s calibration to <code>QuickDrawWatcher(knives:)</code>.',
+        ],
+        functions=[
+            ('keptFor(boards) · lastFor(boards)', 'the kept calibration under an hour · however old'),
+            ('keep · noteLight · timeLeft', 'store it, with the light\'s brightness · what is left'),
+            ('atSessionBreak · atRoundBreak', 'when the hour, or a light change, may ask again'),
+            ('onReadyChanged', 'throwing (Quick draw: Start) waits until it is done'),
+            ('cues', 'publishes placeKnife and removeKnife for a simulated scene'),
+        ],
+        flows=['calibration-knife', 'live-quick-draw'],
+    ),
     'motion-detector': dict(
         name='MotionDetector', lane='vision', type='Class', files=['lib/vision/motion_detector.dart', 'lib/vision/luma_image.dart'],
         trigger='Each frame ThrowWatcher looks at',
@@ -285,26 +340,36 @@ COMPONENTS = {
         body=[
             'It is a board visit if someone stood there, if 10% or more of the region changed at once, or if one shape covering 3% or more of the region moved. People are 4% and up; knives are up to 2.2%. A visit closes the round, and the known knives are forgotten.',
             '<code>findNewObject</code> looks for a connected changed shape touching the board (its <code>shape</code>: the outer ring, or a drawn board\'s four corners), and checks it against the knives already in the board, so a knife falling out isn\'t taken for a new one.',
+            'A <strong>stuck</strong> knife is the largest such shape that is at least 0.25% of the board\'s area (or 40% of the calibration knife\'s, never more than that floor), at most 6% (<code>maxKnifeShare</code>: the largest real knife was 1.9%, the board re-exposing 15%) and at least 2 px thick (a camera nudge leaves a 1 px sliver along a ring edge). Anything else is a bounce-out when a knife-sized shape (<code>bounceShape</code> 0.12 board lengths) was seen moving on the target, otherwise nothing. A visit under 3 s (<code>minVisit</code>) with no one standing still and no known knife taken is someone passing: nothing. The whole chain, with the entry tools after it, is on <a href="../flows/scoring-a-throw.html">Scoring a throw</a>.',
         ],
         functions=[
             ('ThrowTracker.onEpisode', 'classifyThrow(knownKnives) → stuck / fell out / visit / bounce-out'),
             ('classifyThrow', 'visit tests, then findNewObject'),
+            ('findNewObject', 'changed pixels, 8-connected, within 1.5 x the board\'s edge; the largest touching the board (1.05); a small camera shift re-aligned first'),
+            ('appeared', 'placed or pulled out: does the shape stand out from the board round it in the after picture or the before picture?'),
+            ('minKnifeArea', 'the size floor: 0.25% of the board\'s area (at least 4 px), or the calibration knife\'s 40%'),
         ],
-        flows=['play'],
+        flows=['play', 'scoring-a-throw'],
     ),
     'entry-point': dict(
         name='Entry point', lane='vision', type='Functions', files=['lib/vision/entry_point.dart'],
         trigger='A stuck knife',
         dek='Where the blade goes into the wood, which is what is scored. Not the handle, and not the shadow.',
         body=[
-            'Seen face on, <code>faceOnEntry</code> takes the knife\'s shape nearest the bull. From the side, <code>GeometricEntryEstimator</code> compares the before and after pictures by colour, keeps the grey steel pixels (a shadow keeps the board\'s hue), finds the knife\'s axis, and takes the end away from the outward direction.',
-            'Nigel\'s rule: "find the solid shape of the knife; score where the blade goes into the wood; a shadow comes from the knife, on the side away from the light". Improving this is the paused entry-point story.',
+            '<strong>Two estimators, one switch.</strong> <code>isFaceOn</code> asks whether the outer ring\'s short axis is at least 0.9 x its long axis (the Live test recordings, filmed from the throwing line, are 0.95 to 0.97; the intended mount, 45 degrees to the side, is about 0.7). Face on, <code>ThrowWatcher</code> calls <code>faceOnEntry</code> at once; from the side it waits one frame and runs <code>GeometricEntryEstimator</code> off the UI thread on the full-size before and after pictures.',
+            '<code>faceOnEntry</code> takes the classifier\'s new shape (in the 320 px frame), the distance of each pixel from the bull, and the centre of the pixels within 1 px of the 2nd percentile distance. A camera in front of the board sees a handle lean away from the point it looks along, roughly the bull, so the pixels nearest the bull are where it went in; it is also the line rule. <strong>16 of 19</strong> knives exactly as Nigel scored them on the dusk Live test; all three misses score too high, because a shadow is new too and pulls the entry inwards (Gap 3).',
+            '<code>GeometricEntryEstimator</code> compares the pictures by <em>colour</em> (largest channel difference over 20, re-aligned, 2 px tolerance), keeps the largest changed shape touching the board, then the <em>steel</em> pixels (saturation under 0.3, so a shadow, which keeps the board\'s hue, is left out; the whole shape if too little is grey). Their principal axis is the knife\'s line; <code>outwardDirection</code> (bull centre minus outer centre: a tilted circle\'s centre shifts towards the far side, and a stick leans that way) says which end is the handle; the entry is the centre of the pixels at the other end (within 2 px of the 2nd percentile). On face-on footage its tilt cue is noise and it scored 5 to 9 of 19.',
+            '<strong>Known weaknesses:</strong> shadows (Gap 3: today\'s rule is 58% exact on the simulator\'s full-size board, 11% for a straight knife on the sunny side), and the 320 px frame (the board is about 56 px across on the simulated scenes; the same rule at full resolution scored 68%). The blade is a single point: <code>bladeHalfWidth</code> is never passed in play.',
+            'Nigel\'s rule: "find the solid shape of the knife; score where the blade goes into the wood; a shadow comes from the knife, on the side away from the light". A prototype toolbag that tries to follow it is on <a href="scoring-toolbag.html">the Scoring toolbag page</a> (not in the app). Everything is on <a href="../flows/scoring-a-throw.html">Scoring a throw</a>.',
         ],
         functions=[
-            ('findKnifeEntry', 'faceOnEntry or GeometricEntryEstimator'),
-            ('outwardDirection', 'which way the handle points in the picture'),
+            ('findKnifeEntry', 'compute() wrapper: GeometricEntryEstimator on the full-size before and after pictures'),
+            ('isFaceOn(calibration, ratio 0.9)', 'short axis at least 0.9 x long axis: the switch between the two estimators'),
+            ('faceOnEntry(knife, calibration)', 'pixels nearest the bull (2nd percentile + 1 px), on the 320 px frame'),
+            ('GeometricEntryEstimator.estimate', 'colour change (20), steel pixels (saturation under 0.3), principal axis, end away from outwardDirection'),
+            ('outwardDirection', 'bull centre minus outer centre; the outer ellipse\'s short axis if they almost coincide'),
         ],
-        flows=['play'],
+        flows=['play', 'scoring-a-throw'],
     ),
     'ring-locator': dict(
         name='Ring finder', lane='vision', type='Locator chain',
@@ -383,10 +448,44 @@ COMPONENTS = {
         trigger='Every score',
         dek='The board\'s rings and their scores: 5 for the inner ring down to 1 for the outer, 0 outside (KATTA, the same rings as IKTHOF).',
         body=[
-            'The line-touch rule decides a blade exactly on a line: the higher ring (KATTA and IKTHOF, used today) or the lower (WATL). Per-sport rules are backlog #3.',
+            '<strong>The rings.</strong> <code>TargetModel.katta()</code>: outer radii 0.2, 0.4, 0.6, 0.8 and 1.0 (normalised: the centre at 0,0 and the outer edge of ring 1 at radius 1), scoring 5, 4, 3, 2, 1; 0 outside. A <code>TargetPoint</code> has <code>x</code>, <code>y</code> and <code>distanceFromCentre</code>; scoring never sees pixels.',
+            '<strong>The line-touch rule</strong> decides a blade on a line. <code>scoreAt(point, bladeHalfWidth)</code> goes ring by ring from the centre. <code>LineTouchRule.higher</code> (KATTA and IKTHOF, used today): in the ring when r minus the half-width is at most the ring\'s radius. <code>LineTouchRule.lower</code> (WATL): when r plus the half-width is under it. <code>bladeHalfWidth</code> is how far the blade reaches either side of the point; <strong>the app never passes it</strong> (only the debug target screen does), so in play the blade is one point. IATF\'s "majority of the blade" is not built (backlog #3).',
+            '<strong>Before it:</strong> <a href="target-mapping.html"><code>TargetMapping</code></a> turns the entry pixel into a <code>TargetPoint</code> along the ray from the bull, between the board\'s own painted edges, so a painted edge gets exactly its ideal radius. The calibration (<a href="target-calibration.html"><code>TargetCalibration</code></a>: <code>boundaries</code>, <code>outer</code>, <code>shape</code>) is the locked board. Nothing teaches <code>TargetModel</code>: the answer key\'s own point scores 100% on the simulator, so errors are in the entry point. The tools that decide that point are on <a href="../flows/scoring-a-throw.html">Scoring a throw</a>.',
         ],
-        functions=[('scoreAt(point, bladeHalfWidth)', 'the ring score, with a LineTouchRule'), ('TargetModel.katta()', 'ideal radii 0.2 / 0.4 / 0.6 / 0.8 / 1.0')],
-        flows=['scoring-a-point', 'play', 'quick-draw-recording'],
+        functions=[('scoreAt(point, bladeHalfWidth)', 'the ring score, with a LineTouchRule; 0 outside the outermost ring'), ('TargetModel.katta()', 'ideal radii 0.2 / 0.4 / 0.6 / 0.8 / 1.0, scores 5 to 1'), ('LineTouchRule.higher', 'a line scores the higher ring (KATTA, IKTHOF): r - halfWidth <= radius'), ('LineTouchRule.lower', 'a line scores the lower ring (WATL): r + halfWidth < radius')],
+        flows=['scoring-a-point', 'scoring-a-throw', 'play', 'quick-draw-recording'],
+    ),
+    'scoring-toolbag': dict(
+        name='Scoring toolbag (prototype)', lane='prototype', type='Prototype library, not in the app',
+        files=['prototype/scoring-check: lib/scoring_check/round7.dart', 'prototype/scoring-check: lib/scoring_check/shadow_rules.dart', 'prototype/scoring-check: lib/scoring_check/board_geom.dart', 'prototype/scoring-check: test/prototype/shadow_lib.dart'],
+        trigger='Nothing: it runs on the PC and in the beta Scoring check screen only',
+        dek='Prototype: not in the app. The PC prototype\'s tools for finding where a knife went in when its shadow is in the way: each tool, what teaches it, whether it decides alone or votes.',
+        body=[
+            '<span class="banner"><strong>Prototype: not in the app, and may change.</strong> Branches <code>prototype/shadow-entry</code> and <code>prototype/scoring-check</code> (round 8). Nothing in <code>lib/</code> on <code>main</code> uses it. Every figure is from <strong>simulated</strong> scenes (no real footage, no twin yet), so it shows direction, not frequency. A clear bend is 20 to 168 degrees and wins wherever it lies (commit <code>09b0882</code>, Nigel\'s throw 26).</span>',
+            '<strong>Two kinds of tool.</strong> A <em>deterministic</em> tool decides alone when its evidence is clear (a gate) and is silent otherwise. A <em>weighted vote</em> gives a signed vote for one end of the knife; the votes are added with weights fitted on the fitted scenes, and a positive total picks end a, otherwise b (an exact zero goes to b). Some tools only prepare pixels.',
+            '<strong>The order (estimate7):</strong> no knife line, then round 6\'s answer; flat light (the calibration knife cast no shadow), round 6\'s answer, except that a slanted knife first tries the flat-light contact (over 0.008) and then the width taper (over 0.5); a straight knife, a clear bend else the end against the lean; a slanted knife, the five votes, then the bend if clear and within 0.8 of a ring of the chosen end, else the line crossing if within 0.8 of a ring, else the chosen end.',
+            '<strong>Results</strong> (held-out simulated scenes, full-size board, exact ring; today\'s rule 52, 56, 59%): round 4 steel, cord, black 91, 88, 91%; round 5 92, 89, 91%; round 6 94, 91, 93%; round 7 95.7, 92.5, 95.0%; with the throw 26 change 96.8, 92.6, 96.0%; round 8 97.1, 92.7, 96.1%. On a small board (about 150 px) round 8 is 83.8, 76.6, 84.1%. Overcast, slanted, full board (fitted): steel 99.1 to 100%, cord 97.2 to 99.1%, black 98.8 to 99.7%. The trust bar is 95%. Full write-up: <code>docs/thrower/Architecture/Scoring Tools.md</code>.',
+        ],
+        functions=[
+            ('1. Noise-based change (round 3)', 'Measures the 3 x 3 mean colour difference. Taught by the calibration photos (1.6 x the 99.5th percentile away from the knife, at least 4). Prepares pixels; decides nothing. Only when a ring is 22 px or wider. Brings back mirror steel.'),
+            ('2. Leave out barely-changed pixels (round 3)', 'Measures whether every channel changed under 8%. Taught by nothing. Prepares pixels: neither knife nor shadow. Stops a black knife growing a tail.'),
+            ('3. Merge nearby parts (round 2)', 'Parts within 0.3 of a ring (at least 3 px) of the kept shape join it. Taught by the locked board\'s ring width. Prepares one object: in high sun the knife and its shadow were separate patches.'),
+            ('4. Full-size entry crop (round 2)', 'The picture the tools run on; motion stays on the 320 px frame. Taught by nothing. Today\'s rule at 320 px: 58%. New rule at 640 px 86%, 1080 px 92%, 1920 px 96%; 0.4 to 2.8 ms on the PC.'),
+            ('5. Shadow\'s look (round 2)', 'Measures the shadow\'s darkening per channel. Taught by the calibration knife, on the board face only. Labels each pixel knife or shadow. No shadow learned in flat light.'),
+            ('6. Two-line fit (round 7)', 'Fits the shape as two lines from one bend point, fewest pixels off a line wins; the second line needs 1.5% of the pixels. Taught by the shadow\'s look (to say which line is the knife). Finds the bend; Nigel: both knife and shadow are a line.'),
+            ('7. Bend angle (round 7, Nigel)', 'The angle between knife and shadow at the cut. Taught by nothing. DETERMINISTIC when clear (20 to 168 degrees, commit 09b0882) and also a vote (weight 7.1). Decides 32% of throws, 97.5% exact; a straight knife 8% of throws at 96.8% (was 73.2%).'),
+            ('8. Line crossing (round 6)', 'Where the knife\'s line meets the shadow\'s: they cross at 25 degrees or more, the point is at an end of both, the shadow at least 0.4 of a ring. Taught by the shadow\'s look. Deterministic fallback after the vote (4% of throws) and a vote (weight 4.2, under 1%).'),
+            ('9. Lean from the locked board (round 5)', 'Which way a knife standing out of the board points at its own position. Taught by the locked board\'s shape (pinhole camera, assumed 70 degrees); the calibration knife sets its length and cross-checks (15 degrees). DETERMINISTIC for a straight knife (12% of throws); a vote for a slanted one (weight 1.5, right 55% of the 4% it decides).'),
+            ('10. Contact darkening (round 3)', 'How much darker the board got round each end of the knife (a small disc, without knife or shadow pixels). Taught by nothing (margin 0.015). WEIGHTED VOTE, the biggest (weight 80 raw, 2.7 per SD): decides 9% of slanted ends, right 87%. Strength guess barely matters (0.5 to 2 x: 89 to 92%).'),
+            ('11. Which line is the knife (round 7)', 'The line with less shadow colour. Taught by the shadow\'s look. A vote (weight 1.2), decides under 1%.'),
+            ('12. Flat-light fallback (round 7)', 'The calibration knife cast no shadow, so round 6\'s answer stands (the bend there cost cord on the small board 2.2 points). Deterministic; 22% of held-out throws, unchanged.'),
+            ('12a. Flat-light contact (round 8)', 'In flat light, contact darkening decides a slanted knife\'s end down to a margin of 0.008 (0.015 elsewhere). Taught by nothing. Deterministic: 277 held-out throws, 69% exact. Fixed 6 of the 7 paracord overcast slant-30 misses.'),
+            ('12b. Width taper (round 8, Nigel)', 'Which end of the knife is narrower: per slice the outer width (holes and cord weave don\'t thin it), the median over each end\'s 30%. Taught by the calibration knife: whether its board end looks narrower or wider (here wider, 1.14 to 1.27, so "narrow end is the tip" alone was right only 26 to 48%); no vote if it shows no clear taper (a spear). Deterministic in flat light when one end is 50% narrower: 60 held-out throws, 70% exact. In sun a coin toss (46 to 55%), not used.'),
+            ('13. Colour cue (dropped)', 'Steel end is the blade; later colour change along the line. Dropped: mirror steel reflects the board and sky, black knives and shadows read alike; cord lost 1.8 points.'),
+            ('14. Shadow direction from the calibration knife (dropped)', 'Round 1: 46%, 3% on a knife slanting to the sun. Later forms helped the fitted suns but cost held-out (end right 87% to 84%): overfits.'),
+            ('15. The vote order and ties', 'vote = 80.07 contact + 1.501 lean + 7.139 bend + 4.171 meet + 1.18 rays; above 0 picks end a, else end b. Weights fitted by logistic regression on the fitted sets only.'),
+        ],
+        flows=['scoring-a-throw'],
     ),
     'game-session': dict(
         name='GameSession and Match', lane='scoring', type='Classes (pure Dart) + notifier',
@@ -617,7 +716,7 @@ EXTERNAL = [
 FLOWS = {
     'frame-sources': dict(
         title='Frame sources: one camera interface', cat='core', lane='camera',
-        dek='Every screen and watcher reads a TargetCamera. Live, recorded, cropped and queued cameras all deliver the same CameraFrame.',
+        dek='Every screen and watcher reads a TargetCamera. Live, recorded, simulated, cropped and queued cameras all deliver the same CameraFrame.',
         body=[
             'This is what lets the whole app run on a PC: the Live test recordings stand in for the live camera, and tests push frames into a fake. A camera\'s frames are a broadcast stream, made only while someone listens.',
             'A live frame arrives in the sensor\'s layout (on Android, usually sideways). Boards are found in the upright picture; a board crop is cut in the sensor\'s layout and turned upright only by whoever reads it.',
@@ -626,6 +725,7 @@ FLOWS = {
             ('native', 'camera plugin', ['back camera, ResolutionPreset.high, no audio', 'Android: YUV420, sideways · iOS: BGRA, upright'], None, 'image stream'),
             ('camera', 'LiveCamera', ['stamped on arrival (now = its stopwatch)', 'Quick draw asks for 60 fps'], 'live-camera', 'or, for the Live test'),
             ('camera', 'RecordedCamera', ['a FramePack of JPEGs, in real time, with sound', 'may skip frames to keep pace'], 'recorded-camera', 'CameraFrame'),
+            ('camera', 'SimulatedCamera', ['test builds: a pre-rendered scene in parts (Quick draw, or Play\'s rounds)', 'on the session\'s cues'], 'simulated-camera', 'or, for Simulation'),
             ('camera', 'CroppedCamera · QueuedCamera · RecordingAnalysisFeed', ['Quick draw: one board\'s crop · every frame kept in order', '· every frame of the clip, in order'], 'target-camera', 'CameraFrame (data only)'),
             ('vision', 'Vision and the watchers', ['frameToRgb · frameToLuma: turned upright by uprightRotation'], 'ring-locator', None),
         ],
@@ -645,6 +745,26 @@ FLOWS = {
         ],
         caption='Normalised coordinates: the centre at 0,0 and the outer edge of ring 1 at radius 1. Ideal ring radii 0.2 … 1.0.',
         files=['lib/vision/target_mapping.dart', 'lib/scoring/target_model.dart'],
+    ),
+    'scoring-a-throw': dict(
+        title='Scoring a throw: frame to score', cat='core', lane='scoring',
+        dek='Every tool between a camera frame and a score, in the order they run, with what each measures and when it decides.',
+        body=[
+            'Motion is found on a small brightness frame (about 320 px wide); the classifier says stuck or not on the same frame; the entry tool places the blade; the mapping and the rings turn that pixel into 5 to 0. The size floor for a stuck knife is the calibration knife\'s 40%. Details of each tool: <code>docs/thrower/Architecture/Scoring Tools.md</code>.',
+            'Known weaknesses today: <strong>shadows</strong> (Gap 3: a shadow pointing at the bull pulls <code>faceOnEntry</code> inwards, so the throw scores too high) and the <strong>320 px frame</strong> (a board is about 56 px across; the entry at full size scores about 10 points better). The last box is a <strong>prototype, not in the app</strong>.',
+        ],
+        steps=[
+            ('game', 'frameToLuma, MotionDetector', ['brightness only, about 320 px wide, a frame every 60 ms', 'changed at 6 x noise, at least 12 levels; settled after 0.3 s still'], 'motion-detector', 'MotionEpisode (before, after, peak)'),
+            ('vision', 'KnifeCalibration.minArea', ['the knife pushed into the bull: its area, contrast and the board noise', 'thrown knives down to 40% of it count, never above 0.25% of the board'], 'knife-calibration', 'the size floor'),
+            ('game', 'classifyThrow', ['visit tests, then findNewObject: the largest changed shape on the board', '0.25% to 6% of the board, at least 2 px thick: stuck; else bounce-out (0)', 'appeared tells placed from pulled out; a known knife overlapped 50%: fell out'], 'throw-classifier', 'NewObject (stuck only)'),
+            ('game', 'ThrowWatcher._onEpisode', ['isFaceOn: short axis at least 0.9 x long: faceOnEntry now', 'from the side: wait a frame, full-size before and after pictures'], 'throw-watcher', 'which entry tool'),
+            ('vision', 'faceOnEntry, or GeometricEntryEstimator', ['face on: the pixels nearest the bull (320 px frame)', 'side view: steel pixels (saturation under 0.3), axis, end away from outwardDirection'], 'entry-point', 'EntryEstimate.point (image pixels)'),
+            ('vision', 'TargetMapping.toTarget', ['along the ray from the bull, between the painted edges', 'a painted edge gets exactly its ideal radius'], 'target-mapping', 'TargetPoint (normalised)'),
+            ('scoring', 'TargetModel.scoreAt', ['rings 0.2 / 0.4 / 0.6 / 0.8 / 1.0 score 5 to 1, 0 outside', 'LineTouchRule.higher: a point on a line scores the higher ring'], 'target-model', 'score 5 to 0'),
+            ('prototype', 'Scoring toolbag (prototype, not in the app)', ['would replace the entry step: two-line fit, bend angle, lean, contact darkening, votes', 'full-size picture; simulated scenes only, may change'], 'scoring-toolbag', None),
+        ],
+        caption='Today\'s path is the first seven boxes. The grey last box is the prototype: not in the app. Names match the code.',
+        files=['lib/game/throw_watcher.dart', 'lib/game/throw_tracker.dart', 'lib/vision/throw_classifier.dart', 'lib/vision/knife_calibration.dart', 'lib/vision/entry_point.dart', 'lib/vision/target_mapping.dart', 'lib/scoring/target_model.dart'],
     ),
     'calibration': dict(
         title='Finding and locking the target', cat='core', lane='vision',
@@ -867,7 +987,7 @@ FLOWS = {
             'The camera can\'t be asked for a frame again, so each frame\'s board crops are queued and analysed in order. A slow phone reports late; past 75 MB a board, frames are dropped and the result says so.',
         ],
         steps=[
-            ('ui', 'Start (boards locked)', ['startScheduleProvider: a new random pause'], 'screens', None),
+            ('ui', 'Calibration knife, then Start (boards locked)', ['a knife in each bull and out (kept an hour); Start waits for it and the light', 'startScheduleProvider: a new random pause'], 'knife-calibration', None),
             ('game', 'StartSignal', ['a beep and a light at 0, 1, 2, 3, 4 s', 'then a pause of 1.0–3.0 s (0.2 s steps) · Stop cancels'], 'start-signal', 'onWatch, at go − 1 s'),
             ('camera', 'LiveCamera → CroppedCamera → QueuedCamera', ['60 fps asked for · each board cut in the sensor\'s layout', 'every crop kept in order (75 MB a board)'], 'queued-camera', 'every frame, in order'),
             ('game', 'QuickDrawWatcher(queue: true)', ['ThrowWatcher per board, every frame'], 'quick-draw-watcher', 'onGo, at go'),
@@ -877,6 +997,58 @@ FLOWS = {
         ],
         caption='Untested on a phone so far: 60 fps, heat over ten duels, beep latency and reading the result from 4 m (Device Test Plan → Quick Draw Checks).',
         files=['lib/ui/live_quick_draw_screen.dart', 'lib/game/start_signal.dart', 'lib/camera/queued_camera.dart', 'lib/sound/signal_sounds.dart'],
+    ),
+    'calibration-knife': dict(
+        title='Calibration knife: a knife in each bull, once an hour', cat='flow', lane='game',
+        dek='After the boards lock and the light is Good: a knife in each bull, then out. Required on every board, no Skip; kept for an hour across sessions.',
+        body=[
+            'Slim knives thrown straight look small and were taken for bounce-outs. The calibration knife tells the app how big a knife looks on this board in this light; thrown knives down to 40% of it count as stuck.',
+            'The hour runs out between sessions, never during one. A big light change asks again at the end of the round. Every line that sends someone to the board says "when no one is throwing".',
+        ],
+        steps=[
+            ('game', 'KnifeCalibrationKeeper.keptFor(boards)', ['the same locked boards, under an hour: used at once, nothing asked'], 'knife-calibration', 'else, or after a light change'),
+            ('ui', 'KnifeCalibrationPanel', ['"collect any knives, push one into each board\'s bull, then step back"', 'placeKnife published; the board in view and still, twice 400 ms apart'], 'knife-calibration', 'Got it'),
+            ('ui', 'take it out', ['removeKnife published; 45 s with no change: Try again'], 'knife-calibration', 'done'),
+            ('game', 'keeper.keep · watcher.knifeCalibrations', ['one KnifeCalibration per board, with the light\'s mean brightness'], 'knife-calibration', 'onReadyChanged(true)'),
+            ('game', 'throwing may start', ['Play: ThrowWatcher counts a knife down to 40% as stuck', 'Quick draw: Start is allowed; QuickDrawWatcher(knives:)'], 'quick-draw-watcher', None),
+        ],
+        caption='Device checks CK0–CK8 in the Device Test Plan. Checked only in the simulator so far; Mark\'s clips are the real-footage check.',
+        files=['lib/ui/knife_calibration_panel.dart', 'lib/game/knife_calibration_keeper.dart', 'lib/vision/knife_calibration.dart', 'lib/game/quick_draw_watcher.dart'],
+    ),
+    'simulation-quick-draw': dict(
+        title='Simulation: Quick draw on a simulated scene', cat='flow', lane='camera',
+        dek='Setup → Camera → Simulation (test builds): pick a scene, lock the boards, the calibration knife, Start, the result and its answer key, with no board.',
+        body=[
+            'The screens run unchanged. They publish session cues; <code>followCues</code> plays the matching part of the scene on a <code>SimulatedCamera</code>. A store build is always Real and has no scenes.',
+            'The sun turns (morning, midday, afternoon, overcast) each time Quick draw is opened, and stays the same through one calibration.',
+        ],
+        steps=[
+            ('ui', 'Setup → Camera: Real / Simulation', ['test builds with assets/simulation/ only', 'kept in memory: each start is Real'], 'providers', 'Home → Quick draw'),
+            ('ui', 'SimulationScenePicker', ['Clear winner · Same frame · Bounce-out'], 'screens', 'simulationSceneProvider'),
+            ('camera', 'SimulatedCamera.load(scene, next sun)', ['still loops: empty boards', 'the boards are tapped and locked as on a real camera'], 'simulated-camera', 'KnifeCalibrationPanel'),
+            ('game', 'SessionCues: placeKnife · removeKnife', ['knife_in then knife_held loops; knife_out then still loops'], 'session-cues', 'Start'),
+            ('game', 'SessionCues: go', ['throwing from its first frame, at the go beep; then end loops'], 'session-cues', 'QuickDrawWatcher'),
+            ('ui', 'QuickDrawResultPanel', ['the result, then "Answer key: Player 2 first (0.80 s v 0.90 s)" with a tick or a cross', 'reset on Next round, New match, Choose boards again'], 'screens', None),
+        ],
+        caption='30 fps, not the 60 of the real clip, for a 39 MB download. Device checks SM0–SM11. Play in Simulation: see the next card.',
+        files=['lib/camera/simulated_camera.dart', 'lib/camera/simulated_scene.dart', 'lib/game/session_cues.dart', 'lib/game/answer_key.dart', 'lib/ui/simulation_scene_picker.dart', 'lib/providers.dart'],
+    ),
+    'simulation-play': dict(
+        title='Simulation: Play on a round scene', cat='flow', lane='camera',
+        dek='Setup → Camera → Simulation (test builds): Play with 1 player, 2 on one target or 2 on two targets runs on rounds of simulated throws, each round checked against the scene\'s answer key, and the session kept in History marked Simulation.',
+        body=[
+            'Play\'s camera (<code>cameraProvider</code>) is a <code>SimulatedCamera</code> on the chosen round scene; the screens, board finding by hand, light check, calibration knife, <code>ThrowWatcher</code> and <code>Match</code> are unchanged. Play and two-target Play publish <code>play</code> once throwing is allowed and <code>reset</code> on New game / Reset game. Ranked is not offered.',
+            'Each choice of scene takes the next sun and starts the calibration and the game afresh, so the sun stays the same through one calibration.',
+        ],
+        steps=[
+            ('ui', 'Play setup → Start (in Simulation)', ['1 player: solo; 2 on 1 target: turns; 2 on 2 targets: two-boards', 'Back starts nothing; no Ranked'], 'screens', 'simulationPlayProvider'),
+            ('camera', 'cameraProvider: SimulatedCamera.load(scene, sun)', ['the boards are found and locked by hand', 'the calibration knife by the simulated hand (placeKnife, removeKnife)'], 'simulated-camera', 'Play'),
+            ('game', 'SessionCues: play', ['round_1 plays at once; still loops about 3 s; round_2; round_3; then end loops', 'reset (New game / Reset game): back to round 1'], 'session-cues', 'ThrowWatcher'),
+            ('ui', 'Play: the answer key per round', ['checkRounds: "Answer key, round 1: 3 · 5 · 2 ✓" or ✗'], 'screens', 'GameNotifier.finish'),
+            ('history', 'GameRecord.simulation', ['"<scene> · <sun>", shown "Simulation: ..." in History', 'left out of the stats and Home (practice); never posted (NotPostable.simulation)'], 'game-history', None),
+        ],
+        caption='None of the 12 round scenes matches its answer key yet: findings for the reset plan, not fixed here. Device checks SP0–SP5. A build before Task 7 ignores the simulation field and counts such a session as real.',
+        files=['lib/camera/simulated_camera.dart', 'lib/camera/simulated_scene.dart', 'lib/game/answer_key.dart', 'lib/history/game_record.dart', 'lib/history/post_status.dart', 'lib/ui/play_screen.dart', 'lib/ui/play_setup_screen.dart', 'lib/providers.dart'],
     ),
     'backup': dict(
         title='Backing up: the sign-in merge and each kept game', cat='flow', lane='auth',
@@ -899,12 +1071,13 @@ FLOWS = {
     ),
 }
 
-CORE_CARDS = ['frame-sources', 'scoring-a-point', 'calibration']
-FLOW_CARDS = ['play', 'light-check', 'score-pad', 'ranked-post', 'leaderboard-tables', 'score-correction', 'game-history', 'throw-stats', 'player-names', 'backup', 'choosing-boards', 'quick-draw-recording', 'live-quick-draw']
+CORE_CARDS = ['frame-sources', 'scoring-a-point', 'scoring-a-throw', 'calibration']
+FLOW_CARDS = ['play', 'light-check', 'score-pad', 'ranked-post', 'leaderboard-tables', 'score-correction', 'game-history', 'throw-stats', 'player-names', 'backup', 'choosing-boards', 'quick-draw-recording', 'live-quick-draw', 'calibration-knife', 'simulation-quick-draw', 'simulation-play']
 
 CARD_TEXT = {
     'frame-sources': 'Live, recorded, cropped and queued cameras behind one interface, so the app runs on a PC and in tests.',
     'scoring-a-point': 'A pixel measured against the board\'s own painted edges, placed on the ideal rings, scored 5 to 0.',
+    'scoring-a-throw': 'Every tool from camera frame to score: the classifier, the calibration knife\'s 40% floor, the entry estimators, the mapping and the rings; weaknesses and the prototype.',
     'calibration': 'Find the rings once in a background isolate, drag to adjust, lock for the session.',
     'play': 'Motion → episode → stuck or bounce-out → entry point → score; collecting the knives closes the round.',
     'light-check': 'A marker, Light: Good or red with the reason, checked before throwing; Throw anyway in normal sessions, Ranked pauses in poor light.',
@@ -919,6 +1092,9 @@ CARD_TEXT = {
     'choosing-boards': 'Tap Player 1\'s board, then Player 2\'s: a fraction of the picture, a window search, the rings; drag an outline into place.',
     'quick-draw-recording': 'The recording of a real duel: every frame analysed in order, each knife timed from go, the winner.',
     'live-quick-draw': 'The start signal, both boards queued at 60 fps from 1 s before go, the result in large type.',
+    'calibration-knife': 'A knife in each bull, then out: required on every board, no Skip, kept an hour across sessions on the same boards.',
+    'simulation-quick-draw': 'Test builds: a simulated scene as the camera, session cues, the calibration knife, the result and its answer key.',
+    'simulation-play': 'Test builds: Play on simulated rounds, each round against the answer key, the session marked Simulation in History.',
 }
 
 NOTES = [
