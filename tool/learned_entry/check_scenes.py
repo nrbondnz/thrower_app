@@ -21,9 +21,12 @@ if __name__ == "__main__":
         for kf in sorted(glob.glob(f"{OUT}/{name}/*/full/*/key.json")):
             d = os.path.dirname(kf)
             b = np.asarray(Image.open(f"{d}/before.jpg").convert("L")).astype(float)
-            a = np.asarray(Image.open(sorted(glob.glob(f"{d}/throws/*.jpg"))[0]).convert("L")).astype(float)
-            m = np.median(np.abs(a - b))
-            if m > 6:  # a matching pair differs only round the knife: median about 1
+            moved = []
+            for f in sorted(glob.glob(f"{d}/throws/*.jpg")):  # every throw: batch 3 cord-marks-sun moved at 7
+                a = np.asarray(Image.open(f).convert("L")).astype(float)
+                if np.median(np.abs(a - b)) > 6:  # a matching pair differs only round the knife: about 2
+                    moved.append(os.path.basename(f))
+            if moved:
                 bad += 1
-                print(f"  BAD {os.path.relpath(d, OUT)}: median difference {m:.1f}")
+                print(f"  BAD {os.path.relpath(d, OUT)}: camera moved in {len(moved)} throws ({', '.join(moved)})")
         print(f"{name}: {bad} bad sets")
