@@ -290,7 +290,7 @@ def predict(netA, netB, before, after, tta=True):
     return e, c
 
 
-def report(netA, netB, items, label, rows=None):
+def report(netA, netB, items, label, rows=None, cut_scale=1.0):
     maps = {}
     ok = 0
     errs = []
@@ -300,7 +300,10 @@ def report(netA, netB, items, label, rows=None):
         if sid not in maps:
             maps[sid] = ringmap_for_key(key, 70)
         e, c = predict(netA, netB, before, a)
-        score = maps[sid].score_cut(e[0], e[1])
+        # cutScale lengthens the cut about its middle. r10c's cut runs about 6% short; x1.2 gained
+        # 0.9 points on validation (b5) but nothing on b2-b4 (1316 vs 1317 right), so it stays 1.0.
+        m = (e[0] + e[1]) / 2
+        score = maps[sid].score_cut(m + (e[0] - m) * cut_scale, m + (e[1] - m) * cut_scale)
         entry = (e[0] + e[1]) / 2
         err = math.hypot(entry[0] - t["entry"][0], entry[1] - t["entry"][1])
         good = score == t["score"]
@@ -333,10 +336,12 @@ def load_model(path):
 
 def evaluate(args):
     netA, netB = load_model(args.model)
+    meta = json.load(open(f"{args.model}/meta.json"))
+    scale = args.cut_scale if args.cut_scale is not None else meta.get("cutScale", 1.0)
     sets = [s for name in args.test for s in load(name)]
     items = [(s, a, t) for s in sets for a, t in s[3]]
     rows = []
-    report(netA, netB, items, f"test {','.join(args.test)}", rows)
+    report(netA, netB, items, f"test {','.join(args.test)} (cut x{scale})", rows, scale)
     if args.csv:
         import csv
         with open(args.csv, "w", newline="") as f:
@@ -364,5 +369,6 @@ if __name__ == "__main__":
     e.add_argument("--model", default="models/r10")
     e.add_argument("--test", nargs="+", default=["photoreal9_b2"])
     e.add_argument("--csv")
+    e.add_argument("--cut-scale", type=float, help="override the model's cutScale (meta.json)")
     a = ap.parse_args()
     train(a) if a.cmd == "train" else evaluate(a)
