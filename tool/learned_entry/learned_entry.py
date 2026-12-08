@@ -416,6 +416,9 @@ def trainc(args):
             print(f"C step {step} loss {loss.item():.3f} ({time.time() - t0:.0f} s)", flush=True)
     torch.save(netC.state_dict(), f"{args.out}/C.pt")
     # lineDelta from validation: how near a line the cut must come for C to decide.
+    meta = json.load(open(f"{args.out}/meta.json"))
+    meta.update({"widthC": args.width_c, "lineDelta": 0.0})
+    json.dump(meta, open(f"{args.out}/meta.json", "w"))
     netA, netB = load_model(args.out)[:2]
     va = [(s, a, t) for name in args.val for s in load(name) for a, t in s[3]]
     cache = []
