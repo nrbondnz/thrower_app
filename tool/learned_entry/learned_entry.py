@@ -198,7 +198,7 @@ def train(args):
     weights = None
     if args.focus:
         meta = json.load(open(f"{args.focus}/meta.json"))
-        netA, netB = load_model(args.focus)
+        netA, netB = load_model(args.focus)[:2]
         args.width = meta["width"]
         weights = focus_weights(netA, netB, tr, args)
     pick = (lambda: rng.choice(tr)) if weights is None else (lambda: rng.choices(tr, weights)[0])
@@ -290,7 +290,161 @@ def predict(netA, netB, before, after, tta=True):
     return e, c
 
 
-def report(netA, netB, items, label, rows=None, cut_scale=1.0):
+# --- C, the line call (2026-12-09, desktop). r10c's misses were nearly all a cut on a ring line
+# (clear of lines 98.5%, on a line 87%): a pixel decides the higher-ring rule. When the cut comes
+# within lineDelta of a line, C looks at a 64 px window with the line drawn in a 10th channel
+# (from the locked board's perspective rings) and says whether the blade reaches its inner side.
+WC = 64
+BOUNDS = [0.2, 0.4, 0.6, 0.8, 1.0]
+
+
+class LineNet(nn.Module):
+    def __init__(self, width=32):
+        super().__init__()
+        w = width
+        layers, i = [], 10
+        for o in (w, 2 * w, 4 * w, 4 * w):
+            layers += [nn.Conv2d(i, o, 3, padding=1), nn.BatchNorm2d(o), nn.ReLU(inplace=True),
+                       nn.Conv2d(o, o, 3, padding=1), nn.BatchNorm2d(o), nn.ReLU(inplace=True), nn.MaxPool2d(2)]
+            i = o
+        self.body = nn.Sequential(*layers)
+        self.head = nn.Linear(i, 1)
+
+    def forward(self, x):
+        return self.head(self.body(x).mean((2, 3)))[:, 0]
+
+
+def nearest_line(rm, a, b, steps=48):
+    """(smallest radius along the cut, the ring line nearest it, the cut's point there)."""
+    t = np.linspace(0, 1, steps + 1)
+    xs, ys = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+    r = rm.radius(xs, ys)
+    i = int(np.argmin(r))
+    bnd = min(BOUNDS, key=lambda v: abs(v - r[i]))
+    return float(r[i]), bnd, (float(xs[i]), float(ys[i]))
+
+
+def line_scores(bnd):
+    """(score just inside the line, just outside)."""
+    k = int(round(bnd / 0.2))
+    return 6 - k, 5 - k
+
+
+def line_window(rm, before, after, centre, bnd):
+    size = before[0].shape[0]
+    cx, cy = int(round(centre[0])), int(round(centre[1]))
+    x0 = min(max(cx - WC // 2, 0), size - WC)
+    y0 = min(max(cy - WC // 2, 0), size - WC)
+    w = inputs(before[0][y0:y0 + WC, x0:x0 + WC], after[0][y0:y0 + WC, x0:x0 + WC])
+    gy, gx = np.mgrid[y0:y0 + WC, x0:x0 + WC]
+    r = rm.radius(gx.ravel().astype(float), gy.ravel().astype(float)).reshape(WC, WC)
+    d = np.clip((r - bnd) / 0.05, -1, 1).astype(np.float32)[None]  # the line, and which side is inside
+    return np.concatenate([w, d], 0)
+
+
+def jitter10(x, rng):
+    y = jitter(x[:9], rng)
+    return np.concatenate([y, x[9:]], 0)
+
+
+@torch.no_grad()
+def line_prob(netC, rm, before, after, centre, bnd):
+    netC.eval()
+    x = line_window(rm, before, after, centre, bnd)
+    xs = np.stack([np.ascontiguousarray(sym_img(x, k)) for k in range(8)])
+    return float(torch.sigmoid(netC(torch.from_numpy(xs).to(DEV))).mean())
+
+
+def final_score(rm, e, netC=None, delta=0.0, before=None, after=None):
+    score = rm.score_cut(e[0], e[1])
+    if netC is None or delta <= 0:
+        return score
+    rmin, bnd, pt = nearest_line(rm, e[0], e[1])
+    if abs(rmin - bnd) >= delta:
+        return score
+    inside, outside = line_scores(bnd)
+    return inside if line_prob(netC, rm, before, after, pt, bnd) > 0.5 else outside
+
+
+def trainc(args):
+    """Add C to a trained model: python learned_entry.py trainc --model models/r10c_f --out models/r10c_fc"""
+    import shutil
+    rng = random.Random(3)
+    torch.manual_seed(3)
+    os.makedirs(args.out, exist_ok=True)
+    for f in ("A.pt", "B.pt", "meta.json"):
+        if os.path.abspath(args.model) != os.path.abspath(args.out):
+            shutil.copy(f"{args.model}/{f}", f"{args.out}/{f}")
+    maps = {}
+
+    def near_items(names):
+        out = []
+        for name in names:
+            for s in load(name):
+                if s[0] not in maps:
+                    maps[s[0]] = ringmap_for_key(s[2], 70)
+                rm = maps[s[0]]
+                for a, t in s[3]:
+                    rmin, bnd, pt = nearest_line(rm, *t["cut"])
+                    if abs(rmin - bnd) < 0.06:
+                        out.append((s, a, t, rm, bnd, pt, 1.0 if rmin < bnd else 0.0))
+        return out
+
+    tr = near_items(args.train)
+    print(f"C: {len(tr)} training throws near a line ({sum(i[6] for i in tr):.0f} inside), on {DEV}", flush=True)
+    netC = LineNet(args.width_c).to(DEV)
+    opt = torch.optim.AdamW(netC.parameters(), lr=1e-3, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=1e-3, total_steps=args.steps_c)
+    t0 = time.time()
+    for step in range(args.steps_c):
+        netC.train()
+        xs, ys = [], []
+        for _ in range(args.batch):
+            s, a, t, rm, bnd, pt, y = rng.choice(tr)
+            c = (pt[0] + rng.gauss(0, 2), pt[1] + rng.gauss(0, 2))
+            x = line_window(rm, s[1], a, c, bnd)
+            x = jitter10(np.ascontiguousarray(sym_img(x, rng.randrange(8))), rng)
+            xs.append(x)
+            ys.append(y)
+        logit = netC(torch.from_numpy(np.stack(xs)).to(DEV))
+        loss = F.binary_cross_entropy_with_logits(logit, torch.tensor(ys, device=DEV))
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        sched.step()
+        if step % 500 == 0 or step == args.steps_c - 1:
+            print(f"C step {step} loss {loss.item():.3f} ({time.time() - t0:.0f} s)", flush=True)
+    torch.save(netC.state_dict(), f"{args.out}/C.pt")
+    # lineDelta from validation: how near a line the cut must come for C to decide.
+    netA, netB = load_model(args.out)[:2]
+    va = [(s, a, t) for name in args.val for s in load(name) for a, t in s[3]]
+    cache = []
+    for s, a, t in va:
+        if s[0] not in maps:
+            maps[s[0]] = ringmap_for_key(s[2], 70)
+        rm = maps[s[0]]
+        e, _ = predict(netA, netB, s[1], a)
+        rmin, bnd, pt = nearest_line(rm, e[0], e[1])
+        p = line_prob(netC, rm, s[1], a, pt, bnd) if abs(rmin - bnd) < 0.06 else None
+        cache.append((rm.score_cut(e[0], e[1]), abs(rmin - bnd), bnd, p, t["score"]))
+    best = (-1, 0.0)
+    for delta in [0.0, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.06]:
+        ok = 0
+        for score, dist, bnd, p, truth in cache:
+            if delta > 0 and dist < delta and p is not None:
+                inside, outside = line_scores(bnd)
+                score = inside if p > 0.5 else outside
+            ok += score == truth
+        print(f"  lineDelta {delta}: validation exact {100 * ok / len(cache):.1f}%", flush=True)
+        if ok > best[0]:
+            best = (ok, delta)
+    meta = json.load(open(f"{args.out}/meta.json"))
+    meta.update({"lineDelta": best[1], "widthC": args.width_c, "stepsC": args.steps_c, "trainC": args.train})
+    json.dump(meta, open(f"{args.out}/meta.json", "w"))
+    print(f"C: lineDelta {best[1]} (validation {100 * best[0] / len(cache):.1f}%)", flush=True)
+
+
+def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=0.0):
     maps = {}
     ok = 0
     errs = []
@@ -303,8 +457,9 @@ def report(netA, netB, items, label, rows=None, cut_scale=1.0):
         # cutScale lengthens the cut about its middle. r10c's cut runs about 6% short; x1.2 gained
         # 0.9 points on validation (b5) but nothing on b2-b4 (1316 vs 1317 right), so it stays 1.0.
         m = (e[0] + e[1]) / 2
-        score = maps[sid].score_cut(m + (e[0] - m) * cut_scale, m + (e[1] - m) * cut_scale)
-        entry = (e[0] + e[1]) / 2
+        e = np.array([m + (e[0] - m) * cut_scale, m + (e[1] - m) * cut_scale])
+        score = final_score(maps[sid], e, netC, delta, before, a)
+        entry = m
         err = math.hypot(entry[0] - t["entry"][0], entry[1] - t["entry"][1])
         good = score == t["score"]
         ok += good
@@ -331,17 +486,23 @@ def load_model(path):
     netA, netB = Net(1, width=meta["width"]).to(DEV), Net(2, width=meta["width"]).to(DEV)
     netA.load_state_dict(torch.load(f"{path}/A.pt", map_location=DEV))
     netB.load_state_dict(torch.load(f"{path}/B.pt", map_location=DEV))
-    return netA, netB
+    netC = None
+    if os.path.exists(f"{path}/C.pt"):
+        netC = LineNet(meta.get("widthC", 32)).to(DEV)
+        netC.load_state_dict(torch.load(f"{path}/C.pt", map_location=DEV))
+    return netA, netB, netC
 
 
 def evaluate(args):
-    netA, netB = load_model(args.model)
+    netA, netB, netC = load_model(args.model)
     meta = json.load(open(f"{args.model}/meta.json"))
     scale = args.cut_scale if args.cut_scale is not None else meta.get("cutScale", 1.0)
+    delta = 0.0 if args.no_c else meta.get("lineDelta", 0.0)
     sets = [s for name in args.test for s in load(name)]
     items = [(s, a, t) for s in sets for a, t in s[3]]
     rows = []
-    report(netA, netB, items, f"test {','.join(args.test)} (cut x{scale})", rows, scale)
+    report(netA, netB, items, f"test {','.join(args.test)} (cut x{scale}, line call {delta if netC else 'none'})",
+           rows, scale, netC, delta)
     if args.csv:
         import csv
         with open(args.csv, "w", newline="") as f:
@@ -370,5 +531,14 @@ if __name__ == "__main__":
     e.add_argument("--test", nargs="+", default=["photoreal9_b2"])
     e.add_argument("--csv")
     e.add_argument("--cut-scale", type=float, help="override the model's cutScale (meta.json)")
+    e.add_argument("--no-c", action="store_true", help="score without the line call C")
+    c = sub.add_parser("trainc")
+    c.add_argument("--model", required=True)
+    c.add_argument("--out", required=True)
+    c.add_argument("--train", nargs="+", required=True)
+    c.add_argument("--val", nargs="+", required=True)
+    c.add_argument("--width-c", type=int, default=32)
+    c.add_argument("--steps-c", type=int, default=4000)
+    c.add_argument("--batch", type=int, default=64)
     a = ap.parse_args()
-    train(a) if a.cmd == "train" else evaluate(a)
+    {"train": train, "eval": evaluate, "trainc": trainc}[a.cmd](a)
