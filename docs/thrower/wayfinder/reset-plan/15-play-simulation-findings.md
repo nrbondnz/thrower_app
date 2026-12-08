@@ -643,6 +643,47 @@ Nigel, on paracord in overcast light, slant 30°: "As there is no shadow, is it 
 - Code: `taperVote`, `endWidths` and `Learned2.taper` in `lib/scoring_check/`.
 - Results: `test/prototype/shadow_round8_fitted_2026-12-08.csv` and `shadow_round8_heldout_2026-12-08.csv`.
 
+### Prototype results, round 9: photo-real scenes (2026-12-08)
+
+Nigel couldn't tell a 2 from a 3 by eye on the simple scenes, so round 9 rendered photo-real ones in Blender ([[Desktop Handoff]]) and ran **both rules unchanged** (round 8's New rule). A held-out test on a new renderer: report only, no tuning.
+
+**The scenes:**
+- 2 boards (Mark's stencilled, IKTHOF) × 4 lights (sun, high sun, low sun, overcast) × 3 knives (steel, paracord, black).
+- Two batches of 312 throws each, 624 in all, with a calibration knife per set.
+- The board is about 100 px across its radius in a 1080p frame (the "full" framing). Real HDRI light, path-traced shadows, true 3D knives; the post step is tuned to Mark's frames.
+- Rendered on the desktop's RTX 4060 Ti (OptiX): 10 s for a full frame (CPU 56 s), 1.5 s for a board crop, about 10 minutes a batch.
+
+**Overall (624 throws, exact):**
+- Today's rule: **53.0%** (160 too high, 133 too low).
+- New rule: **69.2%** (39 too high, 153 too low).
+- Batch 1 alone: 52.9% and 68.9%; batch 2 alone: 53.2% and 69.6%. Steady.
+- On the simple scenes, the New rule was 95% held-out, so photo-real costs it about 26 points. Today's rule is about where it was (52–59%).
+
+**By light (New rule):** high sun 83%, sun 69%, low sun 67%, overcast **57%** (today's rule 56% in overcast: no gain there).
+
+**By knife (New rule):** black 72%, paracord 69%, steel 66%. Steel in overcast is the worst group: 42% (today's 52%).
+
+**By the New rule's step:**
+- A clear bend (knife and shadow): 262 throws, 82% exact; median error 3.6 px.
+- A clear bend, straight knife: 79 throws, 82%.
+- **Voted end: 193 throws, 47% exact**; median error 17.8 px (a ring is 20 px here).
+- Lean end, straight knife: 79 throws, 63%.
+
+**Why the New rule misses (192 throws):**
+- **Wrong end of the knife: 55.** In the "voted end" step it puts the entry at the far end of the handle, 50–85 px away. Mostly low sun and overcast, mostly steel and paracord. On these knives the handle reads darker than the blade, so the contact and taper votes may point the wrong way. Not checked yet.
+- **Blade width: 46.** It finds the ring at the blade's centre line, but the blade's edge touches the ring above, and the higher-ring rule scores that. Today's rule has no allowance for it either.
+- **Smaller misses: 88**, mostly one ring.
+- Two straight knives in low sun had both rules follow the long black shadow instead of the stub of the knife.
+
+**What it means:**
+- The New rule is still clearly better than today's (+16 points), and its misses are mostly **too low**, where today's are mostly too high.
+- The simple scenes overstated it. The bend step holds up on photo-real; the vote between the knife's two ends doesn't.
+- Next (not done, the freeze holds): check the real footage for which end looks darker, and match the simulator to it (ticket 05: tune the simulator, never the detector). Then decide whether the vote needs the calibration knife to sign the contact cue, as it does the taper.
+
+**Evidence:**
+- Harness: `test/prototype/photoreal_round9_test.dart` (the phone's own `learnSet` and `scoreThrow`); summary `test/prototype/round9_summary.py`; results `photoreal_round9_2026-12-08.csv` and `photoreal_round9_b2_2026-12-08.csv` (branch `prototype/scoring-check`).
+- Scenes: `prototype/simulator/blender/photoreal9.py` (`R9_BATCH=2` for the second batch), out of git in `out/photoreal9` and `out/photoreal9_b2`, 14 MB each.
+
 ## Evidence
 
 - Test: `test/game/simulated_play_test.dart` (all cases `skip:` with reasons; commit `bb7f0b8`).

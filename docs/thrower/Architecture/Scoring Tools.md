@@ -412,11 +412,18 @@ All of it on simulated scenes. "Held-out" scenes are ones the settings were neve
 
 **The phone's tallies** (today, round 6, round 7): all throws full 50, 92, 95%; small 53, 77, 84%.
 
+**Round 9, photo-real (Blender) scenes, held-out, both rules unchanged** (624 throws, full framing; [[15-play-simulation-findings]]):
+- Today's rule 53.0%; New rule **69.2%** (mostly too low).
+- By light (New): high sun 83%, sun 69%, low sun 67%, overcast 57%.
+- By step: a clear bend 82%; the voted end **47%** (it often picks the handle's end).
+- Misses: 55 the wrong end, 46 the blade's width (the higher-ring rule), 88 smaller.
+
 **Against the trust bar (95% exact):** full-size steel and black pass overall at round 7; cord does not (92.5%); the small board does not. The weak cases are slanted knives toward the sun and black knives in some suns.
 
 ## What is not known
 
 - **No real footage.** Everything here is simulated, with steel and paint made to look like Nigel's photos but not checked against real knives.
+- **Photo-real scenes cut it to 69%** (round 9). Which end of a real knife reads darker, and how wide its shadow and blade look, decide whether the end vote can be trusted.
 - **Fitted to the scenes.** The noise factor (1.6), the rim band (8%), the contact margins (0.015; 0.008 in flat light), the taper gate (0.5), the 22 px smoothing limit and the vote weights were tried on the fitted scene sets; the held-out numbers are the honest ones.
 - **Small boards** need more pixels on the board, or a different rule.
 - **The full-size picture** would have to be kept and processed on the phone; timing there is a guess.

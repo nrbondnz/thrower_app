@@ -71,6 +71,33 @@ In `prototype/simulator/blender`:
    - the web pages: `tool/web_docs/content.py`, then `python tool/web_docs/build.py`.
 5. **Commit and push** the prototype branches. **Docs on main stay unstaged** (the usual rule): this handoff's commit was a one-off so the desktop could sync.
 
+## Done on the Desktop (2026-12-08)
+
+- **GPU:** NVIDIA GeForce RTX 4060 Ti, 8 GB, driver 621.47.
+- **Timings, one full 1080p frame:** OptiX 10 s, CPU 56 s. A board crop: 1.5 s on the GPU.
+- **Choice:** the planned board crops, on the GPU (`SIM_DEVICE=OPTIX`). Full frames add nothing the rules see, so a second batch of throws instead (`R9_BATCH=2`). Each batch took about 10 minutes.
+- **Installed:** Blender 5.2.5 portable (sha256 checked) in `C:\dev\tools\blender\`; Flutter stable 3.50.2 (Dart 3.14.2) in `C:\dev\tools\flutter` (not on PATH); numpy, Pillow and scipy (`pip --user`); the CC0 assets in `C:\dev\tools\sim-assets`.
+- **Worktrees:** `../thrower_app-simulator-prototype` (`prototype/simulator`) and `../thrower_app-scoring-prototype` (`prototype/scoring-check`).
+- **Fixed on the first run:** `scene9.py` projected the ring edges with the camera's stale matrix (every edge on y = 540), so `assemble` failed. Only the 8 before frames needed re-rendering.
+- **Results:** [[15-play-simulation-findings]] → round 9. Steps 1, 2, 3.1 and 3.4 done; 3.2 (the phone filter) and 3.3 (install) not started.
+
+**Not on this desktop yet:**
+- No Android SDK or adb, so no APK build or install from here yet.
+- No ffmpeg, so JPEG still stands in for H.264.
+- Git identity set for this repo only (Bond in Auckland); GitHub signed in. Both prototype branches pushed.
+- Flutter 3.50 is newer than the laptop's: analyze adds 67 "material.dart is deprecated" infos, and `pub get` bumps one test package in `pubspec.lock` (not committed).
+- `core.autocrlf=true` here: rebuilding the web pages makes every page look changed (line endings only). Check with `git diff --ignore-cr-at-eol`.
+
+## Back on the Laptop (from 2026-12-08)
+
+1. `git pull` on main; `git fetch`, then pull in both worktrees (`prototype/simulator` at `7f29f83`, `prototype/scoring-check` at `598ce56`).
+2. Read [[15-play-simulation-findings]] → round 9 for the results.
+3. **The rendered scenes aren't in git** (`out/photoreal9`, `out/photoreal9_b2`, 14 MB each). Either re-render on the laptop (CPU, crops: about 2 h a batch; `python photoreal9.py render`, then `R9_BATCH=2`), or copy both folders from the desktop's `C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator\out\`. The results CSVs are in git, so the numbers need neither.
+4. **Still to do from Step 3:**
+   - 3.2: the "Scenes: Simple / Photo-real" filter on the Scoring check, which needs the scenes on the laptop.
+   - 3.3: build and install on the Samsung (adb is on the laptop).
+5. **Next for the vision work** (still under the freeze): check which end of a real knife reads darker on Mark's footage and the live clip, and match the simulator to it (ticket 05). Then decide whether the end vote needs the calibration knife to sign the contact cue.
+
 ## Working With Nigel (the essentials)
 
 - Read `docs/working-with-nigel.md` and `docs/dont-ask-again.md` (auto-loaded by `CLAUDE.md`).
