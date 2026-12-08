@@ -15,6 +15,23 @@ python learned_entry.py train --train photoreal9 --out models/r10a              
 python learned_entry.py eval --model models/r10a --test photoreal9_b2 --csv r10a_b2.csv
 ```
 
+On the desktop (RTX 4060 Ti, 2026-12-09), with `SIM_OUT` set to its simulator `out` folder:
+
+```
+python check_scenes.py photoreal9_b3 ...      # every throw's camera matches its empty-board frame
+python learned_entry.py train --train photoreal9 photoreal9_b6 --val photoreal9_b5 --out models/r10c --width 48 --batch 32 --steps-a 6000 --steps-b 6000
+python learned_entry.py train --train photoreal9 photoreal9_b6 photoreal9_b7 --val photoreal9_b5 --focus models/r10c --out models/r10c_f --batch 32 --steps-a 3000 --steps-b 3000 --lr 5e-4
+python learned_entry.py eval --model models/r10c_f --test photoreal9_b3 --csv r10c_f_b3.csv
+python misses.py r10c_f_b3.csv --sheet misses.png    # misses by group, and crops
+```
+
+- `train` uses CUDA when there is one (`DEVICE=cpu` forces the CPU). `--val` names whole batches to check against.
+- `--focus MODEL`: fine-tune MODEL, drawing the training throws it gets wrong 4x as often (near misses 2x).
+- `trainc`: adds C, a line call (does the blade reach the inner side of a ring line?). Tried and parked: off (`lineDelta` 0).
+- `eval --model A B`: several models' cuts averaged. `--cut-scale`: lengthen the cut (tried, left at 1.0).
+
+**Batches:** 1 and 6 onward train; 5 validates; **2, 3 and 4 are the tests**, never trained on (3 and 4 have cameras no training batch has). Batches 3 onward: `R9_VARY=1 R9_NIGHT=1`, 14 scenes, 546 throws each. Batch 3 came from the laptop: two of its sets (black and cord, Mark's board, sun) had the camera moved against the empty-board frame and are set aside in `out/quarantine/`, so it has 520 throws.
+
 `SIM_OUT` points at the simulator's `out` folder (default: the laptop's worktree).
 
 ## Results
@@ -24,3 +41,9 @@ python learned_entry.py eval --model models/r10a --test photoreal9_b2 --csv r10a
   - **Batch 2 (held out): 78.8% exact** (New rule 69.6%, today's 53.2%); median entry error 3.2 px, 90th 18.8 px.
   - Overcast 86% (New rule 57%), straight 85%, slanted 75%, sun 67%.
   - Batch 2 reuses batch 1's eight cameras, so this flatters it a little; `R9_VARY` batches fix that.
+  - Batch 3 (520): 75.8%.
+- **r10b** (desktop GPU, width 48, batch 32, 4000 + 4000 steps, batch 1 only): b2 92.0%, b3 89.8%, b4 89.9%. Night with one light 72–79% (no night in batch 1). A focus run on it gained nothing: it got only 9 of its 260 training throws wrong.
+- **r10c** (batches 1 and 6, 858 throws, 6000 + 6000): b2 96.8%, b3 94.6%, b4 95.8%; night fixed (94–95%).
+- **r10c_f** (r10c focused on its misses, batches 1, 6, 7): **b2 96.2%, b3 95.6%, b4 95.8%** (1320 of 1378); validation 95.4%; median entry error 0.9 px. The best; in `models/r10c_f`.
+- **r10d** (batches 1, 6–8, 1950 throws, 8000 + 8000): b2 94.6%, b3 95.2%, b4 95.1%. More data, no gain. Averaging r10d, r10c_f and r10c: 1315 of 1378, no gain.
+- **Where the rest are** (r10c_f, b2–b4): throws whose true cut is more than 1 px from a ring line score **98.0%** (1251 of 1277). The 101 within 1 px score about 68% (crossing by 0–1 px: 53%, a coin). No trend with the board's size in the picture (74–123 px outer radius). The remaining ~26 others are big misses: the guess on the handle's end or the shadow's tip.
