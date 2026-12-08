@@ -47,6 +47,17 @@ extension ScoringViewLabel on ScoringView {
   ScoringView get next => ScoringView.values[(index + 1) % ScoringView.values.length];
 }
 
+/// The nearest failed throw from [from], stepping [dir] (+1 or -1) and
+/// wrapping round [count] throws; the current one is checked last. Null
+/// when none fails. [fails] may score the throw (it is asked lazily).
+Future<int?> findFail(int from, int dir, int count, Future<bool> Function(int) fails) async {
+  for (var k = 1; k <= count; k++) {
+    final i = ((from + dir * k) % count + count) % count;
+    if (await fails(i)) return i;
+  }
+  return null;
+}
+
 /// The view at a tick of the 1.5 s timer: a failed throw alternates between
 /// the processed view and the camera picture; a passing one stays processed.
 /// A held view (after a tap) stays as it is.
@@ -90,6 +101,8 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
   bool _held = false;
   Timer? _flip;
   bool _failed = false;
+  int? _seeking; // the direction of a Previous/Next fail being looked for
+  bool _noFails = false;
   bool _busy = false;
   Timer? _auto;
   int? _runDone, _runTotal;
@@ -198,6 +211,45 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
       _held = false;
     });
     _show();
+  }
+
+  Future<ThrowResult> _scoreRetry(_Item i) async {
+    try {
+      return await _score(i);
+    } on StateError {
+      _summaries.remove(i.set.id);
+      _learning.remove(i.set.id);
+      return _score(i);
+    }
+  }
+
+  /// Jumps to the nearest ✗ throw for the current rule, scoring ahead as needed.
+  Future<void> _seekFail(int dir, List<_Item> items) async {
+    if (_seeking != null || items.isEmpty || _worker == null) return;
+    final filter = '$_knife/$_sun/$_framing/$_slant', rule = _rule;
+    setState(() => _seeking = dir);
+    int? found;
+    try {
+      found = await findFail(_pos, dir, items.length, (i) async {
+        final r = await _scoreRetry(items[i]);
+        return r.of(rule).score != items[i].t.truth;
+      });
+    } catch (e) {
+      _error = '$e';
+    }
+    if (!mounted) return;
+    final same = filter == '$_knife/$_sun/$_framing/$_slant' && rule == _rule;
+    setState(() {
+      _seeking = null;
+      if (!same) return;
+      _noFails = found == null;
+      if (found != null) {
+        _pos = found;
+        _view = ScoringView.processed;
+        _held = false;
+      }
+    });
+    if (same && found != null) _show();
   }
 
   void _toggleAuto(int count) {
@@ -315,7 +367,10 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
               ButtonSegment(value: CheckRule.newRule, label: Text('New rule')),
             ],
             selected: {_rule},
-            onSelectionChanged: (v) => setState(() => _rule = v.single),
+            onSelectionChanged: (v) => setState(() {
+              _rule = v.single;
+              _noFails = false;
+            }),
           ),
           const SizedBox(height: 8),
           if (item == null)
@@ -400,6 +455,7 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
             if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 8),
             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              _failButton(-1, items, running),
               IconButton.filledTonal(
                   key: const Key('scPrev'),
                   onPressed: running ? null : () => _step(-1, items.length),
@@ -414,7 +470,10 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
                   key: const Key('scNext'),
                   onPressed: running ? null : () => _step(1, items.length),
                   icon: const Icon(Icons.chevron_right)),
+              _failButton(1, items, running),
             ]),
+            if (_noFails)
+              const Center(child: Text('No fails', key: Key('scNoFails'))),
           ],
           const Divider(height: 24),
           Text(
@@ -469,11 +528,39 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
     );
   }
 
+  /// Previous fail / Next fail: a skip arrow with a small red ✗ badge.
+  Widget _failButton(int dir, List<_Item> items, bool running) {
+    final name = dir < 0 ? 'Previous fail' : 'Next fail';
+    final busy = _seeking == dir;
+    return Semantics(
+      label: name,
+      button: true,
+      excludeSemantics: true,
+      child: IconButton.outlined(
+        key: Key(dir < 0 ? 'scPrevFail' : 'scNextFail'),
+        tooltip: name,
+        onPressed: running || _noFails || _seeking != null || items.isEmpty || _worker == null
+            ? null
+            : () => _seekFail(dir, items),
+        icon: busy
+            ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
+            : Badge(
+                backgroundColor: Colors.red,
+                padding: EdgeInsets.zero,
+                largeSize: 13,
+                label: const Icon(Icons.close, size: 11, color: Colors.white),
+                child: Icon(dir < 0 ? Icons.skip_previous : Icons.skip_next),
+              ),
+      ),
+    );
+  }
+
   void _filter(VoidCallback change) {
     setState(() {
       change();
       _pos = 0;
       _runTotals = null;
+      _noFails = false;
     });
     _show();
   }

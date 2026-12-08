@@ -132,4 +132,49 @@ void main() {
       expect(ScoringView.values.map((v) => v.label), ['Processed', 'Camera', 'Empty board']);
     });
   });
+
+  group('Previous fail / Next fail', () {
+    Future<bool> Function(int) failing(Set<int> fails, List<int> asked) => (i) async {
+          asked.add(i);
+          return fails.contains(i);
+        };
+
+    test('Next fail finds the nearest fail ahead, scoring only as far as it', () async {
+      final asked = <int>[];
+      expect(await findFail(2, 1, 10, failing({5, 8}, asked)), 5);
+      expect(asked, [3, 4, 5]);
+    });
+
+    test('Previous fail looks back and wraps round the end', () async {
+      expect(await findFail(2, -1, 10, failing({8}, [])), 8);
+    });
+
+    test('the current throw counts last, so a lone fail is found again', () async {
+      expect(await findFail(4, 1, 10, failing({4}, [])), 4);
+    });
+
+    test('no fails: null', () async {
+      expect(await findFail(0, 1, 6, failing({}, [])), isNull);
+    });
+
+    testWidgets('the buttons sit by the arrows, with tooltips and names', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [scoringCheckIndexProvider.overrideWith((ref) async => index())],
+        child: const MaterialApp(home: ScoringCheckScreen()),
+      ));
+      await tester.pump();
+      await tester.pump();
+      for (final (key, name) in [('scPrevFail', 'Previous fail'), ('scNextFail', 'Next fail')]) {
+        expect(find.byKey(Key(key)), findsOneWidget);
+        expect(find.byTooltip(name), findsOneWidget);
+        expect(find.bySemanticsLabel(name), findsOneWidget);
+      }
+      expect(find.byKey(const Key('scNoFails')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }, skip: skip != null);
+  });
 }
