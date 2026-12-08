@@ -48,7 +48,7 @@ Carried over from WhereWillWeVisit. The backend now exists (AWS Amplify, 2026-10
 | Dart/Flutter only | **YES**: commit and push | Tests pass, analyze clean (changed 2026-12-06) |
 | Test files only | **YES** | Commit alongside related changes |
 | Config / infra | **YES** | After the "Be Careful" Review Agent passes |
-| Docs / markdown | **NO**: leave unstaged | Avoids unnecessary CI/build triggers |
+| Docs / markdown | **YES**: commit and push | Changed 2026-12-08 (Nigel) |
 | `.claude/` (settings, memory, CLAUDE.md) | **YES** | So other developers can load Claude context quickly |
 
 **Branches:** on the private GitHub repo `thrower_app`. `main` is **production**; a **`dev`** branch is for development (decided 2026-10-19, now there's a backend). `dev` is created when Nigel connects the Amplify app; it doesn't exist yet, so work stays on `main` until then. **Hosting and deploy flow:** Amplify Hosting deploys the backend (`amplify/`) from GitHub for each connected branch (`amplify.yml`: `ampx pipeline-deploy`), and serves `web_public/`. No sandbox from the PC. See [[Common Tasks]] → Connect the App to the Amplify Backend.

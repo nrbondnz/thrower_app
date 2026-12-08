@@ -69,7 +69,7 @@ In `prototype/simulator/blender`:
    - "Prototype results, round 9" in ticket 15;
    - [[Scoring Tools]];
    - the web pages: `tool/web_docs/content.py`, then `python tool/web_docs/build.py`.
-5. **Commit and push** the prototype branches. **Docs on main stay unstaged** (the usual rule): this handoff's commit was a one-off so the desktop could sync.
+5. **Commit and push** the prototype branches. Docs are committed and pushed too (settled 2026-12-08, `docs/dont-ask-again.md`).
 
 ## Done on the Desktop (2026-12-08)
 

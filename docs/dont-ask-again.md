@@ -72,9 +72,14 @@ The same goes for signing (Xcode's *Signing & Capabilities*, with Claude explain
 **Confirmed:** 2026-10-23 (Nigel, app-design story; [[Brand and Voice]]).
 
 ## Dart changes: commit and push
-**Settled answer:** Commit and push Dart/Flutter changes once the tests pass and analyze is clean; no need to leave them unstaged for Nigel to test first. Docs stay unstaged as before.
+**Settled answer:** Commit and push Dart/Flutter changes once the tests pass and analyze is clean; no need to leave them unstaged for Nigel to test first. Docs are committed too (see below, 2026-12-08).
 **Why:** the unstaged rule came from WhereWillWeVisit, where each frontend push rebuilt the backend. The Thrower phone app isn't built by Amplify Hosting, so that pain doesn't apply.
 **Confirmed:** 2026-12-06.
+
+## Docs: commit and push
+**Settled answer:** Commit and push doc changes (`docs/`, the web pages, `CLAUDE.md`) along with the work, like code. Leaving docs unstaged is retired for this project.
+**Why:** Nigel works on both the laptop and the desktop, and unstaged docs never reach the other machine (found handing round 9 back from the desktop). Nigel: "I don't see why not".
+**Confirmed:** 2026-12-08.
 
 ---
 
