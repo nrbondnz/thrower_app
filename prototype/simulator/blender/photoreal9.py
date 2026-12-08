@@ -48,6 +48,25 @@ SUNS = {
     "low": dict(hdri="spruit_sunrise", sunAzimuth=-50),
 }
 CAMERAS = [(3.0, 10), (3.5, -15), (4.0, 20), (3.0, -8), (3.5, 15), (4.0, -20), (3.0, 5), (3.5, -12)]
+# R9_VARY=1 (round 10 training data, from batch 3): each batch draws its own
+# cameras (3-4 m, yaw within 25 degrees), turns each sun up to 35 degrees round,
+# and uses its own board textures (seed 3-6), so a learner can't memorise a few
+# fixed views.
+VARY = os.environ.get("R9_VARY") == "1"
+VARY_SEED = 3 + BATCH % 4
+
+
+def board_dir(board):
+    return f"{board}_{VARY_SEED}" if VARY else BOARD_DIRS[board]
+
+
+def sun_az(sun, idx):
+    base = SUNS[sun]["sunAzimuth"]
+    if not VARY:
+        return base
+    return round(base + float(np.random.default_rng(7000 + BATCH * 16 + idx).uniform(-35, 35)), 1)
+
+
 PER_SET = 13
 BOX = 480
 EDGES = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
@@ -57,14 +76,18 @@ def scenes():
     out = []
     for bi, board in enumerate(BOARD_DIRS):
         for si, sun in enumerate(SUNS):
-            out.append((board, sun, CAMERAS[bi * 4 + si], bi * 4 + si))
+            cam = CAMERAS[bi * 4 + si]
+            if VARY:
+                g = np.random.default_rng(5000 + BATCH * 16 + bi * 4 + si)
+                cam = (round(float(g.uniform(3.0, 4.0)), 2), round(float(g.uniform(-25, 25)), 1))
+            out.append((board, sun, cam, bi * 4 + si))
     return out
 
 
 def throws_for(board, sun, knife, idx, rng):
     """13 throws: every ring, random positions, a third straight in, the rest slanted 15-35 degrees;
     in a sun, a share on the sunny side leaning towards the sun."""
-    az = SUNS[sun]["sunAzimuth"]
+    az = sun_az(sun, idx)
     sunny = sun in ("sun", "low", "high")
     sun_side = 0.0 if az >= 0 else 180.0
     out = []
@@ -123,10 +146,15 @@ def board_centre_px(board, sun, cam):
 
 def render():
     os.makedirs(RAW, exist_ok=True)
+    for board in BOARD_DIRS:
+        if not os.path.exists(f"{BOARDS}/{board_dir(board)}/board.json"):
+            seed = VARY_SEED if VARY else (1 if board == "marks" else 2)
+            subprocess.run([sys.executable, f"{HERE}/board_texture.py", board, str(seed), f"{BOARDS}/{board_dir(board)}"],
+                           check=True)
     log = open(f"{RAW}/render.log", "a")
     for board, sun, cam, idx in scenes():
         name = f"{board}-{sun}"
-        bd = json.load(open(f"{BOARDS}/{BOARD_DIRS[board]}/board.json"))
+        bd = json.load(open(f"{BOARDS}/{board_dir(board)}/board.json"))
         rng = np.random.default_rng(900 + idx + 1000 * (BATCH - 1))
         box = box_round(*board_centre_px(board, sun, cam))
         frames = [{"name": f"{name}__before", "knives": []}]
@@ -140,8 +168,8 @@ def render():
         todo = [f for f in frames if not os.path.exists(f"{RAW}/{f['name']}.json")]
         if not todo:
             continue
-        spec = {"out": RAW, "name": name, "board": f"{BOARDS}/{BOARD_DIRS[board]}", "hdri": SUNS[sun]["hdri"],
-                "sunAzimuth": SUNS[sun]["sunAzimuth"], "camera": {"distance": cam[0], "yaw": cam[1], "height": 1.4},
+        spec = {"out": RAW, "name": name, "board": f"{BOARDS}/{board_dir(board)}", "hdri": SUNS[sun]["hdri"],
+                "sunAzimuth": sun_az(sun, idx), "camera": {"distance": cam[0], "yaw": cam[1], "height": 1.4},
                 "resolution": [1920, 1080], "samples": 128, "seed": idx, "frames": todo}
         if "sunElevation" in SUNS[sun]:
             spec["sunElevation"] = SUNS[sun]["sunElevation"]
