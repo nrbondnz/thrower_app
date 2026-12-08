@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thrower_app/scoring_check/round7.dart';
+import 'package:thrower_app/scoring_check/shadow_rules.dart';
 
 const w = 160;
 
@@ -61,5 +62,45 @@ void main() {
     final (p, clean) = colourChange([...{...knife, ...shadow}]..sort(), w, s.contains)!;
     expect(p.x, closeTo(80.5, 2));
     expect(clean, greaterThan(0.95));
+  });
+
+  group('round 8: the width taper', () {
+    // A wedge along x from 30 to 110: 9 px wide at x = 30, 3 px at x = 110,
+    // with holes punched in the wide half (a handle's holes, a cord's weave).
+    List<int> wedge({bool holes = false}) {
+      final out = <int>[];
+      for (var x = 30; x <= 110; x++) {
+        final half = (4 - 3 * (x - 30) / 80).round();
+        for (var y = 80 - half; y <= 80 + half; y++) {
+          if (holes && x < 70 && x % 4 == 0 && y != 80 - half && y != 80 + half) continue;
+          out.add(y * w + x);
+        }
+      }
+      return out;
+    }
+
+    test('the end widths: wide at one end, narrow at the other', () {
+      final pix = wedge();
+      final e = endsOf(pix, w)!;
+      final (wa, wb) = endWidths(pix, w, e);
+      final wide = e.a.x < e.b.x ? wa : wb, narrow = e.a.x < e.b.x ? wb : wa;
+      expect(wide, greaterThan(narrow * 1.5), reason: 'wide $wide, narrow $narrow');
+    });
+
+    test('holes inside the knife do not thin it (outer extent per slice)', () {
+      final e = endsOf(wedge(), w)!;
+      expect(endWidths(wedge(holes: true), w, e), endWidths(wedge(), w, e));
+    });
+
+    test('the calibration knife says which end is the tip', () {
+      final pix = wedge();
+      final e = endsOf(pix, w)!;
+      final narrowIsA = e.a.x > e.b.x;
+      final tipNarrow = taperVote(pix, w, e, 0.7), tipWide = taperVote(pix, w, e, 1.3);
+      expect(tipNarrow > 0, narrowIsA, reason: 'board end narrower: the narrow end is the tip');
+      expect(tipWide > 0, !narrowIsA, reason: 'board end wider: the wide end is the tip');
+      expect(taperVote(pix, w, e, 1.05), 0, reason: 'no clear taper on the calibration knife (a spear): no vote');
+      expect(taperVote(pix, w, e, null), 0);
+    });
   });
 }

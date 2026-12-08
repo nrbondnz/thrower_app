@@ -31,8 +31,8 @@ for path, which in [("shadow_round3_results_2026-12-08.csv", "fitted"), ("shadow
     for r in csv.DictReader(open(os.path.join(HERE, path))):
         if r["knife"] == r["calib"]:
             ans.setdefault((which, r["knife"], r["framing"], r["sun"], int(r["index"])), {})["today"] = r["A"]
-# The New rule is round 7's (shadow_round7_test.dart).
-for path, which in [("shadow_round7_fitted_2026-12-08.csv", "fitted"), ("shadow_round7_heldout_2026-12-08.csv", "held-out")]:
+# The New rule is round 8's (shadow_round7_test.dart, round 8 rule).
+for path, which in [("shadow_round8_fitted_2026-12-08.csv", "fitted"), ("shadow_round8_heldout_2026-12-08.csv", "held-out")]:
     for r in csv.DictReader(open(os.path.join(HERE, path))):
         ans.setdefault((which, r["knife"], r["framing"], r["sun"], int(r["index"])), {})["new"] = r["r7"]
 

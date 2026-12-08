@@ -240,6 +240,27 @@ const round7Weights = (contact: 80.07, lean: 1.501, bend: 7.139, meet: 4.171, ra
 /// throw 26: steel, high sun, pitch 30).
 const bendClear = (20.0, 168.0);
 
+/// Round 8, flat light: contact darkening decides a slanted knife's end down
+/// to this margin (round 3's 0.015 elsewhere).
+const flatContactMargin = 0.008;
+
+/// Round 8: how clearly one end must be narrower (relative width difference)
+/// for the width taper to decide.
+const taperGate = 0.5;
+
+/// The width-taper vote, positive for end a: the end the calibration knife
+/// says is the tip (its board end looked narrower, [calTaper] < 1, or wider,
+/// > 1). Zero when the calibration knife showed no clear taper (a spear
+/// tapers both ends).
+double taperVote(Iterable<int> pix, int w, Ends e, double? calTaper) {
+  if (calTaper == null || (calTaper - 1).abs() < 0.1) return 0;
+  final (wa, wb) = endWidths(pix, w, e);
+  final m = math.max(wa, wb);
+  if (m <= 0) return 0;
+  final t = (wb - wa) / m; // positive: end a is narrower
+  return calTaper > 1 ? -t : t;
+}
+
 double _d(Point2? a, Point2? b) =>
     a == null || b == null ? 999 : math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 
@@ -270,7 +291,20 @@ Round7Answer estimate7(Frame before, Frame after, TargetCalibration cal, Point2 
     sLine = firstIsKnife ? r2 : r1;
   }
   Round7Answer answer(Point2? p, String step) => Round7Answer(p, step, kLine, sLine);
-  if (l.shadow.u == null) return answer(r6['G'], 'round 6 (flat light)');
+  if (l.shadow.u == null) {
+    // Round 8, flat light (no shadow to bend against), a slanted knife only:
+    // weak contact darkening still points the right way more often than the
+    // lean; failing that, the end the calibration knife's taper says is the
+    // tip (Nigel: "is it possible to see the width change?").
+    if (e.length <= straightLen) return answer(r6['G'], 'round 6 (flat light)');
+    final skip = {...knife, ...shadow};
+    final c = darkeningNear(before, after, e.a, skip, l.ringPx) - darkeningNear(before, after, e.b, skip, l.ringPx);
+    if (c.abs() > contactMargin) return answer(r6['G'], 'round 6 (flat light)');
+    if (c.abs() > flatContactMargin) return answer(c > 0 ? e.a : e.b, 'contact (flat light)');
+    final t = taperVote(pix, w, e, l.taper);
+    if (t.abs() > taperGate) return answer(t > 0 ? e.a : e.b, 'width taper (flat light)');
+    return answer(r6['G'], 'round 6 (flat light)');
+  }
   final j = tr?.j;
   // A clear bend is the entry, whichever line the colours call the knife: a
   // black knife can read as shadow and its thin shadow as knife (Nigel's

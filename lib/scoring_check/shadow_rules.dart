@@ -436,6 +436,35 @@ class Learned2 {
   /// radius out of the board.
   BoardGeom? geom;
   double geomOut = 0.6;
+
+  /// Round 8: the calibration knife's width at the board end over its width
+  /// at the far end (below 1: this knife's tip end looks narrower), null when
+  /// it couldn't be measured.
+  double? taper;
+}
+
+/// The knife's width at each end of [e]: per 1 px slice across the axis, the
+/// outer extent (so the handle's holes and the cord's texture don't thin it),
+/// then the median over the slices in the end [frac] of its length.
+(double, double) endWidths(Iterable<int> pix, int w, Ends e, {double frac = 0.3}) {
+  final v = e.axis;
+  final n = Point2(-v.y, v.x);
+  final ta = e.a.x * v.x + e.a.y * v.y, tb = e.b.x * v.x + e.b.y * v.y;
+  final lo = math.min(ta, tb), hi = math.max(ta, tb), len = math.max(1.0, hi - lo);
+  final slices = <int, (double, double)>{};
+  for (final i in pix) {
+    final x = px(i, w), y = py(i, w);
+    final t = x * v.x + y * v.y, s = x * n.x + y * n.y;
+    final k = t.round();
+    final o = slices[k];
+    slices[k] = o == null ? (s, s) : (math.min(o.$1, s), math.max(o.$2, s));
+  }
+  double med(bool Function(double) inEnd) {
+    final ws = [for (final en in slices.entries) if (inEnd(en.key.toDouble())) en.value.$2 - en.value.$1 + 1]..sort();
+    return ws.isEmpty ? 0 : ws[ws.length ~/ 2];
+  }
+  final wLo = med((t) => t <= lo + frac * len), wHi = med((t) => t >= hi - frac * len);
+  return ta <= tb ? (wLo, wHi) : (wHi, wLo);
 }
 
 /// What the calibration knife teaches, from the merged shape: the shadow (as
@@ -483,7 +512,16 @@ Learned2 learn2(Frame before, Frame calib, TargetCalibration cal, Point2 bull) {
       along = [for (final i in knife) (px(i, w) - bull.x) * u.x + (py(i, w) - bull.y) * u.y]..sort();
     }
   }
-  return Learned2(sh, u, along[(along.length * 0.98).floor()], ringPx, smoothThr);
+  final l = Learned2(sh, u, along[(along.length * 0.98).floor()], ringPx, smoothThr);
+  final e = endsOf(knife, w);
+  if (e != null && e.length >= 4) {
+    final (wa, wb) = endWidths(knife, w, e);
+    double d(Point2 p) => (p.x - bull.x) * (p.x - bull.x) + (p.y - bull.y) * (p.y - bull.y);
+    final aIn = d(e.a) < d(e.b);
+    final wIn = aIn ? wa : wb, wOut = aIn ? wb : wa;
+    if (wIn > 0 && wOut > 0) l.taper = wIn / wOut;
+  }
+  return l;
 }
 
 /// [learn]'s shadow learning on a given shape (merged, any resolution).

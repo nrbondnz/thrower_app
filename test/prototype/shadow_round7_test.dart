@@ -37,7 +37,7 @@ void main() {
       'r5', 'r6', 'r7', 'step', 'we6', 'we7', 'sA', 'sB', 'sJ', 'sM', 'sC', 'sF',
       'len', 'straight', 'ringPx', 'bend', 'fit', 'clean',
       'dTa', 'dTb', 'dJa', 'dJb', 'dMa', 'dMb', 'dCa', 'dCb', 'dTJ', 'dTM', 'dTC',
-      'vLean', 'vContact', 'vContactK', 'vShadowDir', 'vAdjacent', 'vBend', 'vMeet', 'vColour', 'vSteel', 'vWidth', 'vRays', 'raysColour',
+      'vLean', 'vContact', 'vContactK', 'vShadowDir', 'vAdjacent', 'vBend', 'vMeet', 'vColour', 'vSteel', 'vWidth', 'vRays', 'raysColour', 'kwA', 'kwB', 'awA', 'awB', 'calTaper',
     ];
     final csv = StringBuffer('${cols.join(',')}\n');
     String f(double v) => v.toStringAsFixed(3);
@@ -86,6 +86,9 @@ void main() {
             final bend = tr?.bendDeg;
             final j = tr?.j;
             final cc = colourChange(pix, w, shadow.contains);
+            final (kwa, kwb) = endWidths(kp, w, e);
+            final (awa, awb) = endWidths(pix, w, e);
+            row.addAll({'kwA': f(kwa), 'kwB': f(kwb), 'awA': f(awa), 'awB': f(awb), 'calTaper': l.taper == null ? '' : f(l.taper!)});
             row['raysColour'] = tr == null || tr.d2 == null ? '' : f((tr.shadow1 - tr.shadow2).abs());
             final m = lineMeeting(kp, shadow, w, l.ringPx);
             final len = math.max(1.0, e.length);
