@@ -447,7 +447,15 @@ def trainc(args):
     print(f"C: lineDelta {best[1]} (validation {100 * best[0] / len(cache):.1f}%)", flush=True)
 
 
-def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=0.0):
+def predict_many(models, before, after):
+    """Several models' cuts averaged (ends lined up with the first model's)."""
+    es = [predict(A, B, before, after)[0] for A, B in models]
+    ref = es[0]
+    al = [e if np.abs(e - ref).sum() <= np.abs(e[::-1] - ref).sum() else e[::-1] for e in es]
+    return np.mean(al, 0), None
+
+
+def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=0.0, models=None):
     maps = {}
     ok = 0
     errs = []
@@ -456,7 +464,7 @@ def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=
         sid, before, key = s[0], s[1], s[2]
         if sid not in maps:
             maps[sid] = ringmap_for_key(key, 70)
-        e, c = predict(netA, netB, before, a)
+        e, c = predict_many(models, before, a) if models else predict(netA, netB, before, a)
         # cutScale lengthens the cut about its middle. r10c's cut runs about 6% short; x1.2 gained
         # 0.9 points on validation (b5) but nothing on b2-b4 (1316 vs 1317 right), so it stays 1.0.
         m = (e[0] + e[1]) / 2
@@ -497,7 +505,10 @@ def load_model(path):
 
 
 def evaluate(args):
-    netA, netB, netC = load_model(args.model)
+    loaded = [load_model(m) for m in args.model]
+    netA, netB, netC = loaded[0]
+    models = [(l[0], l[1]) for l in loaded] if len(loaded) > 1 else None
+    args.model = args.model[0]
     meta = json.load(open(f"{args.model}/meta.json"))
     scale = args.cut_scale if args.cut_scale is not None else meta.get("cutScale", 1.0)
     delta = 0.0 if args.no_c else meta.get("lineDelta", 0.0)
@@ -505,7 +516,7 @@ def evaluate(args):
     items = [(s, a, t) for s in sets for a, t in s[3]]
     rows = []
     report(netA, netB, items, f"test {','.join(args.test)} (cut x{scale}, line call {delta if netC else 'none'})",
-           rows, scale, netC, delta)
+           rows, scale, netC, delta, models)
     if args.csv:
         import csv
         with open(args.csv, "w", newline="") as f:
@@ -530,7 +541,7 @@ if __name__ == "__main__":
     t.add_argument("--steps-a", type=int, default=1500)
     t.add_argument("--steps-b", type=int, default=1500)
     e = sub.add_parser("eval")
-    e.add_argument("--model", default="models/r10")
+    e.add_argument("--model", nargs="+", default=["models/r10"], help="several: their cuts averaged")
     e.add_argument("--test", nargs="+", default=["photoreal9_b2"])
     e.add_argument("--csv")
     e.add_argument("--cut-scale", type=float, help="override the model's cutScale (meta.json)")
