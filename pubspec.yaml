@@ -271,6 +271,151 @@ flutter:
     - path: assets/simulation/scoring-check/held-out-steel-small-steep-left/
       flavors:
         - beta
+    # The photo-real Blender scenes (round 9, test/prototype/photoreal_assets.py): JPEGs as rendered, ~50 MB.
+    - path: assets/simulation/scoring-check/photoreal-b1-steel-ikthof-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-steel-ikthof-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-steel-ikthof-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-steel-ikthof-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-steel-marks-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-steel-marks-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-steel-marks-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-steel-marks-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-cord-ikthof-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-cord-ikthof-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-cord-ikthof-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-cord-ikthof-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-cord-marks-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-cord-marks-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-cord-marks-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-cord-marks-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-black-ikthof-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-black-ikthof-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-black-ikthof-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-black-ikthof-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-black-marks-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-black-marks-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-black-marks-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b1-black-marks-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-steel-ikthof-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-steel-ikthof-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-steel-ikthof-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-steel-ikthof-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-steel-marks-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-steel-marks-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-steel-marks-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-steel-marks-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-cord-ikthof-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-cord-ikthof-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-cord-ikthof-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-cord-ikthof-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-cord-marks-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-cord-marks-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-cord-marks-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-cord-marks-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-black-ikthof-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-black-ikthof-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-black-ikthof-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-black-ikthof-sun/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-black-marks-high/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-black-marks-low/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-black-marks-overcast/
+      flavors:
+        - beta
+    - path: assets/simulation/scoring-check/photoreal-b2-black-marks-sun/
+      flavors:
+        - beta
     # Quick draw's start signal and result chime (~60 KB; tool/make_signal_sounds.dart).
     - assets/sounds/
     # The deployed backend's settings (amplify_outputs.json), generated per

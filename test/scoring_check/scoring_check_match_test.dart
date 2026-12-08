@@ -18,7 +18,7 @@ void main() {
     final mismatches = <String>[];
     var n = 0;
     for (final s in index.sets) {
-      final st = learnSet(s, File(s.asset('before.png')).readAsBytesSync(), File(s.asset('calib.png')).readAsBytesSync());
+      final st = learnSet(s, File(s.asset(s.beforeFile)).readAsBytesSync(), File(s.asset(s.calibFile)).readAsBytesSync());
       for (final t in all ? s.throws : s.throws.take(1)) {
         final r = scoreThrow(st, File(s.asset(t.file)).readAsBytesSync());
         final e = expected['${s.id}/${t.index}'] as Map<String, dynamic>;

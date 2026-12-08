@@ -88,6 +88,7 @@ class _Tally {
 class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
   ScoringCheckWorker? _worker;
   String _knife = 'all', _sun = 'all', _framing = 'full', _slant = 'all';
+  bool _photoReal = false;
   CheckRule _rule = CheckRule.newRule;
   int _pos = 0;
   final _results = <String, ThrowResult>{};
@@ -139,7 +140,10 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
 
   List<_Item> _items(CheckIndex index) => [
         for (final s in index.sets)
-          if ((_knife == 'all' || s.knife == _knife) && (_sun == 'all' || s.sun == _sun) && s.framing == _framing)
+          if (s.photoReal == _photoReal &&
+              (_knife == 'all' || s.knife == _knife) &&
+              (_sun == 'all' || s.sun == _sun) &&
+              (_photoReal || s.framing == _framing))
             for (final t in s.throws)
               if (_slant == 'all' || (_slant == 'slanted') == (t.pitchDeg != 0 || t.yawDeg != 0)) (set: s, t: t),
       ];
@@ -151,7 +155,7 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
   Future<void> _ensureLearned(CheckSet s) async {
     if (_summaries.containsKey(s.id)) return;
     final f = _learning[s.id] ??= () async {
-      final r = await _worker!.learn(s, await _bytes(s.asset('before.png')), await _bytes(s.asset('calib.png')));
+      final r = await _worker!.learn(s, await _bytes(s.asset(s.beforeFile)), await _bytes(s.asset(s.calibFile)));
       return r;
     }();
     _summaries[s.id] = await f;
@@ -185,7 +189,7 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
         _imageKey = k;
       }
       if (_beforeKey != item.set.id) {
-        final codec = await ui.instantiateImageCodec(await _bytes(item.set.asset('before.png')));
+        final codec = await ui.instantiateImageCodec(await _bytes(item.set.asset(item.set.beforeFile)));
         _before = (await codec.getNextFrame()).image;
         _beforeKey = item.set.id;
       }
@@ -226,7 +230,7 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
   /// Jumps to the nearest ✗ throw for the current rule, scoring ahead as needed.
   Future<void> _seekFail(int dir, List<_Item> items) async {
     if (_seeking != null || items.isEmpty || _worker == null) return;
-    final filter = '$_knife/$_sun/$_framing/$_slant', rule = _rule;
+    final filter = '$_photoReal/$_knife/$_sun/$_framing/$_slant', rule = _rule;
     setState(() => _seeking = dir);
     int? found;
     try {
@@ -238,7 +242,7 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
       _error = '$e';
     }
     if (!mounted) return;
-    final same = filter == '$_knife/$_sun/$_framing/$_slant' && rule == _rule;
+    final same = filter == '$_photoReal/$_knife/$_sun/$_framing/$_slant' && rule == _rule;
     setState(() {
       _seeking = null;
       if (!same) return;
@@ -303,7 +307,10 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
       return Scaffold(appBar: AppBar(title: const Text('Scoring check')), body: const Center(child: Text('Loading the scenes…')));
     }
     final items = _items(index);
-    final suns = {for (final s in index.sets) if (s.framing == _framing) s.sun}.toList()..sort();
+    final suns = {
+      for (final s in index.sets)
+        if (s.photoReal == _photoReal && (_photoReal || s.framing == _framing)) s.sun
+    }.toList()..sort();
     final item = items.isEmpty ? null : items[_pos.clamp(0, items.length - 1)];
     final result = item == null ? null : _results[_key(item)];
     final answer = result?.of(_rule);
@@ -320,6 +327,16 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          SegmentedButton<bool>(
+            key: const Key('scScenes'),
+            segments: const [
+              ButtonSegment(value: false, label: Text('Simple scenes')),
+              ButtonSegment(value: true, label: Text('Photo-real')),
+            ],
+            selected: {_photoReal},
+            onSelectionChanged: running ? null : (v) => _filter(() => _photoReal = v.single),
+          ),
+          const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             DropdownButton<String>(
               key: const Key('scKnife'),
@@ -339,15 +356,16 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
               ],
               onChanged: running ? null : (v) => _filter(() => _sun = v!),
             ),
-            SegmentedButton<String>(
-              key: const Key('scBoard'),
-              segments: const [
-                ButtonSegment(value: 'full', label: Text('Full')),
-                ButtonSegment(value: 'small', label: Text('Small')),
-              ],
-              selected: {_framing},
-              onSelectionChanged: running ? null : (v) => _filter(() => _framing = v.single),
-            ),
+            if (!_photoReal)
+              SegmentedButton<String>(
+                key: const Key('scBoard'),
+                segments: const [
+                  ButtonSegment(value: 'full', label: Text('Full')),
+                  ButtonSegment(value: 'small', label: Text('Small')),
+                ],
+                selected: {_framing},
+                onSelectionChanged: running ? null : (v) => _filter(() => _framing = v.single),
+              ),
             DropdownButton<String>(
               key: const Key('scSlant'),
               value: _slant,
@@ -570,6 +588,11 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
     final slant = t.pitchDeg == 0 && t.yawDeg == 0
         ? 'straight'
         : 'slant ${[if (t.pitchDeg != 0) 'pitch ${t.pitchDeg}°', if (t.yawDeg != 0) 'yaw ${t.yawDeg}°'].join(', ')}';
+    if (i.set.photoReal) {
+      final board = i.set.boardStyle == 'marks' ? "Mark's board" : 'IKTHOF board';
+      return '${knifeName(i.set.knife)} · ${i.set.sun == 'sun' ? 'sun' : 'light ${i.set.sun}'} · $slant · $board · '
+          'photo-real, batch ${i.set.json['batch']}';
+    }
     return '${knifeName(i.set.knife)} · sun ${i.set.sun} · $slant · ${i.set.framing} board · '
         '${i.set.heldOut ? 'held-out' : 'fitted'} set';
   }

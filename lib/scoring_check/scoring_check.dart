@@ -58,6 +58,10 @@ class CheckSet {
   CheckSet.fromJson(this.json)
       : id = json['id'] as String,
         heldOut = json['set'] == 'held-out',
+        photoReal = json['scenes'] == 'photoreal',
+        boardStyle = json['boardStyle'] as String?,
+        beforeFile = json['before'] as String? ?? 'before.png',
+        calibFile = json['calib'] as String? ?? 'calib.png',
         knife = json['knife'] as String,
         sun = json['sun'] as String,
         framing = json['framing'] as String,
@@ -68,6 +72,16 @@ class CheckSet {
   final Map<String, dynamic> json;
   final String id, knife, sun, framing;
   final bool heldOut;
+
+  /// A photo-real Blender scene (round 9) rather than a simple one.
+  final bool photoReal;
+
+  /// The board's style in a photo-real scene: 'marks' or 'ikthof'.
+  final String? boardStyle;
+
+  /// The empty board and the calibration knife's frame (PNG, or the photo-real
+  /// scenes' JPEGs as rendered).
+  final String beforeFile, calibFile;
   final int width, height;
   final List<CheckThrow> throws;
 

@@ -71,24 +71,46 @@ void main() {
     ));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Run all ${count((s) => s.framing == 'full')}'), findsOneWidget);
+    expect(find.text('Run all ${count((s) => !s.photoReal && s.framing == 'full')}'), findsOneWidget);
     await tester.tap(find.byKey(const Key('scKnife')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Black').last);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Run all ${count((s) => s.framing == 'full' && s.knife == 'black')}'), findsOneWidget);
+    expect(find.text('Run all ${count((s) => !s.photoReal && s.framing == 'full' && s.knife == 'black')}'), findsOneWidget);
     await tester.tap(find.text('Small'));
     await tester.pump();
-    expect(find.text('Run all ${count((s) => s.framing == 'small' && s.knife == 'black')}'), findsOneWidget);
+    expect(find.text('Run all ${count((s) => !s.photoReal && s.framing == 'small' && s.knife == 'black')}'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, skip: skip != null);
+
+  testWidgets('Photo-real shows only the photo-real scenes, with no board size to choose', (tester) async {
+    final idx = index();
+    int count(bool Function(CheckSet) f) => idx.sets.where(f).fold(0, (n, s) => n + s.throws.length);
+    tester.view
+      ..physicalSize = const Size(800, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [scoringCheckIndexProvider.overrideWith((ref) async => idx)],
+      child: const MaterialApp(home: ScoringCheckScreen()),
+    ));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('scBoard')), findsOneWidget);
+    await tester.tap(find.text('Photo-real'));
+    await tester.pump();
+    expect(count((s) => s.photoReal), greaterThan(0));
+    expect(find.text('Run all ${count((s) => s.photoReal)}'), findsOneWidget);
+    expect(find.byKey(const Key('scBoard')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   }, skip: skip != null);
 
   testWidgets('the slant filter shows only the slanted throws (round 7 batch included)', (tester) async {
     final idx = index();
     final slanted = idx.sets
-        .where((s) => s.framing == 'full')
+        .where((s) => !s.photoReal && s.framing == 'full')
         .fold(0, (n, s) => n + s.throws.where((t) => t.pitchDeg != 0 || t.yawDeg != 0).length);
     tester.view
       ..physicalSize = const Size(800, 2400)
