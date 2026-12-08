@@ -98,6 +98,21 @@ In `prototype/simulator/blender`:
    - 3.3: build and install on the Samsung (adb is on the laptop).
 5. **Next for the vision work** (still under the freeze): check which end of a real knife reads darker on Mark's footage and the live clip, and match the simulator to it (ticket 05). Then decide whether the end vote needs the calibration knife to sign the contact cue.
 
+## Next on the Desktop: Send the Scenes to the Laptop (2026-12-08)
+
+The laptop needs the rendered scenes for step 3.2 (the phone's photo-real filter). Nigel wants them passed through **iCloud Drive, in a `thrower-sim` folder**.
+
+1. Pull main first (`bash tool/pull_all.sh`) so you have this page.
+2. Zip the two folders, not the rest of `out`:
+   ```
+   cd C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator\out
+   Compress-Archive photoreal9, photoreal9_b2 -DestinationPath photoreal9.zip -Force
+   ```
+3. Copy `photoreal9.zip` into `%USERPROFILE%\iCloudDrive\thrower-sim\` (make the folder if it isn't there). If iCloud Drive isn't at that path, look for the iCloud Drive folder in Explorer's side panel.
+4. Check the zip's size (about 28 MB) and that iCloud shows it uploaded. Tell Nigel it's there.
+
+The laptop then unzips it into its own `prototype\simulator\out\`, stops its CPU re-render, and does steps 3.2 and 3.3.
+
 ## Working With Nigel (the essentials)
 
 - Read `docs/working-with-nigel.md` and `docs/dont-ask-again.md` (auto-loaded by `CLAUDE.md`).
