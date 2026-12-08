@@ -234,8 +234,11 @@ class Round7Answer {
 /// darkening and the bend carry most of it.
 const round7Weights = (contact: 80.07, lean: 1.501, bend: 7.139, meet: 4.171, rays: 1.18);
 
-/// The bend counts as clear between these angles (degrees).
-const bendClear = (20.0, 160.0);
+/// The bend counts as clear between these angles (degrees). Up to 168: a
+/// knife pitched up in high sun stands nearly in line with its shadow falling
+/// straight down, a kink of 12 to 20 degrees that still marks the cut (Nigel's
+/// throw 26: steel, high sun, pitch 30).
+const bendClear = (20.0, 168.0);
 
 double _d(Point2? a, Point2? b) =>
     a == null || b == null ? 999 : math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
@@ -269,7 +272,11 @@ Round7Answer estimate7(Frame before, Frame after, TargetCalibration cal, Point2 
   Round7Answer answer(Point2? p, String step) => Round7Answer(p, step, kLine, sLine);
   if (l.shadow.u == null) return answer(r6['G'], 'round 6 (flat light)');
   final j = tr?.j;
-  if (e.length <= straightLen) return clear ? answer(j, 'bend (straight knife)') : answer(r6['F'], 'lean end (straight knife)');
+  // A clear bend is the entry, whichever line the colours call the knife: a
+  // black knife can read as shadow and its thin shadow as knife (Nigel's
+  // throw 26), so the bend need not be near the knife pixels' ends.
+  if (clear) return answer(j, e.length <= straightLen ? 'bend (straight knife)' : 'bend');
+  if (e.length <= straightLen) return answer(r6['F'], 'lean end (straight knife)');
   // Slanted: which end went in? Votes, positive for end a.
   final len = math.max(1.0, e.length);
   double tl(Point2 p) => lean == null ? 0 : p.x * lean.x + p.y * lean.y;
@@ -288,7 +295,6 @@ Round7Answer estimate7(Frame before, Frame after, TargetCalibration cal, Point2 
   final vote = k.contact * vContact + k.lean * vLean + k.bend * vBend + k.meet * vMeet + k.rays * vRays;
   final end = vote > 0 ? e.a : e.b;
   final reach = 0.8 * l.ringPx;
-  if (clear && _d(j, end) <= reach) return answer(j, 'bend');
   if (m != null && _d(m, end) <= reach) return answer(m, 'line crossing');
   return answer(end, 'voted end');
 }

@@ -32,6 +32,30 @@ class ScoringCheckScreen extends ConsumerStatefulWidget {
 
 typedef _Item = ({CheckSet set, CheckThrow t});
 
+/// What the picture shows: the rule's marks on the throw, the throw as the
+/// camera saw it, or the empty board before it.
+enum ScoringView { processed, camera, board }
+
+extension ScoringViewLabel on ScoringView {
+  String get label => switch (this) {
+        ScoringView.processed => 'Processed',
+        ScoringView.camera => 'Camera',
+        ScoringView.board => 'Empty board',
+      };
+
+  /// The next view for a tap: processed → camera → empty board → processed.
+  ScoringView get next => ScoringView.values[(index + 1) % ScoringView.values.length];
+}
+
+/// The view at a tick of the 1.5 s timer: a failed throw alternates between
+/// the processed view and the camera picture; a passing one stays processed.
+/// A held view (after a tap) stays as it is.
+ScoringView autoView(ScoringView now, {required bool failed, required bool held}) {
+  if (held) return now;
+  if (!failed) return ScoringView.processed;
+  return now == ScoringView.processed ? ScoringView.camera : ScoringView.processed;
+}
+
 class _Tally {
   int n = 0, exact = 0, high = 0, low = 0, none = 0;
   void add(int? score, int truth) {
@@ -60,6 +84,12 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
   final _learning = <String, Future<String>>{};
   ui.Image? _image;
   String? _imageKey;
+  ui.Image? _before;
+  String? _beforeKey;
+  ScoringView _view = ScoringView.processed;
+  bool _held = false;
+  Timer? _flip;
+  bool _failed = false;
   bool _busy = false;
   Timer? _auto;
   int? _runDone, _runTotal;
@@ -78,11 +108,17 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
       _worker = w;
       _show();
     });
+    _flip = Timer.periodic(const Duration(milliseconds: 1500), (_) {
+      if (!mounted) return;
+      final v = autoView(_view, failed: _failed, held: _held);
+      if (v != _view) setState(() => _view = v);
+    });
   }
 
   @override
   void dispose() {
     _auto?.cancel();
+    _flip?.cancel();
     _cancelRun = true;
     _worker?.dispose();
     super.dispose();
@@ -135,6 +171,11 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
         _image = frame.image;
         _imageKey = k;
       }
+      if (_beforeKey != item.set.id) {
+        final codec = await ui.instantiateImageCodec(await _bytes(item.set.asset('before.png')));
+        _before = (await codec.getNextFrame()).image;
+        _beforeKey = item.set.id;
+      }
       try {
         await _score(item);
       } on StateError {
@@ -151,7 +192,11 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
 
   void _step(int by, int count) {
     if (count == 0) return;
-    setState(() => _pos = (_pos + by) % count);
+    setState(() {
+      _pos = (_pos + by) % count;
+      _view = ScoringView.processed;
+      _held = false;
+    });
     _show();
   }
 
@@ -210,6 +255,7 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
     final item = items.isEmpty ? null : items[_pos.clamp(0, items.length - 1)];
     final result = item == null ? null : _results[_key(item)];
     final answer = result?.of(_rule);
+    _failed = answer != null && item != null && answer.score != item.t.truth;
     final tally = _Tally();
     for (final i in items) {
       final r = _results[_key(i)];
@@ -283,7 +329,39 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
                   color: Colors.black,
                   child: _image == null || _imageKey != _key(item)
                       ? const Center(child: CircularProgressIndicator())
-                      : CustomPaint(painter: _ThrowPainter(_image!, item, answer, _rule)),
+                      : GestureDetector(
+                          key: const Key('scPicture'),
+                          onTap: () => setState(() {
+                            _view = _view.next;
+                            _held = true;
+                          }),
+                          child: Stack(fit: StackFit.expand, children: [
+                            CustomPaint(
+                              painter: _ThrowPainter(
+                                _view == ScoringView.board && _before != null ? _before! : _image!,
+                                item,
+                                answer,
+                                _rule,
+                                marks: _view == ScoringView.processed,
+                              ),
+                            ),
+                            Positioned(
+                              left: 8,
+                              top: 8,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(6)),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  child: Text(
+                                    '${_view.label} · ${_held ? 'held, tap for the next view' : _failed ? 'switching, tap to hold' : 'tap for the camera'}',
+                                    key: const Key('scView'),
+                                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ]),
+                        ),
                 ),
               ),
             ),
@@ -411,12 +489,15 @@ class _ScoringCheckScreenState extends ConsumerState<ScoringCheckScreen> {
 }
 
 class _ThrowPainter extends CustomPainter {
-  _ThrowPainter(this.image, this.item, this.answer, this.rule);
+  _ThrowPainter(this.image, this.item, this.answer, this.rule, {this.marks = true});
 
   final ui.Image image;
   final _Item item;
   final RuleAnswer? answer;
   final CheckRule rule;
+
+  /// False: the picture alone, nothing drawn (the Camera and Empty board views).
+  final bool marks;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -434,6 +515,7 @@ class _ThrowPainter extends CustomPainter {
     final dst = Rect.fromLTWH(0, (size.height - src.height * scale) / 2, size.width, src.height * scale);
     canvas.drawImageRect(image, src, dst, Paint()..filterQuality = FilterQuality.medium);
     Offset at(Point2 p) => Offset(dst.left + (p.x - src.left) * scale, dst.top + (p.y - src.top) * scale);
+    if (!marks) return;
     final t = at(item.t.entry);
     canvas.drawCircle(t, 9, Paint()
       ..style = PaintingStyle.stroke
@@ -469,5 +551,5 @@ class _ThrowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ThrowPainter old) =>
-      old.image != image || old.answer != answer || old.rule != rule || old.item.t != item.t;
+      old.image != image || old.answer != answer || old.rule != rule || old.item.t != item.t || old.marks != marks;
 }

@@ -109,4 +109,27 @@ void main() {
     expect(find.text('Run all $slanted'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   }, skip: skip != null);
+
+  group('the picture views (Nigel: "I cannot see the actual knife and shadow")', () {
+    test('a failed throw alternates between Processed and Camera', () {
+      expect(autoView(ScoringView.processed, failed: true, held: false), ScoringView.camera);
+      expect(autoView(ScoringView.camera, failed: true, held: false), ScoringView.processed);
+    });
+
+    test('a passing throw stays on Processed', () {
+      expect(autoView(ScoringView.processed, failed: false, held: false), ScoringView.processed);
+      expect(autoView(ScoringView.camera, failed: false, held: false), ScoringView.processed);
+    });
+
+    test('a held view stays put', () {
+      expect(autoView(ScoringView.camera, failed: true, held: true), ScoringView.camera);
+      expect(autoView(ScoringView.board, failed: false, held: true), ScoringView.board);
+    });
+
+    test('a tap goes Processed, Camera, Empty board, then back', () {
+      expect([ScoringView.processed.next, ScoringView.camera.next, ScoringView.board.next],
+          [ScoringView.camera, ScoringView.board, ScoringView.processed]);
+      expect(ScoringView.values.map((v) => v.label), ['Processed', 'Camera', 'Empty board']);
+    });
+  });
 }
