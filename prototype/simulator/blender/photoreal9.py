@@ -47,6 +47,31 @@ SUNS = {
     "overcast": dict(hdri="kloofendal_overcast", sunAzimuth=30),
     "low": dict(hdri="spruit_sunrise", sunAzimuth=-50),
 }
+# R9_NIGHT=1: night scenes lit by floodlights behind the throwers (Nigel,
+# 2026-12-09), added after the day suns: one behind-left, two (left and right:
+# two shadows that cross at the cut), one straight behind. With R9_VARY the
+# lights move about.
+NIGHT = os.environ.get("R9_NIGHT") == "1"
+NIGHTS = {
+    "night-left": [(-2.0, -6.0, 4.0)],
+    "night-both": [(-2.2, -6.0, 4.0), (2.2, -6.0, 4.0)],
+    "night-behind": [(0.0, -6.5, 4.5)],
+}
+if NIGHT:
+    for _n in NIGHTS:
+        SUNS[_n] = dict(hdri="kloofendal_overcast", sunAzimuth=0, night=True)
+
+
+def floods_for(sun, idx):
+    out = []
+    for k, (x, y, z) in enumerate(NIGHTS[sun]):
+        if VARY:
+            g = np.random.default_rng(9000 + BATCH * 64 + idx * 4 + k)
+            x, y, z = x + g.uniform(-0.8, 0.8), y + g.uniform(-1.0, 1.0), z + g.uniform(-1.0, 1.0)
+        out.append({"at": [round(x, 2), round(y, 2), round(z, 2)], "power": 2500.0, "size": 0.2})
+    return out
+
+
 CAMERAS = [(3.0, 10), (3.5, -15), (4.0, 20), (3.0, -8), (3.5, 15), (4.0, -20), (3.0, 5), (3.5, -12)]
 # R9_VARY=1 (round 10 training data, from batch 3): each batch draws its own
 # cameras (3-4 m, yaw within 25 degrees), turns each sun up to 35 degrees round,
@@ -76,11 +101,11 @@ def scenes():
     out = []
     for bi, board in enumerate(BOARD_DIRS):
         for si, sun in enumerate(SUNS):
-            cam = CAMERAS[bi * 4 + si]
+            cam = CAMERAS[(bi * len(SUNS) + si) % len(CAMERAS)]
             if VARY:
-                g = np.random.default_rng(5000 + BATCH * 16 + bi * 4 + si)
+                g = np.random.default_rng(5000 + BATCH * 16 + bi * len(SUNS) + si)
                 cam = (round(float(g.uniform(3.0, 4.0)), 2), round(float(g.uniform(-25, 25)), 1))
-            out.append((board, sun, cam, bi * 4 + si))
+            out.append((board, sun, cam, bi * len(SUNS) + si))
     return out
 
 
@@ -173,6 +198,9 @@ def render():
                 "resolution": [1920, 1080], "samples": 128, "seed": idx, "frames": todo}
         if "sunElevation" in SUNS[sun]:
             spec["sunElevation"] = SUNS[sun]["sunElevation"]
+        if SUNS[sun].get("night"):
+            spec["floods"] = floods_for(sun, idx)
+            spec["hdriStrength"] = 0.01
         path = f"{RAW}/{name}.spec.json"
         json.dump(spec, open(path, "w"), indent=1)
         t0 = time.time()
@@ -285,7 +313,7 @@ def assemble():
                 "framing": "full", "sun": name, "light": sun, "boardStyle": board, "knife": kind,
                 "width": BOX, "height": BOX, "appScale": 6.0, "box": box,
                 "camera": {"distanceM": cam[0], "yawDeg": cam[1], "hfovDeg": 66.0},
-                "sunDirection": None if sun == "overcast" else [round(sw[0], 4), round(sw[2], 4), round(sw[1], 4)],
+                "sunDirection": None if sun == "overcast" or SUNS[sun].get("night") else [round(sw[0], 4), round(sw[2], 4), round(sw[1], 4)],
                 "board": board_key,
                 "calibration": {"file": "calib.jpg", "entry": board_key["bull"], "knife": kind},
                 "post": params, "throws": throws,

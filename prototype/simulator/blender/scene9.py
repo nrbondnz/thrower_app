@@ -480,6 +480,23 @@ sun_world = Vector((math.cos(el_w) * math.cos(phi_w), math.cos(el_w) * math.sin(
 world.cycles.sampling_method = "MANUAL"
 world.cycles.sample_map_resolution = 2048
 
+# Floodlights (night, Nigel 2026-12-09: always behind the throwers): spec
+# "floods" = [{"at": [x, y, z] metres (board at the origin facing -y, the
+# throwers on the -y side), "power" W, "size" m (soft shadows), "spreadDeg",
+# "color"}], each a spot aimed at the board's centre. With floods, set a dim
+# "hdriStrength" for the night sky.
+for i, fl in enumerate(spec.get("floods", [])):
+    ld = bpy.data.lights.new(f"flood{i}", "SPOT")
+    ld.energy = fl.get("power", 3000.0)
+    ld.spot_size = math.radians(fl.get("spreadDeg", 70.0))
+    ld.spot_blend = 0.4
+    ld.shadow_soft_size = fl.get("size", 0.15)
+    ld.color = fl.get("color", (1.0, 0.86, 0.68))
+    lo = bpy.data.objects.new(f"flood{i}", ld)
+    scene.collection.objects.link(lo)
+    lo.location = Vector(fl["at"])
+    lo.rotation_euler = (Vector((0.0, 0.0, H)) - lo.location).to_track_quat("-Z", "Y").to_euler()
+
 # ---------------------------------------------------------------- camera
 cam_spec = spec["camera"]
 cd = bpy.data.cameras.new("cam")
@@ -501,6 +518,10 @@ rs_.resolution_x, rs_.resolution_y = spec.get("resolution", (1920, 1080))
 rs_.resolution_percentage = 100
 cy = scene.cycles
 cy.device = "CPU"
+# SIM_THREADS=N: cap the CPU threads (a laptop rendering overnight, 2026-12-09).
+if os.environ.get("SIM_THREADS"):
+    rs_.threads_mode = "FIXED"
+    rs_.threads = int(os.environ["SIM_THREADS"])
 # GPU (desktop, 2026-12-08): spec "device" or env SIM_DEVICE = OPTIX | CUDA. Default CPU.
 _dev = str(spec.get("device", os.environ.get("SIM_DEVICE", "CPU"))).upper()
 if _dev in ("OPTIX", "CUDA"):
