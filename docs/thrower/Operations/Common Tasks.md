@@ -96,6 +96,18 @@ Since 2026-10-23 the app has two flavors ([[Design Decisions]] → Build Flavors
 - **JetBrains:** the `main.dart` run configuration needs **Build flavor: `beta`** (Edit Configurations → Build flavor). The run configurations are gitignored, so set it on each machine.
 - Android won't allow a flavor name starting with "test", hence **beta**.
 
+## Pull Everything (Main and the Worktrees)
+
+A plain `git pull` on main downloads every branch but moves only main. The worktrees beside it (`../thrower_app-simulator-prototype`, `../thrower_app-scoring-prototype`, `../thrower_app-website`) stay on their old commits. To bring all of them up to date, from the main repo:
+
+```bash
+bash tool/pull_all.sh
+```
+
+- It fetches once, then fast-forwards each worktree that is behind.
+- It never merges or rebases. A worktree with local changes, or with commits of its own, is skipped and marked `!!`, to sort out by hand.
+- Use it when switching between the laptop and the desktop.
+
 ## Run Tests and Analysis
 
 ```bash

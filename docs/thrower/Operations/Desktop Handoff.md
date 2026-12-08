@@ -90,7 +90,7 @@ In `prototype/simulator/blender`:
 
 ## Back on the Laptop (from 2026-12-08)
 
-1. `git pull` on main; `git fetch`, then pull in both worktrees (`prototype/simulator` at `7f29f83`, `prototype/scoring-check` at `598ce56`).
+1. In the main repo: `git pull`, then `bash tool/pull_all.sh` (the first pull brings the script; after that, the script alone does main and every worktree). Check `prototype/simulator` is at `7f29f83` or later and `prototype/scoring-check` at `598ce56` or later. See [[Common Tasks]] → Pull Everything.
 2. Read [[15-play-simulation-findings]] → round 9 for the results.
 3. **The rendered scenes aren't in git** (`out/photoreal9`, `out/photoreal9_b2`, 14 MB each). Either re-render on the laptop (CPU, crops: about 2 h a batch; `python photoreal9.py render`, then `R9_BATCH=2`), or copy both folders from the desktop's `C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator\out\`. The results CSVs are in git, so the numbers need neither.
 4. **Still to do from Step 3:**
