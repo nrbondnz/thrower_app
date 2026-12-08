@@ -32,6 +32,8 @@ from ringmap import ringmap_for_key
 
 OUT = os.environ.get("SIM_OUT", "C:/dev/flutter_projs/thrower_app-simulator-prototype/prototype/simulator/out")
 torch.set_num_threads(int(os.environ.get("THREADS", "4")))
+# CUDA when there is one (the desktop's RTX 4060 Ti, 2026-12-09); DEVICE=cpu forces the CPU.
+DEV = torch.device(os.environ.get("DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
 COARSE = 4  # A's downsampling
 WIN = 96  # B's window (full resolution)
 
@@ -42,19 +44,28 @@ def load(name):
     for kf in sorted(glob.glob(f"{OUT}/{name}/*/full/*/key.json")):
         folder = os.path.dirname(kf)
         key = json.load(open(kf))
-        before = np.asarray(Image.open(f"{folder}/before.jpg").convert("RGB"))
+        before = frame(f"{folder}/before.jpg")
         throws = []
         for t in key["throws"]:
-            after = np.asarray(Image.open(f"{folder}/{t['file']}").convert("RGB"))
-            throws.append((after, t))
+            throws.append((frame(f"{folder}/{t['file']}"), t))
         sets.append((f"{name}/{key['knife']}-{key['sun']}", before, key, throws))
     return sets
 
 
+def frame(path):
+    """(full-resolution uint8 H x W x 3, A's 4x-pooled float32 H/4 x W/4 x 3)."""
+    full = np.asarray(Image.open(path).convert("RGB"))
+    h, w, _ = full.shape
+    small = full.reshape(h // COARSE, COARSE, w // COARSE, COARSE, 3).mean((1, 3), dtype=np.float32)
+    return full, small
+
+
 def inputs(before, after):
+    """uint8 (or float 0-255) H x W x 3 frames -> 9 x H x W: before, after, difference.
+    Crop or pool the frames first: the same as cropping or pooling these (all linear)."""
     b = before.astype(np.float32) / 255.0
     a = after.astype(np.float32) / 255.0
-    return np.concatenate([b, a, a - b], -1).transpose(2, 0, 1)  # 9 x H x W
+    return np.concatenate([b, a, a - b], -1).transpose(2, 0, 1)
 
 
 # --- symmetries: the 8 flips and quarter turns of a square picture, with points.
@@ -124,36 +135,30 @@ def soft_argmax(h):
     """h: N x C x H x W logits -> N x C x 2 (x, y) in pixels of h."""
     n, c, hh, ww = h.shape
     p = F.softmax(h.reshape(n, c, -1), -1).reshape(n, c, hh, ww)
-    xs = torch.arange(ww, dtype=h.dtype)
-    ys = torch.arange(hh, dtype=h.dtype)
+    xs = torch.arange(ww, dtype=h.dtype, device=h.device)
+    ys = torch.arange(hh, dtype=h.dtype, device=h.device)
     return torch.stack([(p.sum(2) * xs).sum(-1), (p.sum(3) * ys).sum(-1)], -1)
-
-
-def pool(x, f):
-    c, h, w = x.shape
-    return x.reshape(c, h // f, f, w // f, f).mean((2, 4))
 
 
 # --- training samples
 def coarse_sample(before, after, t, rng, train):
-    x = inputs(before, after)
+    x = inputs(before[1], after[1])
     k = rng.randrange(8) if train else 0
-    size = x.shape[1]
+    size = before[0].shape[0]
     x = np.ascontiguousarray(sym_img(x, k))
     if train:
         x = jitter(x, rng)
     ex, ey = sym_pt(t["entry"], k, size)
-    return pool(x, COARSE), np.array([ex / COARSE, ey / COARSE], np.float32)
+    return x, np.array([ex / COARSE, ey / COARSE], np.float32)
 
 
 def fine_sample(before, after, t, centre, rng, train):
     """A WIN window round [centre] (A's answer, or the truth jittered)."""
-    x = inputs(before, after)
-    size = x.shape[1]
+    size = before[0].shape[0]
     cx, cy = int(round(centre[0])), int(round(centre[1]))
     x0 = min(max(cx - WIN // 2, 0), size - WIN)
     y0 = min(max(cy - WIN // 2, 0), size - WIN)
-    w = x[:, y0:y0 + WIN, x0:x0 + WIN]
+    w = inputs(before[0][y0:y0 + WIN, x0:x0 + WIN], after[0][y0:y0 + WIN, x0:x0 + WIN])
     (ax, ay), (bx, by) = t["cut"]
     pts = [(ax - x0, ay - y0), (bx - x0, by - y0)]
     k = rng.randrange(8) if train else 0
@@ -177,21 +182,33 @@ def train(args):
     sets = [s for name in args.train for s in load(name)]
     ids = sorted({s[0] for s in sets})
     rng.shuffle(ids)
-    val_ids = set(ids[:args.val_sets])
+    val_ids = set(ids[:args.val_sets]) if not args.val else set()
     tr = [(s, a, t) for s in sets if s[0] not in val_ids for a, t in s[3]]
     va = [(s, a, t) for s in sets if s[0] in val_ids for a, t in s[3]]
-    print(f"train {len(tr)} throws, validation {len(va)} ({sorted(val_ids)})", flush=True)
+    if args.val:  # whole batches (cameras the training never saw)
+        va = [(s, a, t) for name in args.val for s in load(name) for a, t in s[3]]
+        val_ids = set(args.val)
+    print(f"train {len(tr)} throws, validation {len(va)} ({sorted(val_ids)}), on {DEV}", flush=True)
     os.makedirs(args.out, exist_ok=True)
 
-    netA = Net(1, width=args.width)
-    netB = Net(2, width=args.width)
+    netA = Net(1, width=args.width).to(DEV)
+    netB = Net(2, width=args.width).to(DEV)
+    # --focus MODEL (Nigel, 2026-12-09: "focus on failures for 1 run and a full run when needed"):
+    # start from MODEL, and draw the training throws it gets wrong, or nearly wrong, more often.
+    weights = None
+    if args.focus:
+        meta = json.load(open(f"{args.focus}/meta.json"))
+        netA, netB = load_model(args.focus)
+        args.width = meta["width"]
+        weights = focus_weights(netA, netB, tr, args)
+    pick = (lambda: rng.choice(tr)) if weights is None else (lambda: rng.choices(tr, weights)[0])
     for name, net, steps in [("A", netA, args.steps_a), ("B", netB, args.steps_b)]:
-        opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-4)
-        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=2e-3, total_steps=steps)
+        opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=1e-4)
+        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=steps)
         t0 = time.time()
         for step in range(steps):
             net.train()
-            batch = [rng.choice(tr) for _ in range(args.batch)]
+            batch = [pick() for _ in range(args.batch)]
             xs, ys = [], []
             for s, a, t in batch:
                 if name == "A":
@@ -201,20 +218,44 @@ def train(args):
                     x, y, _ = fine_sample(s[1], a, t, c, rng, True)
                 xs.append(x)
                 ys.append(y)
-            x = torch.from_numpy(np.stack(xs))
-            y = torch.from_numpy(np.stack(ys))
+            x = torch.from_numpy(np.stack(xs)).to(DEV)
+            y = torch.from_numpy(np.stack(ys)).to(DEV)
             p = soft_argmax(net(x))
             loss = (p[:, 0] - y).abs().sum(1).mean() if name == "A" else cut_loss(p, y)
             opt.zero_grad()
             loss.backward()
             opt.step()
             sched.step()
-            if step % 100 == 0 or step == steps - 1:
+            if step % 500 == 0 or step == steps - 1:
                 print(f"{name} step {step} loss {loss.item():.2f} ({time.time() - t0:.0f} s)", flush=True)
         torch.save(net.state_dict(), f"{args.out}/{name}.pt")
-    json.dump({"width": args.width, "val": sorted(val_ids)}, open(f"{args.out}/meta.json", "w"))
+    json.dump({"width": args.width, "val": sorted(val_ids), "train": args.train, "batch": args.batch,
+               "stepsA": args.steps_a, "stepsB": args.steps_b, "lr": args.lr, "throws": len(tr),
+               "focus": args.focus},
+              open(f"{args.out}/meta.json", "w"))
     if va:
         report(netA, netB, va, "validation")
+
+
+def focus_weights(netA, netB, tr, args):
+    """A weight per training throw: a wrong score [--focus-miss] (4), an entry
+    error over 6 px (2), otherwise 1."""
+    maps, w, miss, near = {}, [], 0, 0
+    for s, a, t in tr:
+        if s[0] not in maps:
+            maps[s[0]] = ringmap_for_key(s[2], 70)
+        e, _ = predict(netA, netB, s[1], a, tta=False)
+        err = math.hypot((e[0][0] + e[1][0]) / 2 - t["entry"][0], (e[0][1] + e[1][1]) / 2 - t["entry"][1])
+        if maps[s[0]].score_cut(e[0], e[1]) != t["score"]:
+            w.append(args.focus_miss)
+            miss += 1
+        elif err > 6:
+            w.append(2.0)
+            near += 1
+        else:
+            w.append(1.0)
+    print(f"focus: {miss} wrong, {near} near of {len(tr)} training throws", flush=True)
+    return w
 
 
 @torch.no_grad()
@@ -222,26 +263,21 @@ def predict(netA, netB, before, after, tta=True):
     """The cut's two ends, in the 480 px crop."""
     netA.eval()
     netB.eval()
-    x = inputs(before, after)
-    size = x.shape[1]
-    ks = range(8) if tta else [0]
-    # A, averaged over the symmetries.
-    cs = []
-    for k in ks:
-        xi = pool(np.ascontiguousarray(sym_img(x, k)), COARSE)
-        p = soft_argmax(netA(torch.from_numpy(xi[None])))[0, 0].numpy() * COARSE
-        cs.append(unsym_pt(p, k, size))
+    size = before[0].shape[0]
+    ks = list(range(8)) if tta else [0]
+    # A, averaged over the symmetries (one forward pass for all of them).
+    x = inputs(before[1], after[1])
+    xs = np.stack([np.ascontiguousarray(sym_img(x, k)) for k in ks])
+    ps = soft_argmax(netA(torch.from_numpy(xs).to(DEV)))[:, 0].cpu().numpy() * COARSE
+    cs = [unsym_pt(p, k, size) for p, k in zip(ps, ks)]
     c = np.mean(cs, 0)
     cx, cy = int(round(c[0])), int(round(c[1]))
     x0 = min(max(cx - WIN // 2, 0), size - WIN)
     y0 = min(max(cy - WIN // 2, 0), size - WIN)
-    w = x[:, y0:y0 + WIN, x0:x0 + WIN]
-    ends = []
-    for k in ks:
-        wi = np.ascontiguousarray(sym_img(w, k))
-        p = soft_argmax(netB(torch.from_numpy(wi[None])))[0].numpy()
-        e = [unsym_pt(q, k, WIN) for q in p]
-        ends.append(e)
+    w = inputs(before[0][y0:y0 + WIN, x0:x0 + WIN], after[0][y0:y0 + WIN, x0:x0 + WIN])
+    ws = np.stack([np.ascontiguousarray(sym_img(w, k)) for k in ks])
+    ps = soft_argmax(netB(torch.from_numpy(ws).to(DEV))).cpu().numpy()
+    ends = [[unsym_pt(q, k, WIN) for q in p] for p, k in zip(ps, ks)]
     # Line the pairs up with the first before averaging (ends are unordered).
     ref = np.array(ends[0])
     al = []
@@ -270,12 +306,14 @@ def report(netA, netB, items, label, rows=None):
         good = score == t["score"]
         ok += good
         errs.append(err)
-        for g in (key["knife"], key["light"], key["boardStyle"], "slanted" if t["pitchDeg"] or t["yawDeg"] else "straight"):
+        slant = "slanted" if t["pitchDeg"] or t["yawDeg"] else "straight"
+        for g in (key["knife"], key["light"], key["boardStyle"], slant):
             v = groups.setdefault(g, [0, 0])
             v[0] += 1
             v[1] += good
         if rows is not None:
-            rows.append({"set": sid, "index": t["index"], "truth": t["score"], "learned": score, "errPx": round(err, 1),
+            rows.append({"set": sid, "index": t["index"], "knife": key["knife"], "light": key["light"],
+                         "board": key["boardStyle"], "slant": slant, "truth": t["score"], "learned": score, "errPx": round(err, 1),
                          "ex": round(float(entry[0]), 1), "ey": round(float(entry[1]), 1),
                          "tx": t["entry"][0], "ty": t["entry"][1]})
     n = len(items)
@@ -287,9 +325,9 @@ def report(netA, netB, items, label, rows=None):
 
 def load_model(path):
     meta = json.load(open(f"{path}/meta.json"))
-    netA, netB = Net(1, width=meta["width"]), Net(2, width=meta["width"])
-    netA.load_state_dict(torch.load(f"{path}/A.pt"))
-    netB.load_state_dict(torch.load(f"{path}/B.pt"))
+    netA, netB = Net(1, width=meta["width"]).to(DEV), Net(2, width=meta["width"]).to(DEV)
+    netA.load_state_dict(torch.load(f"{path}/A.pt", map_location=DEV))
+    netB.load_state_dict(torch.load(f"{path}/B.pt", map_location=DEV))
     return netA, netB
 
 
@@ -313,6 +351,10 @@ if __name__ == "__main__":
     t = sub.add_parser("train")
     t.add_argument("--train", nargs="+", default=["photoreal9"])
     t.add_argument("--val-sets", type=int, default=4)
+    t.add_argument("--val", nargs="*", help="whole batch folders to validate on (instead of --val-sets)")
+    t.add_argument("--lr", type=float, default=2e-3)
+    t.add_argument("--focus", help="a model to fine-tune, drawing its failures more often")
+    t.add_argument("--focus-miss", type=float, default=4.0)
     t.add_argument("--out", default="models/r10")
     t.add_argument("--width", type=int, default=24)
     t.add_argument("--batch", type=int, default=16)
