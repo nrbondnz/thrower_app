@@ -138,6 +138,14 @@ Nigel: "tomorrow I will move to the pc for a larger training set which can get g
 
 **4. Then, for Nigel's phone:** export the model (ONNX or TFLite) and run it in the Scoring check as a third rule ("Learned"), next to Today's and New, with the perspective rings. That's an app-side prototype, beta only, and needs the Review Agent (a model file and a native ML runtime in `pubspec.yaml`).
 
+## Round 10 Done on the Desktop (2026-12-09)
+
+- **Installed:** PyTorch 2.11 for CUDA 12.8 (`pip --user`); `torch.cuda.is_available()` is True on the RTX 4060 Ti.
+- **Rendered:** batches 4–10 onward (`R9_VARY=1 R9_NIGHT=1`, about 20–30 minutes each on the GPU). Nigel copied the laptop's batch 3 into `out/photoreal9_b3`. Two of its sets had a moved camera; they're set aside in `out/quarantine/`.
+- **Best model:** `models/r10c_f`, 95.6–96.2% on the test batches. Results and commands: `tool/learned_entry/README.md`; write-up in [[15-play-simulation-findings]] → round 10 on the desktop.
+- **Scenes aren't in git:** `out/photoreal9_b4` onward stay on the desktop (about 25 MB a batch). Copy them through iCloud Drive (`thrower-sim`) if the laptop needs them.
+- **Next:** export r10c_f for the phone's Scoring check (the Review Agent first); run it on Mark's frames and the live clip.
+
 ## Working With Nigel (the essentials)
 
 - Read `docs/working-with-nigel.md` and `docs/dont-ask-again.md` (auto-loaded by `CLAUDE.md`).

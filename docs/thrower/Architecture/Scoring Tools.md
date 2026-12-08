@@ -418,12 +418,17 @@ All of it on simulated scenes. "Held-out" scenes are ones the settings were neve
 - By step: a clear bend 82%; the voted end **47%** (it often picks the handle's end).
 - Misses: 55 the wrong end, 46 the blade's width (the higher-ring rule), 88 smaller.
 
+**Round 10, a learned entry finder (prototype, not a tool in the vote)** ([[15-play-simulation-findings]] → round 10 on the desktop; `tool/learned_entry/` on `prototype/scoring-check`):
+- Two small networks trained on photo-real scenes (one finds the entry roughly, one marks the blade's cut), scored against perspective-correct rings.
+- Held out, cameras never seen, day and night: **95.6% and 95.8%**; batch 2 96.2% (the New rule 69.6%).
+- Throws more than 1 px from a ring line: 98.0%. A cut crossing a line by under 1 px is a coin flip at this framing.
+
 **Against the trust bar (95% exact):** full-size steel and black pass overall at round 7; cord does not (92.5%); the small board does not. The weak cases are slanted knives toward the sun and black knives in some suns.
 
 ## What is not known
 
 - **No real footage.** Everything here is simulated, with steel and paint made to look like Nigel's photos but not checked against real knives.
-- **Photo-real scenes cut it to 69%** (round 9). Which end of a real knife reads darker, and how wide its shadow and blade look, decide whether the end vote can be trusted.
+- **Photo-real scenes cut it to 69%** (round 9). A learned finder reaches 95–96% on the same kind of scenes (round 10), but hasn't seen real footage either. Which end of a real knife reads darker, and how wide its shadow and blade look, decide whether the end vote can be trusted.
 - **Fitted to the scenes.** The noise factor (1.6), the rim band (8%), the contact margins (0.015; 0.008 in flat light), the taper gate (0.5), the 22 px smoothing limit and the vote weights were tried on the fitted scene sets; the held-out numbers are the honest ones.
 - **Small boards** need more pixels on the board, or a different rule.
 - **The full-size picture** would have to be kept and processed on the phone; timing there is a guess.

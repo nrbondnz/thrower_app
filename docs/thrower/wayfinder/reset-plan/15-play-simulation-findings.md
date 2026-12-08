@@ -713,6 +713,45 @@ Nigel couldn't tell a 2 from a 3 by eye on the simple scenes, so round 9 rendere
 - `prototype/scoring-check`: `tool/learned_entry/` (README, `learned_entry.py`, `ringmap.py`, `models/r10a/`, `r10a_b2.csv`); `test/prototype/round10_eval_test.dart`, `round10_steel_first_2026-12-08.txt`.
 - `prototype/simulator`: `photoreal9.py` (`R9_VARY`, `R9_NIGHT`), `scene9.py` (floods, `SIM_THREADS`).
 
+### Prototype results, round 10 on the desktop: the learned finder at 95.8% (2026-12-09)
+
+Nigel: "just keep re-training, focus on failures for 1 run and a full run when needed". Trained on the desktop's GPU (RTX 4060 Ti): a full run takes about 15–30 minutes, a test 20 seconds.
+
+**Batches:**
+- Batches 3 onward are varied (`R9_VARY=1 R9_NIGHT=1`): each has 14 scenes (4 day lights and 3 floodlight layouts on 2 boards) and 546 throws, with its own cameras, sun direction and board textures. About 20–30 minutes a batch on the GPU.
+- **Tests, never trained on:** batch 2 (batch 1's cameras), and batches 3 and 4 (cameras no training batch has, day and night). Batch 5 is for validation. Batches 1 and 6 onward are for training.
+- **Two bad sets in the laptop's batch 3:** in black-marks-sun and cord-marks-sun (from throw 7) the camera had moved against the empty-board frame. The model put every guess on the same spot. Both are set aside, so batch 3 has 520 throws. `check_scenes.py` now checks every throw of every batch; the desktop's batches are all clean.
+
+**Results (exact ring, on the test batches):**
+- r10a (the laptop's): b2 78.8%, b3 75.8%.
+- r10b (twice as wide, trained longer, batch 1 only): b2 92.0%, b3 89.8%, b4 89.9%. Night with one floodlight 72–79%: batch 1 has no night.
+- r10c (batches 1 and 6, 858 throws): b2 96.8%, b3 94.6%, b4 95.8%. Night fixed (94–95%).
+- **r10c_f** (r10c fine-tuned on batches 1, 6 and 7, with its misses drawn 4× as often): **b2 96.2%, b3 95.6%, b4 95.8%** (1320 of 1378). Median entry error 0.9 px. The best.
+- r10d (batches 1, 6–8, 1950 throws): 94.6%, 95.2%, 95.1%. Averaging three models: 1315 of 1378. More data and averaging stopped helping.
+- Against the New rule on batch 2: 69.6% → 96.2%. Today's rule: 53.2%.
+
+**Where the misses are:**
+- Throws whose true cut is more than 1 px from a ring line: **98.0%** (1251 of 1277).
+- The 101 within 1 px: about 68%. A cut that crosses the line by 0–1 px: **53%, a coin flip**. That's about 2–3 mm on the board, seen from 3–4 m.
+- No trend with the board's size in the picture (outer radius 74–123 px).
+- The rest (about 26) are big misses: the guess on the handle's end or the shadow's tip, mostly in low sun and at night.
+
+**Tried and not kept:**
+- Focus runs gain little once a model gets few training throws wrong (r10b: 9 of 260; r10c: 58 of 1404, +3 throws on the tests).
+- A longer cut (×1.2): +0.9 points on validation, nothing on the tests.
+- **C, a line call:** a third network shown the ring line, deciding whether the blade reaches its inner side. Long training memorised its 721 near-line throws; short training: +0.4 on validation, 4 throws worse on the tests. Parked (`trainc`, off).
+
+**Reading:** the learned finder passes the 95% trust bar on throws with cameras it has never seen, day and night, on simulated scenes. The hairline calls on a ring line are the limit at this framing. A competition would need a rule for them (the thrower's call, or a review), whatever finds the cut. The finder hasn't seen real footage: the next proof is Mark's frames and the live clip (ticket 05).
+
+**Next:**
+- Phone: export r10c_f (ONNX or TFLite) and run it in the Scoring check as a third rule, "Learned", with the perspective rings. Beta only; needs the Review Agent (a model file and a native ML runtime).
+- Real footage: run it on Mark's frames and the live clip, which have no answer key, and judge it by eye.
+- For the big misses: more low-sun and night batches, and the focus runs again.
+
+**Evidence:**
+- `prototype/scoring-check`: `tool/learned_entry/` (README; `learned_entry.py` with `--focus`, `trainc`, `--val`, CUDA; `misses.py`; `check_scenes.py`; `models/r10c_f/`).
+- The results log is in the README.
+
 ## Evidence
 
 - Test: `test/game/simulated_play_test.dart` (all cases `skip:` with reasons; commit `bb7f0b8`).
