@@ -30,8 +30,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
-RAW = f"{SIM}/out/r9/photoreal_raw"
-OUTSET = f"{SIM}/out/photoreal9"
+# R9_BATCH=2,3...: more throws on the same boards, suns and cameras (new positions), in their own folders.
+BATCH = int(os.environ.get("R9_BATCH", "1"))
+_SUFFIX = "" if BATCH == 1 else f"_b{BATCH}"
+RAW = f"{SIM}/out/r9/photoreal_raw{_SUFFIX}"
+OUTSET = f"{SIM}/out/photoreal9{_SUFFIX}"
 BOARDS = f"{SIM}/out/r9/boards"
 BLENDER = os.environ.get("BLENDER", "C:/dev/tools/blender/blender-5.2.5-windows-x64/blender.exe")
 sys.path.insert(0, HERE)
@@ -124,7 +127,7 @@ def render():
     for board, sun, cam, idx in scenes():
         name = f"{board}-{sun}"
         bd = json.load(open(f"{BOARDS}/{BOARD_DIRS[board]}/board.json"))
-        rng = np.random.default_rng(900 + idx)
+        rng = np.random.default_rng(900 + idx + 1000 * (BATCH - 1))
         box = box_round(*board_centre_px(board, sun, cam))
         frames = [{"name": f"{name}__before", "knives": []}]
         for kind in KNIVES:

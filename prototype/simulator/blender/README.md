@@ -44,4 +44,11 @@ From the scene's geometry, nothing measured from pixels:
 - **Rings:** both styles now in equal 0.2 steps (IKTHOF/KATTA 10-50 cm, as the app's `TargetModel.katta`); Mark's measured bull 0.19 taken as 0.2. Regenerate the boards first: `python board_texture.py marks 1 ../out/r9/boards/marks_1` and `python board_texture.py ikthof 2 ../out/r9/boards/ikthof_2`.
 - **scene9.py** renders several frames per process (`"frames"`), keeps only the box for border renders, and goes on past a failed frame (`FAILED` in the log).
 - **photoreal9.py** (written, not yet run): `python photoreal9.py render` (8 scenes, 24 sets, 312 throws plus 24 calibration knives, about 2 h on this PC's CPU; resumes, skipping frames already rendered), then `python photoreal9.py assemble` into `out/photoreal9/<knife>/full/<board>-<sun>/`.
-- **GPU:** for an NVIDIA card, set `cy.device = "GPU"` and enable CUDA or OptiX in the preferences in `scene9.py` (today it is CPU only).
+- **GPU:** `SIM_DEVICE=OPTIX` (or `CUDA`, or `"device"` in the spec) renders on an NVIDIA card; CPU is the default.
+
+## Round 9 on the desktop (2026-12-08)
+
+- RTX 4060 Ti, OptiX: a full 1080p frame 10 s (CPU 56 s), a board crop 1.5 s; 312 throws in about 10 minutes.
+- `R9_BATCH=2 python photoreal9.py render` (then `assemble`): a second 312 throws on the same boards, suns and cameras, in `out/photoreal9_b2`.
+- Fixed: the ring edges and board centre were projected before the view layer updated (stale camera matrix, every edge on y = 540). `scene9.py` now updates first.
+- Results: ticket 15, round 9 (today's rule 53%, the New rule 69% on 624 throws).

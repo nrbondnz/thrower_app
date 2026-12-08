@@ -501,6 +501,20 @@ rs_.resolution_x, rs_.resolution_y = spec.get("resolution", (1920, 1080))
 rs_.resolution_percentage = 100
 cy = scene.cycles
 cy.device = "CPU"
+# GPU (desktop, 2026-12-08): spec "device" or env SIM_DEVICE = OPTIX | CUDA. Default CPU.
+_dev = str(spec.get("device", os.environ.get("SIM_DEVICE", "CPU"))).upper()
+if _dev in ("OPTIX", "CUDA"):
+    _prefs = bpy.context.preferences.addons["cycles"].preferences
+    _prefs.compute_device_type = _dev
+    _prefs.refresh_devices()
+    _gpus = [d for d in _prefs.devices if d.type == _dev]
+    for d in _prefs.devices:
+        d.use = d.type == _dev
+    if _gpus:
+        cy.device = "GPU"
+        print(f"[scene9] GPU {_dev}: {', '.join(d.name for d in _gpus)}", flush=True)
+    else:
+        print(f"[scene9] no {_dev} device; staying on CPU", flush=True)
 cy.samples = spec.get("samples", 128)
 cy.use_adaptive_sampling = True
 cy.adaptive_threshold = 0.02
@@ -584,6 +598,7 @@ def knives_in(knives):
     return key_knives, objs
 
 
+bpy.context.view_layer.update()  # the camera's matrix, or every ring edge lands on y = 540
 centre_px = world_to_camera_view(scene, cam, Vector((0, 0, H)))
 ring_px = []
 for e in edges:
