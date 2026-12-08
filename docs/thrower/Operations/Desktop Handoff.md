@@ -113,6 +113,31 @@ The laptop needs the rendered scenes for step 3.2 (the phone's photo-real filter
 
 The laptop then unzips it into its own `prototype\simulator\out\`, stops its CPU re-render, and does steps 3.2 and 3.3.
 
+## Round 10 on the Desktop (from 2026-12-09)
+
+Nigel: "tomorrow I will move to the pc for a larger training set which can get generated faster". The goal: a learned entry finder in the high 90s on held-out photo-real throws. Read [[15-play-simulation-findings]] → round 10 first.
+
+**Where it stands:** a small learned finder trained on the laptop on 260 throws scores 78.8% on the held-out batch 2 (New rule 69.6%). Perspective-correct rings remove a 3.2-point ceiling the app's ring mapping had. Code: `tool/learned_entry/` on `prototype/scoring-check` (README has the commands).
+
+**1. Set up:**
+- `bash tool/pull_all.sh` (both prototype worktrees).
+- PyTorch for the GPU: `pip install --user torch --index-url https://download.pytorch.org/whl/cu128`; check `torch.cuda.is_available()`.
+- `learned_entry.py` runs on the CPU today: add `.to(device)` for the networks and batches (a small change), and a bigger `--width` and `--batch` once on CUDA.
+- `SIM_OUT` = the desktop's simulator `out` folder.
+
+**2. Render training data** (in `prototype/simulator/blender`, `SIM_DEVICE=OPTIX`):
+- `R9_VARY=1 R9_NIGHT=1 R9_BATCH=<n> python photoreal9.py render`, then `assemble`, for batches 3 to about 30. Each is 14 scenes (4 day lights and 3 night floodlight layouts on 2 boards), 546 throws, its own cameras, sun direction and board textures.
+- The laptop rendered batch 3 overnight (3 CPU threads); copy it over if it's useful, or just render it again.
+- Keep batches 1 and 2 as they are (2 is the held-out test). Hold back two `R9_VARY` batches as a second test: **cameras the model has never seen**.
+
+**3. Train and loop:**
+- Train on batch 1 and the varied batches; validate on one varied batch; test on batch 2 and the held-back varied batches.
+- Look at the misses (crops), then render more of what fails (for example: sun, slanted knives, two floodlights, knives near ring lines).
+- Report exact % by light, knife, board, straight/slanted and day/night, as in round 9.
+- Never train or tune on the test batches.
+
+**4. Then, for Nigel's phone:** export the model (ONNX or TFLite) and run it in the Scoring check as a third rule ("Learned"), next to Today's and New, with the perspective rings. That's an app-side prototype, beta only, and needs the Review Agent (a model file and a native ML runtime in `pubspec.yaml`).
+
 ## Working With Nigel (the essentials)
 
 - Read `docs/working-with-nigel.md` and `docs/dont-ask-again.md` (auto-loaded by `CLAUDE.md`).

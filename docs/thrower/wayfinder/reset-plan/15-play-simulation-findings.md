@@ -684,6 +684,35 @@ Nigel couldn't tell a 2 from a 3 by eye on the simple scenes, so round 9 rendere
 - Harness: `test/prototype/photoreal_round9_test.dart` (the phone's own `learnSet` and `scoreThrow`); summary `test/prototype/round9_summary.py`; results `photoreal_round9_2026-12-08.csv` and `photoreal_round9_b2_2026-12-08.csv` (branch `prototype/scoring-check`).
 - Scenes: `prototype/simulator/blender/photoreal9.py` (`R9_BATCH=2` for the second batch), out of git in `out/photoreal9` and `out/photoreal9_b2`, 14 MB each.
 
+### Prototype results, round 10: steel first, perspective rings and a learned finder (2026-12-09)
+
+**Steel first (Nigel, photo-real throw 12: steel, low light, straight, IKTHOF board):** "I can see the steel clearly in 5"; the shadow ran to the 3 and was scored. A shadow only darkens, so pixels clearly brighter than the empty board are steel; a straight knife shows its steel first, at the cut ("straight on some steel first, left leaning different").
+- As a step before the vote: low light 67% → 73%, but overcast 57% → 55%, and batch 2 (never looked at) only +0.3.
+- Fails the 1-point rule; **parked, switched off** (`useSteelFirst`, commit `e99df9f`).
+
+**Nigel's question:** "as a human I can see the correct score, you as an intelligent AI can see the correct score but we are chasing maths and angles": should each throw go to an AI? Answered: a cloud AI per throw needs signal, costs per throw, sends pictures off the phone and can answer differently each time (weak for competitions). A **small model trained on simulated throws, on the phone**, learns knife from shadow itself and improves with more and harder scenes. Nigel: "if you have a method to run/fix/run/fix and try to get us into the high 90s… happy to use the tokens".
+
+**Perspective-correct rings (a ceiling found):**
+- The app maps a point to a ring through the board's outer ellipse scaled in 0.2 steps. Under perspective the inner rings aren't scaled copies, so even the **true** cut scores right on only **96.8%** of the photo-real throws.
+- Recovering the board's plane from its ellipse, the bull and the camera's focal length gives **100%** (99.8% assuming a 70° field of view; 99.4% at 60°). Plain geometry from the locked board; phones report their focal length.
+- On the rules' own entries it adds little (+0.3 to +0.7 points): their misses are bigger than the mapping's.
+- Code: `tool/learned_entry/ringmap.py` (branch `prototype/scoring-check`).
+
+**A learned entry finder (r10a):**
+- Two small networks: A finds the entry roughly on the whole board crop; B marks the two ends of the blade's cut in a 96 px window. The score is the cut against the perspective rings (higher-ring rule), so the blade-width misses are handled by the scoring.
+- Trained on the laptop's CPU (about 40 minutes) on only 260 throws of batch 1.
+- **Batch 2 (held out): 78.8% exact** (New rule 69.6%, today's 53.2%). Median entry error 3.2 px (a ring is about 20 px).
+- Overcast **86%** (New rule 57%); straight 85%, slanted 75%; sun the weakest, 67%.
+- Caveat: batch 2 reuses batch 1's eight cameras, which flatters it a little. New batches vary cameras, sun direction and board textures (`R9_VARY=1`).
+
+**Night (Nigel, 2026-12-09):** floodlights, always behind the throwers: one to the left or right, both, or straight behind. With two lights, "the shadows would likely help point an X" at the cut. Added as night scenes (`R9_NIGHT=1`, `scene9.py` "floods"), one test frame checked by eye.
+
+**Next (the desktop, with its GPU):** many varied day and night batches, a bigger model trained on CUDA, then the loop: test, look at the misses, render more of the hard cases, retrain. Target: high 90s on held-out batches with cameras the model has never seen. See [[Desktop Handoff]] → Round 10.
+
+**Evidence:**
+- `prototype/scoring-check`: `tool/learned_entry/` (README, `learned_entry.py`, `ringmap.py`, `models/r10a/`, `r10a_b2.csv`); `test/prototype/round10_eval_test.dart`, `round10_steel_first_2026-12-08.txt`.
+- `prototype/simulator`: `photoreal9.py` (`R9_VARY`, `R9_NIGHT`), `scene9.py` (floods, `SIM_THREADS`).
+
 ## Evidence
 
 - Test: `test/game/simulated_play_test.dart` (all cases `skip:` with reasons; commit `bb7f0b8`).
