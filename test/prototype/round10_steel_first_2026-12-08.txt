@@ -1,0 +1,37 @@
+photo-real b1: 312 throws, 68.9% -> 70.8%
+photo-real b2: 312 throws, 69.6% -> 69.9%
+photo-real black: 208 throws, 72.1% -> 72.6%
+photo-real cord: 208 throws, 69.2% -> 70.7%
+photo-real high: 156 throws, 83.3% -> 83.3%
+photo-real low: 156 throws, 67.3% -> 73.1%
+photo-real overcast: 156 throws, 57.1% -> 54.5%
+photo-real steel: 208 throws, 66.3% -> 67.8%
+photo-real sun: 156 throws, 69.2% -> 70.5%
+simple fitted full: 120 throws, 99.2% -> 98.3%
+simple fitted small: 96 throws, 84.4% -> 84.4%
+simple held-out full: 120 throws, 95.0% -> 94.2%
+simple held-out small: 96 throws, 88.5% -> 88.5%
+--- changed
+fitted-cord-full-left/94 truth 4: 4 -> 3 (steel first)
+held-out-cord-full-mid-right/82 truth 4: 4 -> 5 (steel first)
+photoreal-b1-steel-ikthof-low/6 truth 4: 1 -> 4 (steel first)
+photoreal-b1-steel-ikthof-low/12 truth 5: 3 -> 5 (steel first)
+photoreal-b1-steel-ikthof-overcast/0 truth 2: 2 -> 1 (steel first)
+photoreal-b1-steel-ikthof-overcast/3 truth 5: 5 -> 4 (steel first)
+photoreal-b1-steel-marks-low/5 truth 5: 5 -> 4 (steel first)
+photoreal-b1-steel-marks-low/6 truth 5: 4 -> 5 (steel first)
+photoreal-b1-steel-marks-low/7 truth 1: 0 -> 1 (steel first)
+photoreal-b1-steel-marks-low/9 truth 3: 5 -> 3 (steel first)
+photoreal-b1-cord-ikthof-low/0 truth 3: 4 -> 3 (steel first)
+photoreal-b1-cord-ikthof-low/1 truth 4: 2 -> 4 (steel first)
+photoreal-b1-cord-ikthof-low/3 truth 1: 2 -> 1 (steel first)
+photoreal-b1-cord-ikthof-overcast/0 truth 2: 2 -> 3 (steel first)
+photoreal-b1-cord-ikthof-sun/12 truth 3: 2 -> 3 (steel first)
+photoreal-b1-black-marks-sun/7 truth 3: 1 -> 3 (steel first)
+photoreal-b2-steel-ikthof-low/3 truth 1: 2 -> 1 (steel first)
+photoreal-b2-steel-ikthof-low/9 truth 2: 2 -> 1 (steel first)
+photoreal-b2-steel-ikthof-low/12 truth 5: 3 -> 5 (steel first)
+photoreal-b2-steel-ikthof-overcast/7 truth 4: 4 -> 2 (steel first)
+photoreal-b2-steel-marks-low/9 truth 3: 5 -> 3 (steel first)
+photoreal-b2-steel-marks-low/12 truth 1: 2 -> 0 (steel first)
+photoreal-b2-black-marks-low/4 truth 4: 1 -> 3 (steel first)

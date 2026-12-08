@@ -261,6 +261,55 @@ double taperVote(Iterable<int> pix, int w, Ends e, double? calTaper) {
   return calTaper > 1 ? -t : t;
 }
 
+/// Round 10 (Nigel, on photo-real throw 12: steel, low light, straight): a
+/// shadow only darkens, so a pixel clearly brighter than the empty board is
+/// the knife. A straight knife shows its steel first, at the cut, and its
+/// shadow runs on from there; a leaning knife's shadow starts at the cut and
+/// its steel lies out along the knife. So when the brightened pixels are
+/// bunched at one end of the shape, that end is the entry.
+var useSteelFirst = false; // round 10: off (b2 +0.3, overcast -2.6: fails the 1-point rule)
+
+/// How much brighter than the empty board (0-255 luma) counts as steel.
+const steelRise = 25;
+
+/// The brightened pixels must sit within this fraction of the shape's length
+/// of one end, and span no more than [steelSpan] of it.
+const steelReach = 0.3, steelSpan = 0.45;
+
+/// The share of the shape's far half that must be shadow.
+const steelFarShadow = 0.5;
+
+Iterable<int> _shapeOf(Map<String, Object?> probe) => probe['shape'] as Iterable<int>;
+
+/// The end of [e] the steel is bunched at, or null when there's no clear
+/// bright steel, or it lies along the shape (a leaning knife).
+Point2? steelFirstEnd(Frame before, Frame after, List<int> shape, Set<int> shadow, int w, Ends e, double ringPx) {
+  final dx = e.b.x - e.a.x, dy = e.b.y - e.a.y;
+  final len2 = dx * dx + dy * dy;
+  if (len2 < 1) return null;
+  final ts = <double>[];
+  for (final i in shape) {
+    if (after.luma.pixels[i] - before.luma.pixels[i] < steelRise) continue;
+    ts.add((((i % w) - e.a.x) * dx + ((i ~/ w) - e.a.y) * dy) / len2);
+  }
+  if (ts.length < math.max(12, ringPx * 0.6)) return null;
+  ts.sort();
+  final lo = ts[(ts.length * 0.1).floor()], hi = ts[(ts.length * 0.9).floor()], mid = ts[ts.length ~/ 2];
+  if (hi - lo > steelSpan) return null;
+  final atA = mid <= steelReach;
+  if (!atA && mid < 1 - steelReach) return null;
+  // And the shadow runs on from the steel: most of the shape's far half is shadow.
+  var far = 0, farShadow = 0;
+  for (final i in shape) {
+    final t = (((i % w) - e.a.x) * dx + ((i ~/ w) - e.a.y) * dy) / len2;
+    if (atA ? t < 0.5 : t > 0.5) continue;
+    far++;
+    if (shadow.contains(i)) farShadow++;
+  }
+  if (far == 0 || farShadow < steelFarShadow * far) return null;
+  return atA ? e.a : e.b;
+}
+
 double _d(Point2? a, Point2? b) =>
     a == null || b == null ? 999 : math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 
@@ -311,6 +360,10 @@ Round7Answer estimate7(Frame before, Frame after, TargetCalibration cal, Point2 
   // throw 26), so the bend need not be near the knife pixels' ends.
   if (clear) return answer(j, e.length <= straightLen ? 'bend (straight knife)' : 'bend');
   if (e.length <= straightLen) return answer(r6['F'], 'lean end (straight knife)');
+  if (useSteelFirst) {
+    final s = steelFirstEnd(before, after, [..._shapeOf(probe)], shadow, w, e, l.ringPx);
+    if (s != null) return answer(s, 'steel first');
+  }
   // Slanted: which end went in? Votes, positive for end a.
   final len = math.max(1.0, e.length);
   double tl(Point2 p) => lean == null ? 0 : p.x * lean.x + p.y * lean.y;
