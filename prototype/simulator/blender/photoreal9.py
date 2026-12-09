@@ -92,6 +92,10 @@ def sun_az(sun, idx):
     return round(base + float(np.random.default_rng(7000 + BATCH * 16 + idx).uniform(-35, 35)), 1)
 
 
+# R9_NEARLINE=1: every throw's position within about 2 px of a ring line (round 11:
+# most of round 10's misses are hairline line calls). The answer key still comes
+# from the rendered cut, so a throw may land in either ring.
+NEARLINE = os.environ.get("R9_NEARLINE") == "1"
 PER_SET = 13
 BOX = 480
 EDGES = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
@@ -127,6 +131,9 @@ def throws_for(board, sun, knife, idx, rng):
         ring = 1 + (k + idx) % 5
         lo, hi = EDGES[5 - ring], EDGES[6 - ring]
         frac = float(rng.uniform(max(lo, 0.03), hi))
+        if NEARLINE:  # within about 2 px of one of this ring's lines (not the bull's centre)
+            edge = hi if lo == 0.0 or rng.random() < 0.5 else lo
+            frac = float(np.clip(edge + rng.uniform(-0.02, 0.02), 0.03, 1.0))
         on_sunny = sunny and rng.random() < 0.4
         angle = float(sun_side + rng.uniform(-50, 50)) if on_sunny else float(rng.uniform(0, 360))
         if k % 3 == 0:
