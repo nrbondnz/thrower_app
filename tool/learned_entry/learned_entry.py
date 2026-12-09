@@ -36,6 +36,20 @@ torch.set_num_threads(int(os.environ.get("THREADS", "4")))
 DEV = torch.device(os.environ.get("DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
 COARSE = 4  # A's downsampling
 WIN = 96  # B's window (full resolution)
+SCALE = 1  # 2 for 4K scenes (R9_SCALE=2, "_4k" batches): set_scale
+
+
+def set_scale(scale):
+    """4K (Nigel, 2026-12-09: high-resolution rules for the iPhone and 4K phones): A pools 8x, so it
+    sees the same 120 px board; B's window is 192 px, the same patch of board at twice the detail."""
+    global SCALE, COARSE, WIN
+    SCALE, COARSE, WIN = scale, 4 * scale, 96 * scale
+
+
+def scale_of(names):
+    s = {2 if n.endswith("_4k") else 1 for n in names}
+    assert len(s) == 1, f"batches of one resolution only: {names}"
+    return s.pop()
 
 
 def load(name):
@@ -179,6 +193,7 @@ def cut_loss(pred, truth):
 def train(args):
     rng = random.Random(1)
     torch.manual_seed(1)
+    set_scale(scale_of(args.train + (args.val or [])))
     sets = [s for name in args.train for s in load(name)]
     ids = sorted({s[0] for s in sets})
     rng.shuffle(ids)
@@ -218,7 +233,7 @@ def train(args):
                 if name == "A":
                     x, y = coarse_sample(s[1], a, t, rng, True)
                 else:
-                    c = (t["entry"][0] + rng.gauss(0, 6), t["entry"][1] + rng.gauss(0, 6))
+                    c = (t["entry"][0] + rng.gauss(0, 6 * SCALE), t["entry"][1] + rng.gauss(0, 6 * SCALE))
                     x, y, _ = fine_sample(s[1], a, t, c, rng, True)
                 xs.append(x)
                 ys.append(y)
@@ -235,7 +250,7 @@ def train(args):
         torch.save(net.state_dict(), f"{args.out}/{name}.pt")
     json.dump({"width": args.width, "val": sorted(val_ids), "train": args.train, "batch": args.batch,
                "stepsA": args.steps_a, "stepsB": args.steps_b, "lr": args.lr, "throws": len(tr),
-               "focus": args.focus, "reach": REACH},
+               "focus": args.focus, "reach": REACH, "scale": SCALE},
               open(f"{args.out}/meta.json", "w"))
     if va:
         report(netA, netB, va, "validation")
@@ -253,7 +268,7 @@ def focus_weights(netA, netB, tr, args):
         if maps[s[0]].score_cut(e[0], e[1], reach=REACH) != t["score"]:
             w.append(args.focus_miss)
             miss += 1
-        elif err > 6:
+        elif err > 6 * SCALE:
             w.append(2.0)
             near += 1
         else:
@@ -529,6 +544,9 @@ def evaluate(args):
     meta = json.load(open(f"{args.model}/meta.json"))
     scale = args.cut_scale if args.cut_scale is not None else meta.get("cutScale", 1.0)
     delta = 0.0 if args.no_c else meta.get("lineDelta", 0.0)
+    set_scale(scale_of(args.test))
+    if meta.get("scale", 1) != SCALE:
+        print(f"note: a {meta.get('scale', 1)}x model on {SCALE}x scenes", flush=True)
     sets = [s for name in args.test for s in load(name)]
     items = [(s, a, t) for s in sets for a, t in s[3]]
     for reach in (args.reach if args.reach is not None else [meta.get("reach", 0.0)]):

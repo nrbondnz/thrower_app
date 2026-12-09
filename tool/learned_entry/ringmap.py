@@ -129,9 +129,10 @@ def flat_ring(centre, radii, angle_deg, x, y):
 
 
 def ringmap_for_key(key, hfov_deg=None):
-    """The ring map for a photo-real set's answer key (crop of a 1920x1080 frame)."""
+    """The ring map for a photo-real set's answer key (crop of a 1920x1080 frame, or 3840x2160)."""
     b = key["board"]
     x0, y0 = key["box"][0], key["box"][1]
+    fw, fh = key.get("frame", [1920, 1080])
     hfov = hfov_deg if hfov_deg is not None else key["camera"]["hfovDeg"]
-    f = 960 / math.tan(math.radians(hfov / 2))
-    return RingMap(b["centre"], b["outerRadii"], b["angleDeg"], b["bull"], f, (960 - x0, 540 - y0))
+    f = (fw / 2) / math.tan(math.radians(hfov / 2))
+    return RingMap(b["centre"], b["outerRadii"], b["angleDeg"], b["bull"], f, (fw / 2 - x0, fh / 2 - y0))
