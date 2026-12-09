@@ -455,6 +455,9 @@ def predict_many(models, before, after):
     return np.mean(al, 0), None
 
 
+FOV = None  # eval --true-fov: the camera's own field of view (phones report their focal length); else 70 degrees
+
+
 def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=0.0, models=None):
     maps = {}
     ok = 0
@@ -463,7 +466,7 @@ def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=
     for s, a, t in items:
         sid, before, key = s[0], s[1], s[2]
         if sid not in maps:
-            maps[sid] = ringmap_for_key(key, 70)
+            maps[sid] = ringmap_for_key(key, FOV or 70) if FOV != "key" else ringmap_for_key(key)
         e, c = predict_many(models, before, a) if models else predict(netA, netB, before, a)
         # cutScale lengthens the cut about its middle. r10c's cut runs about 6% short; x1.2 gained
         # 0.9 points on validation (b5) but nothing on b2-b4 (1316 vs 1317 right), so it stays 1.0.
@@ -505,6 +508,8 @@ def load_model(path):
 
 
 def evaluate(args):
+    global FOV
+    FOV = "key" if args.true_fov else None
     loaded = [load_model(m) for m in args.model]
     netA, netB, netC = loaded[0]
     models = [(l[0], l[1]) for l in loaded] if len(loaded) > 1 else None
@@ -546,6 +551,7 @@ if __name__ == "__main__":
     e.add_argument("--csv")
     e.add_argument("--cut-scale", type=float, help="override the model's cutScale (meta.json)")
     e.add_argument("--no-c", action="store_true", help="score without the line call C")
+    e.add_argument("--true-fov", action="store_true", help="rings from the camera's own field of view, not 70 degrees")
     c = sub.add_parser("trainc")
     c.add_argument("--model", required=True)
     c.add_argument("--out", required=True)
