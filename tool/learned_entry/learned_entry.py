@@ -195,9 +195,13 @@ def train(args):
     netB = Net(2, width=args.width).to(DEV)
     # --focus MODEL (Nigel, 2026-12-09: "focus on failures for 1 run and a full run when needed"):
     # start from MODEL, and draw the training throws it gets wrong, or nearly wrong, more often.
+    global REACH
     weights = None
+    REACH = args.reach if args.reach is not None else 0.0
     if args.focus:
         meta = json.load(open(f"{args.focus}/meta.json"))
+        if args.reach is None:
+            REACH = meta.get("reach", 0.0)  # misses as the focus model scores them
         netA, netB = load_model(args.focus)[:2]
         args.width = meta["width"]
         weights = focus_weights(netA, netB, tr, args)
@@ -231,7 +235,7 @@ def train(args):
         torch.save(net.state_dict(), f"{args.out}/{name}.pt")
     json.dump({"width": args.width, "val": sorted(val_ids), "train": args.train, "batch": args.batch,
                "stepsA": args.steps_a, "stepsB": args.steps_b, "lr": args.lr, "throws": len(tr),
-               "focus": args.focus},
+               "focus": args.focus, "reach": REACH},
               open(f"{args.out}/meta.json", "w"))
     if va:
         report(netA, netB, va, "validation")
@@ -246,7 +250,7 @@ def focus_weights(netA, netB, tr, args):
             maps[s[0]] = ringmap_for_key(s[2], 70)
         e, _ = predict(netA, netB, s[1], a, tta=False)
         err = math.hypot((e[0][0] + e[1][0]) / 2 - t["entry"][0], (e[0][1] + e[1][1]) / 2 - t["entry"][1])
-        if maps[s[0]].score_cut(e[0], e[1]) != t["score"]:
+        if maps[s[0]].score_cut(e[0], e[1], reach=REACH) != t["score"]:
             w.append(args.focus_miss)
             miss += 1
         elif err > 6:
@@ -550,6 +554,7 @@ if __name__ == "__main__":
     t.add_argument("--lr", type=float, default=2e-3)
     t.add_argument("--focus", help="a model to fine-tune, drawing its failures more often")
     t.add_argument("--focus-miss", type=float, default=4.0)
+    t.add_argument("--reach", type=float, help="the reach saved with the model and used for its misses (default: the focus model's, else 0)")
     t.add_argument("--out", default="models/r10")
     t.add_argument("--width", type=int, default=24)
     t.add_argument("--batch", type=int, default=16)
