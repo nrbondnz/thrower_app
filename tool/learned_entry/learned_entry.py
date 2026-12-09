@@ -355,8 +355,11 @@ def line_prob(netC, rm, before, after, centre, bnd):
     return float(torch.sigmoid(netC(torch.from_numpy(xs).to(DEV))).mean())
 
 
+REACH = 0.0  # eval --reach (or the model's meta.json "reach"): see RingMap.score_cut
+
+
 def final_score(rm, e, netC=None, delta=0.0, before=None, after=None):
-    score = rm.score_cut(e[0], e[1])
+    score = rm.score_cut(e[0], e[1], reach=REACH)
     if netC is None or delta <= 0:
         return score
     rmin, bnd, pt = nearest_line(rm, e[0], e[1])
@@ -458,6 +461,9 @@ def predict_many(models, before, after):
 FOV = None  # eval --true-fov: the camera's own field of view (phones report their focal length); else 70 degrees
 
 
+_PRED = {}
+
+
 def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=0.0, models=None):
     maps = {}
     ok = 0
@@ -467,7 +473,9 @@ def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=
         sid, before, key = s[0], s[1], s[2]
         if sid not in maps:
             maps[sid] = ringmap_for_key(key, FOV or 70) if FOV != "key" else ringmap_for_key(key)
-        e, c = predict_many(models, before, a) if models else predict(netA, netB, before, a)
+        if id(a) not in _PRED:  # several --reach values score the same predictions
+            _PRED[id(a)] = predict_many(models, before, a) if models else predict(netA, netB, before, a)
+        e, c = _PRED[id(a)]
         # cutScale lengthens the cut about its middle. r10c's cut runs about 6% short; x1.2 gained
         # 0.9 points on validation (b5) but nothing on b2-b4 (1316 vs 1317 right), so it stays 1.0.
         m = (e[0] + e[1]) / 2
@@ -508,7 +516,7 @@ def load_model(path):
 
 
 def evaluate(args):
-    global FOV
+    global FOV, REACH
     FOV = "key" if args.true_fov else None
     loaded = [load_model(m) for m in args.model]
     netA, netB, netC = loaded[0]
@@ -519,9 +527,11 @@ def evaluate(args):
     delta = 0.0 if args.no_c else meta.get("lineDelta", 0.0)
     sets = [s for name in args.test for s in load(name)]
     items = [(s, a, t) for s in sets for a, t in s[3]]
-    rows = []
-    report(netA, netB, items, f"test {','.join(args.test)} (cut x{scale}, line call {delta if netC else 'none'})",
-           rows, scale, netC, delta, models)
+    for reach in (args.reach if args.reach is not None else [meta.get("reach", 0.0)]):
+        REACH = reach
+        rows = []
+        report(netA, netB, items, f"test {','.join(args.test)} (cut x{scale}, reach {reach}, line call {delta if netC else 'none'})",
+               rows, scale, netC, delta, models)
     if args.csv:
         import csv
         with open(args.csv, "w", newline="") as f:
@@ -550,6 +560,7 @@ if __name__ == "__main__":
     e.add_argument("--test", nargs="+", default=["photoreal9_b2"])
     e.add_argument("--csv")
     e.add_argument("--cut-scale", type=float, help="override the model's cutScale (meta.json)")
+    e.add_argument("--reach", type=float, nargs="+", help="override the model's reach (meta.json); several: one report each, the CSV from the last")
     e.add_argument("--no-c", action="store_true", help="score without the line call C")
     e.add_argument("--true-fov", action="store_true", help="rings from the camera's own field of view, not 70 degrees")
     c = sub.add_parser("trainc")

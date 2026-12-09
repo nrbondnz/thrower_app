@@ -104,10 +104,16 @@ class RingMap:
         r = self.radius(x, y)
         return np.where(r >= 1, 0, 5 - np.floor(r / 0.2).astype(int))
 
-    def score_cut(self, a, b, steps=24):
-        """The higher-ring rule: the best ring the cut line touches."""
+    def score_cut(self, a, b, steps=24, reach=0.0):
+        """The higher-ring rule: the best ring the cut line touches. reach (board radii, 0.01 is
+        about 1 px) counts a cut that stops just short of a line as touching it: the blade has a
+        width, so its edge meets the line before the cut's centre line does (round 11)."""
         t = np.linspace(0, 1, steps + 1)
-        return int(self.ring(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t).max())
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        if reach <= 0:
+            return int(self.ring(x, y).max())
+        r = np.maximum(self.radius(x, y) - reach, 0)
+        return int(np.where(r >= 1, 0, 5 - np.floor(r / 0.2).astype(int)).max())
 
 
 def flat_ring(centre, radii, angle_deg, x, y):
