@@ -759,6 +759,16 @@ Nigel: "just keep re-training, focus on failures for 1 run and a full run when n
 - `prototype/scoring-check`: `tool/learned_entry/` (README; `learned_entry.py` with `--focus`, `trainc`, `--val`, `--true-fov`, CUDA; `misses.py`; `check_scenes.py`; `models/r10f_f/`).
 - The results log is in the README.
 
+### Prototype results, round 11: training on (2026-12-09)
+
+Nigel: "carry on training, taking stock after each session". On the desktop's GPU; tests are still batches 2, 3 and 4, never trained on.
+
+**Session 1: more low sun and night.**
+- Batches 13–16: only low sun and the three night layouts (`R9_SUNS`), 312 throws each, about 9 minutes a batch.
+- **r11a_f** (r10f_f fine-tuned on batches 1 and 6–16): **96.3%** (1352 of 1404, +3 on r10f_f). Low sun still 94%.
+- Of the 52 misses, 42 have the entry within 3 px and 45 score too low: hairline line calls, not lost knives. Lengthening the cut didn't help.
+- Next: batches 17–22 with every throw within about 2 px of a ring line (`R9_NEARLINE=1`), to train the line calls; batch 22 kept back to test them.
+
 ## Evidence
 
 - Test: `test/game/simulated_play_test.dart` (all cases `skip:` with reasons; commit `bb7f0b8`).
