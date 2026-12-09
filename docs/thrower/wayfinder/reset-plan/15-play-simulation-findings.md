@@ -769,6 +769,13 @@ Nigel: "carry on training, taking stock after each session". On the desktop's GP
 - Of the 52 misses, 42 have the entry within 3 px and 45 score too low: hairline line calls, not lost knives. Lengthening the cut didn't help.
 - Next: batches 17–22 with every throw within about 2 px of a ring line (`R9_NEARLINE=1`), to train the line calls; batch 22 kept back to test them.
 
+**Session 2: line calls.**
+- Batches 17–22: every throw within about 2 px of a ring line (`R9_NEARLINE=1`), all lights, 546 throws each. 21 validates; **22 tests the line calls** (never trained on).
+- **r11b_f** (r11a_f fine-tuned on batches 1 and 6–20): 96.8% on batches 2–4; the line-call test 87.7%, no better.
+- But 63 of its 67 line-call misses scored **too low**. The blade has a width: its edge meets the line before the middle of the cut does. So a cut within a hair of a line now counts as touching it (**reach**, 0.012 of the board's radius, about 1 px, chosen on validation only).
+- **r11b_f with reach: 97.2% on batches 2–4** (1364 of 1404), **line calls 94.1%** (from 87.7%). Low sun 94% → 97%. Of the 40 misses left, 35 are within 3 px of the right spot, and only 1 is a big miss.
+- A fresh full run and its focus run (r11c, r11c_f) and averaging models came out level within noise, so r11b_f stays.
+
 ## Evidence
 
 - Test: `test/game/simulated_play_test.dart` (all cases `skip:` with reasons; commit `bb7f0b8`).
