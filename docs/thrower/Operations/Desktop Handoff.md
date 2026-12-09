@@ -142,7 +142,7 @@ Nigel: "tomorrow I will move to the pc for a larger training set which can get g
 
 - **Installed:** PyTorch 2.11 for CUDA 12.8 (`pip --user`); `torch.cuda.is_available()` is True on the RTX 4060 Ti.
 - **Rendered:** batches 3 (again, the laptop's had two bad sets) to 12 (`R9_VARY=1 R9_NIGHT=1`, 20–35 minutes each on the GPU). The render loop was stopped at 14:23 during batch 13.
-- **Best model:** `models/r10c_f2` on `prototype/scoring-check`: **96.0%** on the test batches (2, 3, 4), cameras it never saw, day and night. Results and commands: `tool/learned_entry/README.md`; write-up in [[15-play-simulation-findings]] → round 10 on the desktop.
+- **Final model:** `models/r10f_f` on `prototype/scoring-check`: **96.0%** on the test batches (2, 3, 4; 96.1% with the camera's own field of view), cameras it never saw, day and night. Results and commands: `tool/learned_entry/README.md`; write-up in [[15-play-simulation-findings]] → round 10 on the desktop.
 - **Expected accuracy:** about 96% exact on simulated throws; 98.5% for a knife clearly in a ring; a hairline line call is a coin flip. On real boards, not known until it's run on real footage.
 
 ### Copy to the Laptop
@@ -154,7 +154,7 @@ The desktop's `C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator\
 
 - **Needed:** `photoreal9_b2`, `photoreal9_b3` (the desktop's re-render: replace the laptop's), `photoreal9_b4` (the tests) and `photoreal9_b5` (validation). About 100 MB.
 - **For training on the laptop** (slow on its CPU): `photoreal9` and `photoreal9_b6` to `photoreal9_b12`.
-- **Not needed:** the models are in git (`models/r10c_f2`).
+- **Not needed:** the models are in git (`models/r10f_f`).
 
 ### Moved Out of `out` (not deleted)
 
@@ -162,7 +162,7 @@ In `C:\dev\tools\sim-archive\` (12 GB): `r9\` (raw renders, needed only to re-as
 
 ### Next
 
-- Export r10c_f2 (ONNX or TFLite) for the phone's Scoring check as a third rule, "Learned" (the Review Agent first: a model file and a native ML runtime).
+- Export r10f_f (ONNX or TFLite) for the phone's Scoring check as a third rule, "Learned" (the Review Agent first: a model file and a native ML runtime).
 - Run it on Mark's frames and the live clip.
 
 ## Working With Nigel (the essentials)

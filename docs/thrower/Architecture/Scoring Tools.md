@@ -420,8 +420,8 @@ All of it on simulated scenes. "Held-out" scenes are ones the settings were neve
 
 **Round 10, a learned entry finder (prototype, not a tool in the vote)** ([[15-play-simulation-findings]] → round 10 on the desktop; `tool/learned_entry/` on `prototype/scoring-check`):
 - Two small networks trained on photo-real scenes (one finds the entry roughly, one marks the blade's cut), scored against perspective-correct rings.
-- Held out, cameras never seen, day and night: **95.6% and 95.8%**; batch 2 96.2% (the New rule 69.6%).
-- Throws more than 1 px from a ring line: 98.0%. A cut crossing a line by under 1 px is a coin flip at this framing.
+- Held out, cameras never seen, day and night: **95.4% and 96.5%**; batch 2 96.2% (the New rule 69.6%); 96.0% over all three (`r10f_f`).
+- Throws more than 1 px from a ring line: 98–98.5%. A cut crossing a line by under 1 px is a coin flip at this framing.
 
 **Against the trust bar (95% exact):** full-size steel and black pass overall at round 7; cord does not (92.5%); the small board does not. The weak cases are slanted knives toward the sun and black knives in some suns.
 

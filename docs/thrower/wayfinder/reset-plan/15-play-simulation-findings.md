@@ -728,8 +728,9 @@ Nigel: "just keep re-training, focus on failures for 1 run and a full run when n
 - r10c (batches 1 and 6, 858 throws): b2 96.8%, b3 94.6%, b4 95.8%. Night fixed (94–95%).
 - **r10c_f** (r10c fine-tuned on batches 1, 6 and 7, with its misses drawn 4× as often): **b2 96.2%, b3 95.6%, b4 95.8%** (1320 of 1378). Median entry error 0.9 px. The best.
 - r10d (batches 1, 6–8, 1950 throws): 94.6%, 95.2%, 95.1%. Averaging three models: 1315 of 1378. Twice as wide (r10e): no better. More data, width and averaging stopped helping.
-- **r10c_f2** (r10c_f fine-tuned again on batches 1 and 6–10, 3042 throws): **b2 96.5%, b3 95.8%, b4 95.8%** (1347 of 1404). With rings from the camera's own field of view (phones report it): **1348, 96.0%**. **The best**, `models/r10c_f2`.
-- By light (r10c_f2): sun 97.4%, high sun 97.0%, overcast 96.6%, night 95.5%, low sun 93.6%.
+- **r10c_f2** (r10c_f fine-tuned again on batches 1 and 6–10, 3042 throws): **b2 96.5%, b3 95.8%, b4 95.8%** (1347 of 1404). With rings from the camera's own field of view (phones report it): 1348, 96.0%.
+- r10f (all training batches 1, 6–12, 4134 throws): 1347. **r10f_f** (r10f fine-tuned on its misses): **b2 96.2%, b3 95.4%, b4 96.5%** (1348 of 1404, **96.0%**; 96.1% with the camera's own field of view); validation 96.0%, the best. **The final model**, `models/r10f_f`.
+- By light (r10f_f): sun 98.7%, high sun 96.6%, overcast 96.6%, night 95.1%, low sun 94.0%. Knives 95.7–96.4%; straight 96.1%, slanted 95.9%.
 - Against the New rule on batch 2: 69.6% → 96.2%. Today's rule: 53.2%.
 
 **Where the misses are:**
@@ -750,12 +751,12 @@ Nigel: "just keep re-training, focus on failures for 1 run and a full run when n
 **Reading:** the learned finder passes the 95% trust bar on throws with cameras it has never seen, day and night, on simulated scenes. The hairline calls on a ring line are the limit at this framing. A competition would need a rule for them (the thrower's call, or a review), whatever finds the cut. The finder hasn't seen real footage: the next proof is Mark's frames and the live clip (ticket 05).
 
 **Next:**
-- Phone: export r10c_f2 (ONNX or TFLite) and run it in the Scoring check as a third rule, "Learned", with the perspective rings. Beta only; needs the Review Agent (a model file and a native ML runtime).
+- Phone: export r10f_f (ONNX or TFLite) and run it in the Scoring check as a third rule, "Learned", with the perspective rings. Beta only; needs the Review Agent (a model file and a native ML runtime).
 - Real footage: run it on Mark's frames and the live clip, which have no answer key, and judge it by eye.
 - For the big misses: more low-sun and night batches, and the focus runs again.
 
 **Evidence:**
-- `prototype/scoring-check`: `tool/learned_entry/` (README; `learned_entry.py` with `--focus`, `trainc`, `--val`, `--true-fov`, CUDA; `misses.py`; `check_scenes.py`; `models/r10c_f2/`).
+- `prototype/scoring-check`: `tool/learned_entry/` (README; `learned_entry.py` with `--focus`, `trainc`, `--val`, `--true-fov`, CUDA; `misses.py`; `check_scenes.py`; `models/r10f_f/`).
 - The results log is in the README.
 
 ## Evidence
