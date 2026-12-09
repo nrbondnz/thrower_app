@@ -169,7 +169,7 @@ In `C:\dev\tools\sim-archive\` (12 GB): `r9\` (raw renders, needed only to re-as
 
 - **Best model:** `models/r11b_f` on `prototype/scoring-check`, with **reach** 0.012 in its `meta.json` (a cut within about 1 px of a line touches it). **97.2%** exact on the test batches 2–4; 94.1% on batch 22 (every throw on a ring line).
 - **New batches:** 13–16 (low sun and night only, `R9_SUNS`), 17–22 (throws on ring lines, `R9_NEARLINE=1`). Train on 1 and 6–20; validate on 5 and 21; test on 2–4 and 22.
-- **`out/r9/`** now holds the board textures and batch 13's raw renders again (moved back from `C:\dev	ools\sim-archive9\`); 14 onward's raw renders are in `out/r9/` too.
+- **`out/r9/`** now holds the board textures and batch 13's raw renders again (moved back from `C:\dev\tools\sim-archive\r9\`); 14 onward's raw renders are in `out/r9/` too.
 - **Stopped training at the limit:** see [[15-play-simulation-findings]] → round 11, session 3. Next is Nigel's call: 4K renders, or the phone export and real footage.
 
 ## Working With Nigel (the essentials)
