@@ -30,7 +30,7 @@ python misses.py r10c_f_b3.csv --sheet misses.png    # misses by group, and crop
 - `trainc`: adds C, a line call (does the blade reach the inner side of a ring line?). Tried and parked: off (`lineDelta` 0).
 - `eval --model A B`: several models' cuts averaged. `--cut-scale`: lengthen the cut (tried, left at 1.0).
 
-**Batches:** 1 and 6 onward train; 5 validates; **2, 3 and 4 are the tests**, never trained on (3 and 4 have cameras no training batch has). Batches 3 onward: `R9_VARY=1 R9_NIGHT=1`, 14 scenes, 546 throws each. Batch 3 came from the laptop: two of its sets (black and cord, Mark's board, sun) had the camera moved against the empty-board frame and are set aside in `out/quarantine/`, so it has 520 throws.
+**Batches:** 1 and 6 onward train; 5 validates; **2, 3 and 4 are the tests**, never trained on (3 and 4 have cameras no training batch has). Batches 3 onward: `R9_VARY=1 R9_NIGHT=1`, 14 scenes, 546 throws each. The laptop's batch 3 had two sets with the camera moved against the empty-board frame (black and cord, Mark's board, sun), so batch 3 was re-rendered on the desktop: 546 throws, all clean. The figures below before r10c_f2 use the laptop's batch 3 without those sets (520).
 
 `SIM_OUT` points at the simulator's `out` folder (default: the laptop's worktree).
 
@@ -46,4 +46,7 @@ python misses.py r10c_f_b3.csv --sheet misses.png    # misses by group, and crop
 - **r10c** (batches 1 and 6, 858 throws, 6000 + 6000): b2 96.8%, b3 94.6%, b4 95.8%; night fixed (94–95%).
 - **r10c_f** (r10c focused on its misses, batches 1, 6, 7): **b2 96.2%, b3 95.6%, b4 95.8%** (1320 of 1378); validation 95.4%; median entry error 0.9 px. The best; in `models/r10c_f`.
 - **r10d** (batches 1, 6–8, 1950 throws, 8000 + 8000): b2 94.6%, b3 95.2%, b4 95.1%. More data, no gain. Averaging r10d, r10c_f and r10c: 1315 of 1378, no gain.
+- **r10d_f** (r10d focused, batches 1, 6–9): 1314 of 1378. **r10e** (width 64, batches 1, 6–9): b2 94.2%, b3 95.2%, b4 95.4% (desktop b3). Wider, no gain.
+- `--true-fov` (rings from the camera's own field of view, which phones report, not 70°): +0 to 2 throws.
+- **r10c_f2** (r10c_f focused again, batches 1, 6–10, 3042 throws, its 117 misses drawn 4×): **b2 96.5%, b3 95.8%, b4 95.8%** (1347 of 1404, 95.9%); with `--true-fov` 1348 (**96.0%**); validation 95.8%. **The best; in `models/r10c_f2`.** By light: sun 97.4%, high 97.0%, overcast 96.6%, night 95.5%, low sun 93.6%. More than 1 px from a ring line 98.5% (1301); within 1 px 64% (103).
 - **Where the rest are** (r10c_f, b2–b4): throws whose true cut is more than 1 px from a ring line score **98.0%** (1251 of 1277). The 101 within 1 px score about 68% (crossing by 0–1 px: 53%, a coin). No trend with the board's size in the picture (74–123 px outer radius). The remaining ~26 others are big misses: the guess on the handle's end or the shadow's tip.
