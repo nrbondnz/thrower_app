@@ -147,12 +147,10 @@ Nigel: "tomorrow I will move to the pc for a larger training set which can get g
 
 ### Copy to the Laptop
 
-The desktop's `C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator\out\` now holds only finished batches (266 MB): copy **the whole `out` folder** into the laptop's `prototype\simulator\out\`, through iCloud Drive (`thrower-sim`), zipped:
+The desktop's `C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator\out\` now holds only finished batches (266 MB). It's zipped, ready to copy: **`C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator\photoreal-b1-b12.zip`** (247 MB, all of `out`).
 
-```
-cd C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator
-Compress-Archive out\* -DestinationPath photoreal-b1-b12.zip -Force
-```
+- This desktop has no iCloud Drive folder: copy the zip by USB stick or another route.
+- On the laptop, unzip it into `prototype\simulator\out\`, replacing its `photoreal9_b3`.
 
 - **Needed:** `photoreal9_b2`, `photoreal9_b3` (the desktop's re-render: replace the laptop's), `photoreal9_b4` (the tests) and `photoreal9_b5` (validation). About 100 MB.
 - **For training on the laptop** (slow on its CPU): `photoreal9` and `photoreal9_b6` to `photoreal9_b12`.
