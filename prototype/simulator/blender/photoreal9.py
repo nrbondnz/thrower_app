@@ -97,6 +97,11 @@ BOX = 480
 EDGES = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
 
 
+# R9_SUNS=low,night-left,...: render only these lights (round 10's hard cases:
+# low sun and night). Scene numbers, cameras and seeds stay as in a full batch.
+ONLY_SUNS = [x for x in os.environ.get("R9_SUNS", "").split(",") if x]
+
+
 def scenes():
     out = []
     for bi, board in enumerate(BOARD_DIRS):
@@ -105,6 +110,8 @@ def scenes():
             if VARY:
                 g = np.random.default_rng(5000 + BATCH * 16 + bi * len(SUNS) + si)
                 cam = (round(float(g.uniform(3.0, 4.0)), 2), round(float(g.uniform(-25, 25)), 1))
+            if ONLY_SUNS and sun not in ONLY_SUNS:
+                continue
             out.append((board, sun, cam, bi * len(SUNS) + si))
     return out
 
