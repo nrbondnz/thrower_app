@@ -32,7 +32,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
 # R9_BATCH=2,3...: more throws on the same boards, suns and cameras (new positions), in their own folders.
 BATCH = int(os.environ.get("R9_BATCH", "1"))
-_SUFFIX = "" if BATCH == 1 else f"_b{BATCH}"
+# R9_SCALE=2: 4K frames (3840x2160) of the same throws, cameras and lights as the batch at
+# 1080p (Nigel, 2026-12-09: the high-resolution rules for the iPhone and other 4K phones).
+SCALE = int(os.environ.get("R9_SCALE", "1"))
+W, H = 1920 * SCALE, 1080 * SCALE
+_SUFFIX = ("" if BATCH == 1 else f"_b{BATCH}") + ("" if SCALE == 1 else "_4k")
 RAW = f"{SIM}/out/r9/photoreal_raw{_SUFFIX}"
 OUTSET = f"{SIM}/out/photoreal9{_SUFFIX}"
 BOARDS = f"{SIM}/out/r9/boards"
@@ -97,7 +101,7 @@ def sun_az(sun, idx):
 # from the rendered cut, so a throw may land in either ring.
 NEARLINE = os.environ.get("R9_NEARLINE") == "1"
 PER_SET = 13
-BOX = 480
+BOX = 480 * SCALE
 EDGES = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
 
 
@@ -162,8 +166,8 @@ def knife_spec(kind, t, target_r):
 def box_round(cx, cy):
     x0 = int(round((cx - BOX / 2) / 16)) * 16
     y0 = int(round((cy - BOX / 2) / 16)) * 16
-    x0 = min(max(x0, 0), 1920 - BOX)
-    y0 = min(max(y0, 0), 1080 - BOX)
+    x0 = min(max(x0, 0), W - BOX)
+    y0 = min(max(y0, 0), H - BOX)
     return [x0, y0, x0 + BOX, y0 + BOX]
 
 
@@ -179,8 +183,8 @@ def board_centre_px(board, sun, cam):
     u = np.cross(r, f)
     v = t - c
     x, y, z = v @ r, v @ u, v @ f
-    fpx = 960 / math.tan(math.radians(33))
-    return 960 + fpx * x / z, 540 - fpx * y / z
+    fpx = (W / 2) / math.tan(math.radians(33))
+    return W / 2 + fpx * x / z, H / 2 - fpx * y / z
 
 
 def render():
@@ -209,7 +213,7 @@ def render():
             continue
         spec = {"out": RAW, "name": name, "board": f"{BOARDS}/{board_dir(board)}", "hdri": SUNS[sun]["hdri"],
                 "sunAzimuth": sun_az(sun, idx), "camera": {"distance": cam[0], "yaw": cam[1], "height": 1.4},
-                "resolution": [1920, 1080], "samples": 128, "seed": idx, "frames": todo}
+                "resolution": [W, H], "samples": 128, "seed": idx, "frames": todo}
         if "sunElevation" in SUNS[sun]:
             spec["sunElevation"] = SUNS[sun]["sunElevation"]
         if SUNS[sun].get("night"):
@@ -266,16 +270,16 @@ def assemble():
             continue
         before_key = json.load(open(bkey))
         before = np.load(f"{RAW}/{name}__before.npy").astype(np.float32)
-        _, params = post9.finish(before, np.random.default_rng(idx), encode=False)
+        _, params = post9.finish(before, np.random.default_rng(idx), encode=False, px=SCALE)
         box = box_round(*board_centre_px(board, sun, cam))
         x0, y0, x1, y1 = box
-        M = 24  # margin for the filters
+        M = 24 * SCALE  # margin for the filters
 
         def develop(lin_box, seed):
             full = before.copy()
             full[y0:y1, x0:x1] = lin_box
-            ya, yb, xa, xb = max(0, y0 - M), min(1080, y1 + M), max(0, x0 - M), min(1920, x1 + M)
-            img, _ = post9.finish(full[ya:yb, xa:xb], np.random.default_rng(seed), fixed=params, encode=False)
+            ya, yb, xa, xb = max(0, y0 - M), min(H, y1 + M), max(0, x0 - M), min(W, x1 + M)
+            img, _ = post9.finish(full[ya:yb, xa:xb], np.random.default_rng(seed), fixed=params, encode=False, px=SCALE)
             img = img.crop((x0 - xa, y0 - ya, x0 - xa + BOX, y0 - ya + BOX))
             import io
             buf = io.BytesIO()
@@ -325,7 +329,7 @@ def assemble():
             out = {
                 "format": "shadow-entry-1", "photoReal": True, "renderer": "blender-cycles", "heldOut": True,
                 "framing": "full", "sun": name, "light": sun, "boardStyle": board, "knife": kind,
-                "width": BOX, "height": BOX, "appScale": 6.0, "box": box,
+                "width": BOX, "height": BOX, "appScale": 6.0 * SCALE, "box": box, "frame": [W, H],
                 "camera": {"distanceM": cam[0], "yawDeg": cam[1], "hfovDeg": 66.0},
                 "sunDirection": None if sun == "overcast" or SUNS[sun].get("night") else [round(sw[0], 4), round(sw[2], 4), round(sw[1], 4)],
                 "board": board_key,

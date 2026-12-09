@@ -24,13 +24,16 @@ F32 = np.float32
 
 
 def finish(linear, rng, *, quality=78, blur=0.65, wb_error=0.03, sharpen=0.7, target=0.17, noise=0.45, saturation=0.93,
-           luma_nr=0.0, fixed=None, encode=True):
-    """`fixed`: white balance and exposure from another frame (the set's before frame), so the
+           luma_nr=0.0, fixed=None, encode=True, px=1.0):
+    """`px`: pixels per 1080p pixel (2 for 4K, R9_SCALE). The filters widen with it and the
+    sensor noise per pixel doubles at 2 (a 1080p pixel averages four 4K ones); the lens is
+    taken as a little softer than twice as sharp (blur x1.4, sharpening radius x1.5).
+    `fixed`: white balance and exposure from another frame (the set's before frame), so the
     frames of one set are developed alike, as a phone holding its exposure would."""
     x = np.nan_to_num(np.asarray(linear, F32), nan=0, posinf=1e3)
     x = np.clip(x, 0, 1e3)
     # 1. optics
-    x = ndimage.gaussian_filter(x, (blur, blur, 0))
+    x = ndimage.gaussian_filter(x, (blur * (1 + 0.4 * (px - 1)), blur * (1 + 0.4 * (px - 1)), 0))
     # 2. white balance: part-way to grey world, plus a small error
     if fixed:
         g = np.array(fixed["wbGains"], F32)
@@ -52,12 +55,12 @@ def finish(linear, rng, *, quality=78, blur=0.65, wb_error=0.03, sharpen=0.7, ta
         gain = max(1.0, scale / 0.9)  # relative sensor gain (ISO)
     x = x * F32(scale)
     # 4. sensor noise in linear space
-    sigma = noise * np.sqrt(0.00035 * np.clip(x, 0, None) * gain + 0.000003 * gain * gain).astype(F32)
+    sigma = noise * px * np.sqrt(0.00035 * np.clip(x, 0, None) * gain + 0.000003 * gain * gain).astype(F32)
     x = x + rng.standard_normal(x.shape, dtype=F32) * sigma
     # 5. chroma noise reduction (luma kept)
     y = x @ np.array([0.2126, 0.7152, 0.0722], F32)
     c = x - y[..., None]
-    c = ndimage.gaussian_filter(c, (1.2, 1.2, 0))
+    c = ndimage.gaussian_filter(c, (1.2 * px, 1.2 * px, 0))
     if luma_nr > 0:  # phones' (and the codec's) luma smoothing, edge-aware: smooth only small differences
         ys = ndimage.gaussian_filter(y, luma_nr)
         d = y - ys
@@ -71,7 +74,7 @@ def finish(linear, rng, *, quality=78, blur=0.65, wb_error=0.03, sharpen=0.7, ta
     s = s - 0.07 * np.sin(2 * np.pi * s)  # S-curve: phones add contrast
     img = Image.fromarray((np.clip(s, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
     # 7. sharpening
-    img = img.filter(ImageFilter.UnsharpMask(radius=1.3, percent=int(sharpen * 100), threshold=2))
+    img = img.filter(ImageFilter.UnsharpMask(radius=1.3 * (1 + 0.5 * (px - 1)), percent=int(sharpen * 100), threshold=2))
     info = {"exposureScale": scale, "gain": gain, "wbGains": [float(v) for v in g]}
     if not encode:
         return img, info
