@@ -141,10 +141,31 @@ Nigel: "tomorrow I will move to the pc for a larger training set which can get g
 ## Round 10 Done on the Desktop (2026-12-09)
 
 - **Installed:** PyTorch 2.11 for CUDA 12.8 (`pip --user`); `torch.cuda.is_available()` is True on the RTX 4060 Ti.
-- **Rendered:** batches 4–10 onward (`R9_VARY=1 R9_NIGHT=1`, about 20–30 minutes each on the GPU). Nigel copied the laptop's batch 3 into `out/photoreal9_b3`. Two of its sets had a moved camera; they're set aside in `out/quarantine/`.
-- **Best model:** `models/r10c_f`, 95.6–96.2% on the test batches. Results and commands: `tool/learned_entry/README.md`; write-up in [[15-play-simulation-findings]] → round 10 on the desktop.
-- **Scenes aren't in git:** `out/photoreal9_b4` onward stay on the desktop (about 25 MB a batch). Copy them through iCloud Drive (`thrower-sim`) if the laptop needs them.
-- **Next:** export r10c_f for the phone's Scoring check (the Review Agent first); run it on Mark's frames and the live clip.
+- **Rendered:** batches 3 (again, the laptop's had two bad sets) to 12 (`R9_VARY=1 R9_NIGHT=1`, 20–35 minutes each on the GPU). The render loop was stopped at 14:23 during batch 13.
+- **Best model:** `models/r10c_f2` on `prototype/scoring-check`: **96.0%** on the test batches (2, 3, 4), cameras it never saw, day and night. Results and commands: `tool/learned_entry/README.md`; write-up in [[15-play-simulation-findings]] → round 10 on the desktop.
+- **Expected accuracy:** about 96% exact on simulated throws; 98.5% for a knife clearly in a ring; a hairline line call is a coin flip. On real boards, not known until it's run on real footage.
+
+### Copy to the Laptop
+
+The desktop's `C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator\out\` now holds only finished batches (266 MB): copy **the whole `out` folder** into the laptop's `prototype\simulator\out\`, through iCloud Drive (`thrower-sim`), zipped:
+
+```
+cd C:\dev\projs\thrower_app-simulator-prototype\prototype\simulator
+Compress-Archive out\* -DestinationPath photoreal-b1-b12.zip -Force
+```
+
+- **Needed:** `photoreal9_b2`, `photoreal9_b3` (the desktop's re-render: replace the laptop's), `photoreal9_b4` (the tests) and `photoreal9_b5` (validation). About 100 MB.
+- **For training on the laptop** (slow on its CPU): `photoreal9` and `photoreal9_b6` to `photoreal9_b12`.
+- **Not needed:** the models are in git (`models/r10c_f2`).
+
+### Moved Out of `out` (not deleted)
+
+In `C:\dev\tools\sim-archive\` (12 GB): `r9\` (raw renders, needed only to re-assemble a batch, and the board textures, which are re-made on demand), the old `photoreal9.zip`, and `quarantine\` (the laptop's batch 3, with its two bad sets). To render or re-assemble on the desktop again, move `r9` back into `out`.
+
+### Next
+
+- Export r10c_f2 (ONNX or TFLite) for the phone's Scoring check as a third rule, "Learned" (the Review Agent first: a model file and a native ML runtime).
+- Run it on Mark's frames and the live clip.
 
 ## Working With Nigel (the essentials)
 
