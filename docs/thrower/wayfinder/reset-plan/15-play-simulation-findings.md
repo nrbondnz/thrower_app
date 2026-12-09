@@ -776,6 +776,14 @@ Nigel: "carry on training, taking stock after each session". On the desktop's GP
 - **r11b_f with reach: 97.2% on batches 2–4** (1364 of 1404), **line calls 94.1%** (from 87.7%). Low sun 94% → 97%. Of the 40 misses left, 35 are within 3 px of the right spot, and only 1 is a big miss.
 - A fresh full run and its focus run (r11c, r11c_f) and averaging models came out level within noise, so r11b_f stays.
 
+**Session 3: the limit.**
+- A focus run on r11b_f's misses (r11d_f) got 96.0% on validation, against 96.3%.
+- It gets 4.1% of its own **training** throws wrong, about the same as unseen ones. More data, longer training, wider networks and averaging have all stopped helping since round 10. What's left is hairline calls the picture can't settle at 1080p, not something training can fix.
+- **Where it stands: r11b_f with reach, 97.2% exact on held-out simulated throws** (cameras it never saw, day and night), and 94.1% on throws placed right on ring lines.
+- Two ways on, both Nigel's call:
+  - **More pixels:** a phone frame in 4K has twice the detail on the board. It needs the renderer, the ring mapping and the networks at twice the size, about 4× the render time, and a check that the phone's camera can send 4K frames to the app for analysis at all.
+  - **The phone and real footage** (the handoff's "Next"): export r11b_f for the Scoring check as "Learned", and run it on Mark's frames and the live clip.
+
 ## Evidence
 
 - Test: `test/game/simulated_play_test.dart` (all cases `skip:` with reasons; commit `bb7f0b8`).
