@@ -61,17 +61,31 @@ def load(name):
         before = frame(f"{folder}/before.jpg")
         throws = []
         for t in key["throws"]:
-            throws.append((frame(f"{folder}/{t['file']}"), t))
+            throws.append((frame(f"{folder}/{t['file']}", lazy=SCALE > 1), t))
         sets.append((f"{name}/{key['knife']}-{key['sun']}", before, key, throws))
     return sets
 
 
-def frame(path):
-    """(full-resolution uint8 H x W x 3, A's 4x-pooled float32 H/4 x W/4 x 3)."""
+class LazyFrame:
+    """A 4K throw frame kept as its JPEG bytes and decoded on each use: a batch of 4K frames held
+    decoded is about 1.6 GB, and training on several ran the desktop out of memory (2026-12-10)."""
+
+    def __init__(self, data, shape):
+        self.data, self.shape = data, shape
+
+    def __getitem__(self, idx):
+        import io
+        return np.asarray(Image.open(io.BytesIO(self.data)).convert("RGB"))[idx]
+
+
+def frame(path, lazy=False):
+    """(full-resolution uint8 H x W x 3, A's pooled float32 H/COARSE x W/COARSE x 3)."""
     full = np.asarray(Image.open(path).convert("RGB"))
     h, w, _ = full.shape
     small = full.reshape(h // COARSE, COARSE, w // COARSE, COARSE, 3).mean((1, 3), dtype=np.float32)
-    return full, small
+    if lazy:
+        full = LazyFrame(open(path, "rb").read(), full.shape)
+    return full, small.astype(np.float16) if lazy else small
 
 
 def inputs(before, after):
