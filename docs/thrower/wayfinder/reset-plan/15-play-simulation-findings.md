@@ -784,6 +784,27 @@ Nigel: "carry on training, taking stock after each session". On the desktop's GP
   - **More pixels:** a phone frame in 4K has twice the detail on the board. It needs the renderer, the ring mapping and the networks at twice the size, about 4× the render time, and a check that the phone's camera can send 4K frames to the app for analysis at all.
   - **The phone and real footage** (the handoff's "Next"): export r11b_f for the Scoring check as "Learned", and run it on Mark's frames and the live clip.
 
+### Prototype results, round 12: 4K and flagging line calls (2026-12-10)
+
+Nigel (2026-12-09): no real footage yet, so try 4K; "we can say only iphone can do this", with a warning on lower-resolution phones (backlog #26). He's under "functionally accurate pressure", not time pressure: get as close to 100% as we can.
+
+**4K scenes:** the same throws, cameras and lights as the 1080p batches, rendered at 3840 × 2160 (`R9_SCALE=2`). Sensor noise per pixel doubles and the lens is taken as a little softer, so 4K isn't flattered. About 45 minutes a batch on the GPU.
+
+**4K results (r12b, trained on 8 4K batches from r11b_f's weights):**
+- On the same held-out throws: batches 3 and 4 **97.0%** (1080p 97.2%); the line-call batch 22 **94.9%** (94.1%). Level, within noise.
+- It places the cut a little more precisely (0.6 px against 0.8, in 1080p pixels), but that hardly changes the scores.
+- **Why:** in most line-call misses the point where the blade goes in is **hidden** under the knife's own handle or its shadow. The camera sits off to the side. More pixels can't show what's covered; a second viewpoint or a check can.
+
+**Flagging line calls (backlog #25):** if the app says "On the line: check it" when the cut is within a set distance of a ring line, then on ordinary held-out throws (batches 3 and 4):
+- within ~1 px: 6–7% flagged; the rest **99.1%** right at 1080p, **99.4%** at 4K;
+- within ~1.5 px: 10% flagged; 99.5% / 99.6%;
+- within ~2 px: 13.5% flagged; 99.7% / 99.8%;
+- within ~4 px: 32% flagged; 99.9% / 100%.
+
+**Reading:** the way to near 100% is the flag, not resolution. Flagging about 1 throw in 10 leaves the app's own scores 99.5% right. 4K helps a little at a given flag rate. Simulated throws only; real boards unknown.
+
+**Next:** more 4K training batches (10–12, 15, 16, 19, 20 rendering), then retrain and rerun the comparison.
+
 ## Evidence
 
 - Test: `test/game/simulated_play_test.dart` (all cases `skip:` with reasons; commit `bb7f0b8`).
