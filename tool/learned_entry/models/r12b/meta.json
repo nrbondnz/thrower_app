@@ -1,0 +1,25 @@
+{
+ "width": 48,
+ "val": [
+  "photoreal9_b21_4k",
+  "photoreal9_b5_4k"
+ ],
+ "train": [
+  "photoreal9_b6_4k",
+  "photoreal9_b7_4k",
+  "photoreal9_b8_4k",
+  "photoreal9_b9_4k",
+  "photoreal9_b13_4k",
+  "photoreal9_b14_4k",
+  "photoreal9_b17_4k",
+  "photoreal9_b18_4k"
+ ],
+ "batch": 32,
+ "stepsA": 3000,
+ "stepsB": 8000,
+ "lr": 0.0005,
+ "throws": 3900,
+ "focus": "models/r12a",
+ "reach": 0.012,
+ "scale": 2
+}

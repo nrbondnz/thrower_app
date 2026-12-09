@@ -528,7 +528,11 @@ def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=
             rows.append({"set": sid, "index": t["index"], "knife": key["knife"], "light": key["light"],
                          "board": key["boardStyle"], "slant": slant, "truth": t["score"], "learned": score, "errPx": round(err, 1),
                          "ex": round(float(entry[0]), 1), "ey": round(float(entry[1]), 1),
-                         "tx": t["entry"][0], "ty": t["entry"][1]})
+                         "tx": t["entry"][0], "ty": t["entry"][1],
+                         # how far the cut's decision is from a ring line (board radii; 0.01 is about
+                         # 1 px at 1080p): backlog #25 flags throws nearer than a threshold
+                         "margin": round(abs(nearest_line(maps[sid], e[0], e[1])[0] - REACH
+                                             - nearest_line(maps[sid], e[0], e[1])[1]), 4)})
     n = len(items)
     print(f"{label}: {n} throws, exact {100 * ok / n:.1f}%, median entry error {np.median(errs):.1f} px, "
           f"90th {np.percentile(errs, 90):.1f} px", flush=True)
