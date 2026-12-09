@@ -100,6 +100,14 @@ Stories not yet started, in rough priority order. Each becomes a `story-checkpoi
   - **Story:** **Light check: is the light good enough to score throws?** (Nigel, 2026-12-05: "the lighting is causing problems for recognitions of throws … make it obvious when we are watching knife throwing that [it] is either good enough or not good enough")
   - **Notes:** **In progress: [[story-checkpoint-light-check]].** A live Light: Good / Too dark marker on every watching screen; Checking the light… after Lock target; normal sessions offer Throw anyway and keep scoring in poor light (red marker); Ranked pauses detection until the light is good. Mark filmed much of his footage at night (it gives the failing cases); he'll re-film in daylight.
   - **Depends on:** Mark's daylight and night clips to set the levels (Task 2)
+- **25**
+  - **Story:** **Flag line calls for a check** (Nigel, 2026-12-10: "yes, flag line calls for a check")
+  - **Notes:** When the cut lands within about a pixel of a ring line, the app shows **On the line: check it** instead of guessing, and the thrower or a referee confirms the score (the score correction popup, #14). From the learned scorer's results ([[15-play-simulation-findings]] → round 11): clear throws score about 98.5% right, but throws within 1 px of a line are close to a coin flip at 1080p. **Normal sessions only** (Play, two-target Play, Ranked), **not Quick draw**, whose focus is the speed of the throw. To assess later: how near counts as "on the line" (it may depend on 1080p or 4K), how often it shows, and whether Ranked needs it to post.
+  - **Depends on:** the learned scorer in the app (reset plan, ticket 15)
+- **26**
+  - **Story:** **High-resolution scoring: 4K on the iPhone, a warning on lower-resolution phones** (Nigel, 2026-12-09)
+  - **Notes:** The learned scorer's high-resolution rules are trained on 4K frames (round 12, `R9_SCALE=2`). They apply to the iPhone, and to 4K phones in general, if the camera can pass 4K frames to the app for analysis (to check on the device). Phones without it keep 1080p, and the app tells the user that without high resolution they risk lower-quality results.
+  - **Depends on:** round 12's 4K results; a device check of 4K frames on the iPhone
 
 ## Carry-overs from Live Test
 
