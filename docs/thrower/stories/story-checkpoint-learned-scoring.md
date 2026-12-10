@@ -10,7 +10,7 @@ Score each stuck knife with the learned scorer from the reset plan's ticket 15 (
 7 (Large): it crosses camera → vision → scoring → UI (4), adds a native ML runtime (1), touches platform config (1), and has more than 3 acceptance criteria (1). Full Story Agent protocol.
 
 ## Status
-**PLANNED, waiting for Nigel's approval.** No code yet. Approving it lifts the reset plan's freeze ([[map]]) for this story.
+**IN PROGRESS: Task 1 of 6.** Approved by Nigel 2026-12-10, which lifts the reset plan's freeze ([[map]]) for this story.
 
 ## Acceptance Criteria
 1. On the phone, the learned scorer gives the same cut as the Python prototype on the same before/after pair (within 0.5 px), in under about 1 s a throw.
@@ -23,6 +23,27 @@ Score each stuck knife with the learned scorer from the reset plan's ticket 15 (
 ---
 
 ## Task 1: Run the scorer on the phone (the gate)
+- **Status:** BUILT 2026-12-11, waiting for the device check (LS1, Mac build 18).
+- **What changed:**
+  - On the prototype branch: `export_tflite.py` and `check_tflite.py`. TensorFlow Lite with half-size weights matches PyTorch's cut within 0.007 px (r12c and r11b_f, 60 throws each).
+  - `make_app_check.py` writes the app's models and check throws.
+  - In the app:
+    - `lib/vision/learned_scorer.dart`: `LearnedScorer` and the `CutNetworks` interface; the Python steps in Dart.
+    - `lib/vision/tflite_cut_networks.dart`: GPU (Metal or GPU delegate V2), or the CPU with 4 threads.
+    - `lib/vision/learned_scorer_check.dart`.
+    - `lib/ui/learned_scorer_check_screen.dart`, and the Setup tile `setupLearnedCheck` (test tools and `learnedCheckProvider`).
+    - `tflite_flutter` 0.12.1, and `assets/learned/` (beta flavor, ~23 MB).
+- **Test Report (2026-12-11):**
+  - 36 new tests (`test/vision/learned_scorer_test.dart`, `learned_scorer_check_test.dart`, `test/ui/setup_learned_check_test.dart`): symmetries against numpy's, pooling, channels, Python's rounding, and the fixture's inputs and cut with the recorded network outputs.
+  - Full suite: 1395 passed, 22 skipped, 0 failed.
+  - Found: the app's JPEG decoder comes out about 0.4 of a level darker than PIL, so the check throws are lossless PNGs.
+- **Safety Report (2026-12-11):** OK to commit.
+  - No permissions, no network, and nothing leaves the phone. Store builds get no assets and no tile.
+  - Flagged for the Mac: `pod install` and Strip Style = Non-Global Symbols.
+  - Flagged for Android: R8 on the first release build (not checked: no Android SDK on the PC), and optionally `libOpenCL.so` for the GPU on Android 12 and later.
+  - The store builds carry the runtime (+4–8 MB).
+  - `package-lock.json` was left out of the commit (an unrelated npm change).
+- **Verify:** device check LS1 in [[Mac Handoff]] → Build 18.
 - **Setup:** `models/r12c` on the `prototype/scoring-check` branch.
 - **Work:**
   - Convert networks A and B to an on-device format. The recommendation is TensorFlow Lite (`tflite_flutter`): one model file for iPhone and Android, with GPU/Core ML delegates.
@@ -69,7 +90,10 @@ Score each stuck knife with the learned scorer from the reset plan's ticket 15 (
 
 ---
 
-## Questions for Nigel (before Task 1)
+## Questions for Nigel
+
+Answered 2026-12-10: the freeze is lifted; Android gets the learned scorer at 1080p with the warning; the flag distance is ~1.5 px. Question 3 (Ranked) is still open, and is needed by Task 5.
+
 1. **Lift the freeze** for this story?
 2. **Android:** TensorFlow Lite runs on both platforms. Should Android get the learned scorer at 1080p with the warning, or keep `faceOnEntry` for now?
 3. **Ranked:** can a flagged throw be posted once it has been confirmed? Or does Ranked need a second person to confirm it?
@@ -84,3 +108,4 @@ Score each stuck knife with the learned scorer from the reset plan's ticket 15 (
 
 ## Plan Changes Log
 - **2026-12-10:** plan written.
+- **2026-12-10:** approved (Nigel: "yes lift freeze, android 1080p with warning, 1.5 px").

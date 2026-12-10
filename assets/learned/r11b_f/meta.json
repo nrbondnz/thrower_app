@@ -1,0 +1,11 @@
+{
+ "model": "r11b_f",
+ "scale": 1,
+ "reach": 0.012,
+ "crop": 480,
+ "coarse": 4,
+ "win": 96,
+ "tta": 8,
+ "layout": "NHWC",
+ "channels": "before RGB, after RGB, after - before; 0-1"
+}

@@ -1,0 +1,11 @@
+{
+ "model": "r12c",
+ "scale": 2,
+ "reach": 0.012,
+ "crop": 960,
+ "coarse": 8,
+ "win": 192,
+ "tta": 8,
+ "layout": "NHWC",
+ "channels": "before RGB, after RGB, after - before; 0-1"
+}

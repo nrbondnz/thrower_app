@@ -1,8 +1,40 @@
 # Mac Handoff: Current State, App Store Setup and Committing
 
-Written 2026-10-09 for **Claude Code on Nigel's Mac**; **latest: build 17, Simulation mode and the calibration knife everywhere, section 000000000000 (2026-12-07; no new Swift, plugins or permissions; the beta scheme is needed for Simulation to reach the iPhone)**; build 16, the calibration knife, section 00000000000 (2026-12-06); build 15, posting from History, leaderboard tables (new Swift to compile), store hygiene and the beta and store flavors (new Xcode schemes), section 0000000000 (2026-10-23)**; build 14, the app design, section 000000000 (2026-10-23; carried by build 15 if 14 never went); builds 11–13 done and handed back to the PC, section 00000000 (2026-10-23); build 11, section 0000000 (2026-10-22); build 10, section 000000 (done 2026-10-21); build 9, section 0000. Nigel will ask you to read this file. Work through it with him. CLAUDE.md and `docs/working-with-nigel.md` load automatically and their rules apply here too, above all the commit rules (below).
+Written 2026-10-09 for **Claude Code on Nigel's Mac**; **latest: build 18, the learned scorer check, section 0000000000000 (2026-12-11; a new native plugin, TensorFlow Lite: `pod install` and one Xcode setting, Strip Style)**; build 17, Simulation mode and the calibration knife everywhere, section 000000000000 (2026-12-07; no new Swift, plugins or permissions; the beta scheme is needed for Simulation to reach the iPhone); build 16, the calibration knife, section 00000000000 (2026-12-06); build 15, posting from History, leaderboard tables (new Swift to compile), store hygiene and the beta and store flavors (new Xcode schemes), section 0000000000 (2026-10-23)**; build 14, the app design, section 000000000 (2026-10-23; carried by build 15 if 14 never went); builds 11–13 done and handed back to the PC, section 00000000 (2026-10-23); build 11, section 0000000 (2026-10-22); build 10, section 000000 (done 2026-10-21); build 9, section 0000. Nigel will ask you to read this file. Work through it with him. CLAUDE.md and `docs/working-with-nigel.md` load automatically and their rules apply here too, above all the commit rules (below).
 
 Related: [[Common Tasks]] → Ship a Build to TestFlight (the checklist this expands), [[Device Test Plan]], [[backlog]], [[Known Issues]].
+
+---
+
+## 0000000000000. Build 18 (2026-12-11): The Learned Scorer Check
+
+From the PC, pushed to `main`: Task 1 of [[story-checkpoint-learned-scoring]] (backlog #25 and #26). The learned scorer, trained on simulated throws on the desktop, scores 97.6% of held-out 4K throws right, and 100% of the rest once throws within ~1.5 px of a line are flagged ([[15-play-simulation-findings]], round 12). This build only checks that it **runs on the iPhone**: the same cut as the PC, and how fast. That check is the gate for the rest of the story. Nothing in Play or scoring changes yet.
+
+### What's in it
+- **Setup → Tools → Learned scorer check** (test builds with the beta flavor only). Two buttons, **Run on the CPU** and **Run on the GPU**. Each scores 4 bundled simulated throws with the 4K model (`r12c`), then 4 with the 1080p model (`r11b_f`). It shows for each model whether the phone's cut **matches the PC** (within 0.5 px) and how many ms each throw takes.
+- **New native plugin: `tflite_flutter` 0.12.1.** It brings the `TensorFlowLiteSwift` 2.12 pods (with Metal and CoreML) on iOS and LiteRT on Android. No new permissions, no `Info.plist` keys, and nothing leaves the phone (Review Agent, 2026-12-11).
+- **New assets:** `assets/learned/`, about **23 MB**, **beta flavor only**: two models (7.6 MB each) and the check throws (lossless PNGs). Store builds get none of it, but they do carry the TensorFlow Lite runtime (about +4–8 MB).
+
+### To build (Nigel, at the Mac)
+1. `git pull`; bump `version: 1.0.0+18` in `pubspec.yaml`.
+2. `cd ios && pod install && cd ..`. This is new for this build: the TensorFlow Lite pods. If it says the specs are out of date, run `pod repo update` first. `ios/Podfile.lock` will change; commit it.
+3. **One Xcode setting:** Runner target → Build Settings → **Strip Style** → **Non-Global Symbols**, for Release and for the beta and store configurations.
+   - Why: the plugin finds TensorFlow Lite's functions by name when the app runs. With the default (All Symbols), a release or TestFlight build can't find them, and the check fails with "Failed to lookup symbol 'TfLiteInterpreterOptionsCreate'". Debug builds work either way.
+   - This is an Xcode project change, so the Review Agent checks it before it's committed.
+4. `flutter build ios --config-only --release --flavor beta`, then `open ios/Runner.xcworkspace` → scheme **beta**, **Any iOS Device (arm64)** → **Product → Archive** → **Distribute App → App Store Connect → Upload**. The check needs the beta scheme: without a flavor there's no `assets/learned` and no tile.
+5. Check the archive: beta has `flutter_assets/assets/learned/` (~23 MB); a store archive has none.
+
+### What to test (device check LS1)
+1. Setup → Tools → **Learned scorer check** → **Run on the CPU**. Wait for two cards (r12c, then r11b_f). Each should say **matches the PC**, with a tick on every throw.
+2. **Run on the GPU.** It should also match. The first line of each card says whether the GPU really ran (`GPU`) or fell back (`CPU, 4 threads`).
+3. Note the "about N ms a throw" for each model and each button, and send Nigel's PC a screenshot.
+   - Under about 1000 ms a throw for r12c is the target.
+   - If it's slower, Task 1's fallback is to average 2 symmetries rather than 8 (measured first on the PC).
+
+### Known risks
+- "Failed to lookup symbol": the Strip Style setting (step 3) is missing.
+- "object is unsendable" when it runs: report it. The check runs on its own isolate, and the code was arranged to avoid this.
+- **Android release builds aren't checked yet:** the PC has no Android SDK. The plugin's GPU classes can trip R8 (Review Agent, A1). If `flutter build apk --release --flavor beta` fails on "Missing class org.tensorflow.lite.gpu…", the fix is a `proguard-rules.pro` (`-keep class org.tensorflow.lite.** { *; }`, `-dontwarn org.tensorflow.lite.gpu.**`), with a Review Agent pass.
 
 ---
 

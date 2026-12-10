@@ -813,6 +813,17 @@ final liveRecordingsProvider = FutureProvider<bool>((ref) async {
   }
 });
 
+/// Whether this build has the learned scorer's check throws
+/// (`assets/learned/`, the beta flavor; learned scoring story, Task 1).
+final learnedCheckProvider = FutureProvider<bool>((ref) async {
+  try {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    return manifest.listAssets().any((a) => a.startsWith('assets/learned/'));
+  } catch (_) {
+    return false;
+  }
+});
+
 /// The sessions kept on the phone, newest first, for Home's last session
 /// and History (app-design story). Read again when a session is kept, and
 /// when Home or History is shown ([AppShell]).

@@ -9,6 +9,7 @@ import 'account_screen.dart';
 import 'app_shell.dart';
 import 'calibration_screen.dart';
 import 'debug_target_screen.dart';
+import 'learned_scorer_check_screen.dart';
 import 'instructions.dart';
 import 'live_test_screen.dart';
 import 'support_links.dart';
@@ -78,6 +79,13 @@ class SetupScreen extends ConsumerWidget {
                   const Divider(height: 1),
                   tile('setupTestTarget', Icons.adjust, 'Scoring test target', 'Tap a target to see its score',
                       const DebugTargetScreen()),
+                  // Where the learned scorer is bundled (the beta flavor).
+                  if (ref.watch(learnedCheckProvider).value ?? false) ...[
+                    const Divider(height: 1),
+                    tile('setupLearnedCheck', Icons.memory, 'Learned scorer check',
+                        'The learned scorer on this phone: same cut as the PC? How fast?',
+                        const LearnedScorerCheckScreen()),
+                  ],
                 ],
               ],
             ),
