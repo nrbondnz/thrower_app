@@ -825,9 +825,9 @@ The Instructions put the phone about **2 m away and about 45° to the side**, ou
 
 **The flag doesn't rescue it:** at 3.5 m with ~1.5 px flagging, about 12% are flagged and only 93% of the rest are right (100% as trained). The misses are confident and far off (90th percentile 7–11 px against about 3 as trained): the scorer is lost, not unsure.
 
-**Reading:** two separate losses. (1) **Board size:** the scorer isn't scale-invariant; the app can fix this by scaling the crop from the locked target's radius (`FIT_RADIUS` in the prototype, which costs 0.7 points on normal views). (2) **Angle:** from 35° on, even at the trained size, about 7 points are lost. The fix is to train on the safe setup, not to move the phone toward the throwing line.
+**Reading:** two separate losses. (1) **Board size:** the scorer isn't scale-invariant; the app can fix this by scaling the crop from the locked target's radius (`FIT_RADIUS` in the prototype, which costs 0.7 points on normal views). (2) **Angle:** from 35° on, even at the trained size, about 7 points are lost.
 
-**Next (round 13, started 2026-12-11 02:35):** six wide 4K training batches, 23–28 (`R9_WIDE=1`: 2–3.5 m, 30–50°, the left and right sides in turn, 720 px crops), then r12c trained on them with the 15 earlier batches. Tested on the three fixed-camera batches and b3+b4.
+**Decision (Nigel, 2026-12-11):** the phone goes where the scorer was trained, beside the thrower at the throwing line, not 2 m and 45°; the Instructions changed. A wide-angle training round (`R9_WIDE=1`: 2–3.5 m, 30–50°) was started and stopped before its first batch finished; the option stays in `photoreal9.py` if a wider setup is ever wanted.
 
 ## Evidence
 

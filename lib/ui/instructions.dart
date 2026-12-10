@@ -45,12 +45,25 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
         'Never throw anything at the paper target. A grey or silver pen pushed into Blu Tack stands in for a knife.',
         'Print the A4 target at 100% (actual size). The black bar at the bottom should measure 100 mm.',
         'Tape it flat to a wall or door at about chest height, where no lamp or window shines on it.',
-        'Put the phone somewhere stable, preferably on a tripod, about 50 cm from the paper and about 45° to one side, '
-            'at the height of the target. That is how the app sees a real board from 2 m.',
+        // Learned scoring story, camera-angle test (Nigel, 2026-12-11): A4 rings are 180 mm across against
+        // 500 mm, so about 1 m here is a real board from the throwing line.
+        'Put the phone somewhere stable, preferably on a tripod, about 1 m from the paper and a little to one side '
+            '(no more than about 25°), at the height of the target. That is how the app sees a real board from the '
+            'throwing line.',
       ] else ...[
         'The board should be about 75–85 cm across, with 5 painted rings in two alternating colours.',
-        'Put the phone somewhere stable, preferably on a tripod, about 2 m from the board, about 45° to one side '
-            'and at board height. It must be well out of the line of throw.',
+        // Learned scoring story, camera-angle test (Nigel, 2026-12-11): the scorer is trained on views
+        // from 3-4 m within 25 degrees; at 2 m and 45 degrees it fell from 97% to 69%.
+        'Put the phone somewhere stable, preferably on a tripod, beside the thrower: level with or just behind the '
+            'throwing line (about the same distance from the board as the thrower), about 1–1.5 m to one side, at '
+            'about chest height. '
+            'That is the view the app learned to score from.',
+        'Put it on the side away from the throwing arm, out of reach of a backswing. If players throw with '
+            'different arms, pick the side that is clear for both, or move it only when no one is throwing and '
+            'calibrate again. It must be well out of the line of throw: never in front of the throwing line.',
+        'For axes, or where lanes are side by side, keep it at least 1.5 m from the thrower and inside your own '
+            'lane, never in the next lane, or as your venue says.',
+        'Keep the tripod legs clear of where throwers step and follow through.',
       ],
       'The phone must not move during calibration or play: even a small knock shifts the picture and throws off '
           'the scores. If it does move, calibrate again.',
@@ -291,7 +304,9 @@ List<InstructionSection> instructionSections(GameSession rules, TargetModel targ
             'it never means it is safe to approach.',
         'With two players, "Player 2\'s turn", "Wait for Player 2" and "Collect your knives" only follow the scores. '
             'They never mean the lane is clear: look before you go forward.',
-        'Keep the phone and tripod out of the line of throw.',
+        'Keep the phone and tripod out of the line of throw and out of reach of a backswing: with one board, '
+            'beside the thrower and never in front of the throwing line; with two boards, behind the throwers and '
+            'never between the lanes.',
         'Changing a score means going to the phone: only when no one is throwing, and with two targets only when '
             'both have finished. Leave the phone where it is; never move it closer to reach it.',
       ],

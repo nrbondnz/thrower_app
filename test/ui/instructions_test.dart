@@ -145,9 +145,14 @@ void main() {
   });
 
   group('real board (the default)', () {
-    test('sets up at 2 m on a board, out of the line of throw', () {
-      expect(text, contains('about 2 m from the board'));
+    test('sets up beside the thrower, level with the throwing line, out of the line of throw', () {
+      expect(text, contains('beside the thrower: level with or just behind the'));
+      expect(text, contains('never in the next lane'));
+      expect(text, contains('with two boards, behind the throwers and never between the lanes'));
+      expect(text, contains('away from the throwing arm, out of reach of a backswing'));
+      expect(text, contains('never in front of the throwing line'));
       expect(text, contains('well out of the line of throw'));
+      expect(text, isNot(contains('45°')), reason: 'the scorer is trained on views within 25° (camera-angle test)');
     });
 
     test('says nothing about paper or Blu Tack', () {
@@ -290,8 +295,8 @@ void main() {
       expect(paper, contains('should measure 100 mm'));
     });
 
-    test('phone 50 cm away, still preferably on a tripod', () {
-      expect(paper, contains('about 50 cm from the paper'));
+    test('phone about 1 m away, still preferably on a tripod', () {
+      expect(paper, contains('about 1 m from the paper'));
       expect(paper, contains('preferably on a tripod'));
     });
 
@@ -310,11 +315,11 @@ void main() {
 
   testWidgets('opens on Real board; Paper target switches the text', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: InstructionsScreen())));
-    expect(find.textContaining('about 2 m from the board'), findsOneWidget);
+    expect(find.textContaining('level with or just behind the'), findsOneWidget);
     await tester.tap(find.text('Paper target'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Never throw anything at the paper target'), findsOneWidget);
-    expect(find.textContaining('about 2 m from the board'), findsNothing);
+    expect(find.textContaining('level with or just behind the'), findsNothing);
   });
 
   testWidgets('the last section can be scrolled to', (tester) async {

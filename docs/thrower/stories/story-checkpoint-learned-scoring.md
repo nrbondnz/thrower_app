@@ -85,7 +85,7 @@ Score each stuck knife with the learned scorer from the reset plan's ticket 15 (
 ## Task 6: The low-resolution warning, docs, device checks, Mac build
 - **Work:**
   - Setup → Camera shows the warning on phones without 4K.
-  - Update the Instructions, including the camera position, depending on the camera-angle test below.
+  - Update the Instructions (the camera position already changed 2026-12-11, after the camera-angle test below).
   - Docs Agent and Traceability Agent; device checks LS0–LSn; Mac build 18.
 - **Verify:** Nigel's device checks on the iPhone.
 
@@ -109,7 +109,7 @@ Answered 2026-12-10: the freeze is lifted; Android gets the learned scorer at 10
   - 3.5 m, 45°: 90.1%.
   - 3.5 m, 35°: 91.2%.
   - The ~1.5 px flag doesn't rescue the wide views (the rest only 93% right).
-- **Decision:** the 45° advice stays, because it keeps the phone out of the line of throw. Instead, the scorer trains on the safe setup (round 13: 2–3.5 m, 30–50°), and the app scales the board crop from the locked target's radius (Task 2).
+- **Decision (Nigel, 2026-12-11):** the advice changes to what the scorer is trained on: "always be at the same distance as the thrower, by their side". The Instructions now say beside the thrower, level with the throwing line, 1–1.5 m to the side away from the throwing arm, out of reach of a backswing, never in front of the line (paper target: about 1 m, within ~25°). Round 13's wide-angle training was stopped before its first batch finished. Task 2 still scales the board crop from the locked target's radius, for throwing distances outside 3–4 m.
 - Task 1's device check (LS1) is unaffected: it tests whether the networks run on the phone, and the model files can be swapped later.
 
 ---
@@ -117,4 +117,4 @@ Answered 2026-12-10: the freeze is lifted; Android gets the learned scorer at 10
 ## Plan Changes Log
 - **2026-12-10:** plan written.
 - **2026-12-10:** approved (Nigel: "yes lift freeze, android 1080p with warning, 1.5 px").
-- **2026-12-11:** camera-angle test done. Task 2 adds scaling the board crop to the training size, from the locked target's radius. The model in the app will be replaced by round 13's (trained on wide views) when it's ready.
+- **2026-12-11:** camera-angle test done. Task 2 adds scaling the board crop to the training size, from the locked target's radius. Nigel: the phone goes beside the thrower, as trained, so no wide-angle training; the Instructions changed the same day.

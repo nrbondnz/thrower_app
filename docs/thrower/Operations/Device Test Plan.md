@@ -18,7 +18,7 @@ The page is private until Nigel shares it. **Share it with the tester as a Contr
 
 ## Setup
 
-A4 printout at 100% (`reference/printable/target-A4.pdf`), taped flat at chest height. Phone **about 50 cm away at ~45°**, **on a tripod** (or otherwise held completely still; re-calibrate if it moves): that's how the app sees an 80 cm board from 2 m. **A grey pen pushed into Blu Tack** (sticking out ~10 cm) stands in for a knife. Nothing is thrown at the printout.
+A4 printout at 100% (`reference/printable/target-A4.pdf`), taped flat at chest height. Phone **about 1 m away, a little to one side (no more than ~25°)**, **on a tripod** (or otherwise held completely still; re-calibrate if it moves): that's how the app sees a board from beside the thrower at the throwing line. Changed 2026-12-11 from 50 cm at ~45° (camera-angle test, [[story-checkpoint-learned-scoring]]). **A grey pen pushed into Blu Tack** (sticking out ~10 cm) stands in for a knife. Nothing is thrown at the printout.
 
 ## Steps and What They Verify
 
@@ -47,7 +47,7 @@ A4 printout at 100% (`reference/printable/target-A4.pdf`), taped flat at chest h
   - **Checks:** game session, tracker, play screen, game over, reset
   - **Requirements:** T-R4, T-R5, T-R6; story instructions R1, R2
 - **R: Real board (later)**
-  - **Steps:** R1 calibrate at 2 m / 45°; R2 two rounds, by eye vs app
+  - **Steps:** R1 calibrate with the phone beside the thrower, level with the throwing line, 1–1.5 m to the side; R2 two rounds, by eye vs app
   - **Checks:** the real thing
   - **Requirements:** all
 
@@ -93,7 +93,7 @@ Safety: the phone stays behind the throwers, out of both lines of throw and not 
 
 For [[story-checkpoint-players-and-targets]] (Play for 1 or 2 players, on 1 target taking turns or on 2 targets at once): for Nigel's brother, from a TestFlight build **1.0.0 (8) or later** (Mac Handoff section 000). Record them in a message, as for Quick draw.
 
-**Setup:** M1–M2 need nothing (recordings). M3–M4: one A4 printout, the phone as in Setup above (50 cm, 45°, on a tripod). M5–M8: two printouts side by side, the phone behind, as for Quick draw. Pens in Blu Tack stand in for knives; walking up to paper is fine, **with real knives nobody goes forward while anyone is throwing**.
+**Setup:** M1–M2 need nothing (recordings). M3–M4: one A4 printout, the phone as in Setup above (about 1 m, within ~25°, on a tripod). M5–M8: two printouts side by side, the phone behind, as for Quick draw. Pens in Blu Tack stand in for knives; walking up to paper is fine, **with real knives nobody goes forward while anyone is throwing**.
 
 - **M0**
   - **Do:** Home → **Play**

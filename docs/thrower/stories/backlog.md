@@ -115,7 +115,7 @@ Stories not yet started, in rough priority order. Each becomes a `story-checkpoi
 - ~~**The original phone video**~~: done 2026-10-12 (boards ~245 px; 12 of 19 knives scored as Nigel did). ~~**Re-check the answer key's scores against the original**~~: done 2026-10-13. Nigel re-scored every stuck knife from the original; after reviewing the app's misses (three were his), the app matches **16 of 19** (Target 1: 9 of 10; Target 2: 7 of 9). Details in [[reference/live-camera/README|Live Camera]] → Answer Key.
   - **Entry point:** all three misses score too high. `faceOnEntry` picks the knife pixels nearest the bull, which can be the blade's shadow. Nigel's rule: "find the solid shape of the knife; score where the blade goes into the wood; a shadow comes from the knife, on the side away from the light". Planned as [[story-checkpoint-entry-point]].
 - **App size:** the Live test recordings are now 51.8 MB (Nigel's choice, 2026-10-12), plus 34.3 MB for the Quick draw clip and its sound (q20, Nigel's choice, 2026-10-14): about 86 MB.
-- **Side-mounted phones on real boards:** the Live test recordings are filmed face on (`faceOnEntry`); the app's intended 45° mount still has only renders and the A4 printout behind it.
+- **Side-mounted phones on real boards:** the Live test recordings are filmed face on (`faceOnEntry`); the app's intended 45° mount still has only renders and the A4 printout behind it. Since 2026-12-11 the advice is beside the thrower at the throwing line (within ~25°), close to the recordings' view.
 
 ## Carry-overs from Throw Detection
 

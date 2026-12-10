@@ -10,7 +10,7 @@ Part of [[Requirements Index]] → Across the app. **Status:** ✅ Built (kept u
 ## What's Wanted
 - **Players are told how to set up and play**, in the app, in plain words: where the phone goes, calibrating, playing each game type, scoring, changing a score, History and Quick draw.
 - **Knives and axes are dangerous, and the app sits next to the lane.** Everything it says or shows must keep people safe:
-  - the phone (and tripod) out of the line of throw, never between two lanes;
+  - the phone (and tripod) out of the line of throw, never between two lanes: with one board, beside the thrower, level with the throwing line (never in front of it), 1–1.5 m to the side away from the throwing arm, out of reach of a backswing (Nigel, 2026-12-11: the view the learned scorer is trained on; before, 2 m from the board at 45°, where it scored 69% against 97%; [[story-checkpoint-learned-scoring]]);
   - go near the board, or the phone, only when no one is throwing;
   - the app **can't tell whether the lane is clear**, and nothing it shows means it is ("Someone is at the board", "Player 2's turn", "Collect your knives", Quick draw's go, chime and result);
   - Quick draw: separate lanes, each thrower at their own line, a starter behind the throwers, experienced throwers only, under the venue's rules;
