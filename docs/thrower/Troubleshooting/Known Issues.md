@@ -272,3 +272,8 @@ From the Review Agent's Safety Report on the start signal ([[story-checkpoint-li
 - **Why it matters:** sideloading and `adb install` are slower, and phones with little free space may refuse it. It matters for **Google Play** if a beta ever goes there: Play limits the compressed download of an app bundle's base module (200 MB at the time of writing; larger apps need Play Asset Delivery or on-demand asset packs). Check the current limit in Play Console before the first upload. Android beta testers get the APK directly, and iPhone beta goes through TestFlight (a much higher limit).
 - **The store build is unaffected:** it has no `assets/simulation`, no `assets/live` and no test tools (FL0, SM11).
 - **If it grows or Play rejects it:** move the scenes to an asset pack or a download on first use; or render fewer suns. Not needed today.
+
+## `flutter analyze`: "'package:flutter/material.dart' is deprecated" (Flutter 3.50, 2026-12-11)
+- **Symptom:** on Flutter 3.50.2, `flutter analyze` reports about 67 `info` lines: *"'package:flutter/material.dart' is deprecated … Use package:material_ui/material_ui.dart instead"*. One per file that imports Material.
+- **Cause:** Flutter 3.50 moves Material out into the `material_ui` package; the old import still works.
+- **Status:** infos only (no warnings or errors), so analyze counts as clean. The move to `material_ui` is a planned pass across every file, not something to do piecemeal in a story. Until then, check for anything else with `flutter analyze | grep -v "material.dart' is deprecated"`.

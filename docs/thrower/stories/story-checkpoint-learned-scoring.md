@@ -10,7 +10,7 @@ Score each stuck knife with the learned scorer from the reset plan's ticket 15 (
 7 (Large): it crosses camera → vision → scoring → UI (4), adds a native ML runtime (1), touches platform config (1), and has more than 3 acceptance criteria (1). Full Story Agent protocol.
 
 ## Status
-**IN PROGRESS: Task 1 of 6.** Approved by Nigel 2026-12-10, which lifts the reset plan's freeze ([[map]]) for this story.
+**IN PROGRESS: Tasks 1 and 3 of 6 built** (Task 1 waiting for LS1; Task 2 waits for the iPhone too, so Task 3, pure Dart, went first). Approved by Nigel 2026-12-10, which lifts the reset plan's freeze ([[map]]) for this story.
 
 ## Acceptance Criteria
 1. On the phone, the learned scorer gives the same cut as the Python prototype on the same before/after pair (within 0.5 px), in under about 1 s a throw.
@@ -63,7 +63,17 @@ Score each stuck knife with the learned scorer from the reset plan's ticket 15 (
 - **Verify:** on the iPhone, a debug line shows "Scoring at 3840 × 2160", and throws are still detected at the same speed.
 
 ## Task 3: Perspective rings in Dart
-- **Work:**
+- **Status:** BUILT 2026-12-11, ahead of Task 2 (which needs the iPhone first: 4K while streaming). Device check LS3 ([[Mac Handoff]] → Build 18).
+- **What changed:**
+  - `lib/vision/perspective_rings.dart`: `PerspectiveRings` (`radius`, `toTarget`, `scoreCut` with reach, `nearestLine` → `NearestLine` with `margin` and `scores`, `ringOutline`), and `PerspectiveRings.fromCalibration` (the locked target's outer ring, the bull ring's centre, the image centre, 70° across the long side).
+  - The board's plane in closed form (the cone's eigenvectors), not `ringmap.py`'s Nelder–Mead search: the same normals to 1e-15. See [[Design Decisions]] → Perspective Rings for the Learned Scorer.
+  - `lib/ui/play_screen.dart`: test builds draw the perspective rings in magenta over the locked green rings (`PlayOverlayPainter.perspective`).
+  - On `prototype/scoring-check`: `make_ringmap_fixture.py` writes `test/fixtures/learned/ringmap_expected.json`.
+- **Test Report (2026-12-11):**
+  - `test/vision/perspective_rings_test.dart`, 78 tests: 16 photo-real scenes (1080p, 4K, held out, 2 m / 45°, 3.5 m / 45°), 150 cuts. Radii within 1e-6 board radii of `ringmap.py`; `score_cut` (reach 0 and 0.012) and `nearest_line` exact; face-on geometry, reach, outlines, and from a locked target.
+  - `test/ui/play_screen_test.dart`: the overlay paints with and without the perspective rings.
+  - Full suite: 1475 passed, 22 skipped, 0 failed.
+- **Work (as planned):**
   - Port `ringmap.py` (`RingMap`, `score_cut` with reach, `nearest_line`) to `lib/scoring/`.
   - Build it from the locked target: the outer ellipse, the bull, and the camera's field of view.
   - Tests compare against the Python results on fixture keys.
@@ -117,4 +127,5 @@ Answered 2026-12-10: the freeze is lifted; Android gets the learned scorer at 10
 ## Plan Changes Log
 - **2026-12-10:** plan written.
 - **2026-12-10:** approved (Nigel: "yes lift freeze, android 1080p with warning, 1.5 px").
+- **2026-12-11:** Task 3 built before Task 2 (Task 2 needs the iPhone first). `PerspectiveRings` lives in `lib/vision/` (it works in pixels; `lib/scoring/` never sees pixels), and finds the plane in closed form.
 - **2026-12-11:** camera-angle test done. Task 2 adds scaling the board crop to the training size, from the locked target's radius. Nigel: the phone goes beside the thrower, as trained, so no wide-angle training; the Instructions changed the same day.

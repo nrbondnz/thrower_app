@@ -1,3 +1,5 @@
+import 'dart:ui' show PictureRecorder;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,8 @@ import 'package:thrower_app/scoring/game_session.dart';
 import 'package:thrower_app/scoring/match.dart';
 import 'package:thrower_app/scoring/target_model.dart';
 import 'package:thrower_app/ui/play_screen.dart';
+import 'package:thrower_app/ui/round_marks.dart';
+import 'package:thrower_app/vision/perspective_rings.dart';
 import 'package:thrower_app/ui/score_corrections.dart';
 
 import 'system_bars_test.dart' show LockedCalibration, expectAboveNavBar, pumpWithNavBar;
@@ -384,5 +388,30 @@ void main() {
   testWidgets('two throwers on one target: Round done in sight', (tester) async {
     await pumpShared(tester, 3, collect: false);
     expectAboveNavBar(tester, find.byKey(const Key('roundDone')));
+  });
+
+  group('perspective rings overlay (test builds)', () {
+    // Paints into a recording canvas: the camera never starts in a test, so
+    // the overlay itself is never built on the screen.
+    void paint(PlayOverlayPainter painter) {
+      final recorder = PictureRecorder();
+      painter.paint(Canvas(recorder), const Size(360, 640));
+      recorder.endRecording().dispose();
+    }
+
+    test("the overlay paints with the locked target's perspective rings", () {
+      final cal = LockedCalibration().build()!.calibration;
+      expect(
+        () => paint(PlayOverlayPainter(cal,
+            scale: 0.5, marks: RoundMarks(), match: Match(PlayMode.solo), perspective: PerspectiveRings.fromCalibration(cal))),
+        returnsNormally,
+      );
+    });
+
+    test('the overlay paints without them (normal builds)', () {
+      final cal = LockedCalibration().build()!.calibration;
+      expect(() => paint(PlayOverlayPainter(cal, scale: 0.5, marks: RoundMarks(), match: Match(PlayMode.solo))),
+          returnsNormally);
+    });
   });
 }

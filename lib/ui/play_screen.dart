@@ -15,6 +15,7 @@ import '../scoring/game_type.dart';
 import '../scoring/match.dart';
 import '../vision/ellipse.dart';
 import '../vision/motion_detector.dart';
+import '../vision/perspective_rings.dart';
 import '../vision/target_calibration.dart';
 import '../vision/throw_classifier.dart';
 import 'calibration_screen.dart';
@@ -45,6 +46,23 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
   StreamSubscription<double>? _moves;
   TargetCamera? _camera;
   TargetCalibration? _calibration;
+
+  /// The perspective rings for the locked target (test builds' overlay),
+  /// made once per calibration.
+  (TargetCalibration, PerspectiveRings?)? _perspective;
+
+  PerspectiveRings? _perspectiveFor(TargetCalibration calibration) {
+    final cached = _perspective;
+    if (cached != null && identical(cached.$1, calibration)) return cached.$2;
+    PerspectiveRings? rings;
+    try {
+      rings = PerspectiveRings.fromCalibration(calibration);
+    } on ArgumentError {
+      rings = null; // An outline no camera could see: draw only the locked rings.
+    }
+    _perspective = (calibration, rings);
+    return rings;
+  }
 
   /// This round's marks on the board.
   final _marks = RoundMarks();
@@ -244,6 +262,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> implements CorrectionHo
                       scale: constraints.maxWidth / calibration.calibration.imageWidth,
                       marks: _marks,
                       match: match,
+                      perspective: ref.watch(testToolsProvider) ? _perspectiveFor(calibration.calibration) : null,
                     ),
                   ),
                 ),
@@ -657,13 +676,18 @@ String matchFooter(Match match, {String? message}) => [
 
 /// The locked rings (green), a yellow circle with its score at each knife's
 /// entry, and the marks beside the board; scores from [match].
+///
+/// In test builds, [perspective]'s rings are drawn too (magenta): the rings
+/// the learned scorer will score against (story-checkpoint-learned-scoring,
+/// Task 3), to compare with the locked ones.
 class PlayOverlayPainter extends CustomPainter {
-  PlayOverlayPainter(this.calibration, {required this.scale, required this.marks, required this.match});
+  PlayOverlayPainter(this.calibration, {required this.scale, required this.marks, required this.match, this.perspective});
 
   final TargetCalibration calibration;
   final double scale;
   final RoundMarks marks;
   final Match match;
+  final PerspectiveRings? perspective;
 
   /// Mark radius in screen pixels.
   static const radius = 11.0;
@@ -681,6 +705,18 @@ class PlayOverlayPainter extends CustomPainter {
         i == 0 ? path.moveTo(p.x * scale, p.y * scale) : path.lineTo(p.x * scale, p.y * scale);
       }
       canvas.drawPath(path, ring);
+    }
+    final rings = perspective;
+    if (rings != null) {
+      final magenta = Paint()
+        ..color = Colors.pinkAccent.withValues(alpha: 0.8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1;
+      for (final r in PerspectiveRings.lines) {
+        final points = rings.ringOutline(r);
+        canvas.drawPath(
+            Path()..addPolygon([for (final p in points) Offset(p.x * scale, p.y * scale)], true), magenta);
+      }
     }
     paintRoundMarks(canvas, marks, calibration, match: match, scale: scale);
   }

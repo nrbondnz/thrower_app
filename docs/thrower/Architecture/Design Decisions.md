@@ -1578,3 +1578,34 @@ Each broke boards that work today, or didn't help:
 - Guarded by `test/vision/marks_boards_test.dart` and `test/ui/calibration_screen_test.dart`. Device checks: [[Device Test Plan]] → Board Finding Checks.
 
 **Confirmed:** 2026-10-21 (Nigel approved the plan; Mark's scoring: red 5, wood 4, inner black 3, wood 2, outer black 1).
+
+---
+
+## Perspective Rings for the Learned Scorer (2026-12-11)
+
+Task 3 of [[story-checkpoint-learned-scoring]]; requirement [[Round Play]] (score each stuck knife). The learned scorer gives a **cut** (where the blade meets the board, two image points). It is scored against perspective-correct rings, ported from the prototype's `ringmap.py` ([[15-play-simulation-findings]], round 10): mapping through the outer ellipse alone scores a perfect cut right on only 96.8% of photo-real throws, because under perspective the inner rings' centres shift towards the camera.
+
+### Decision: `PerspectiveRings` in `lib/vision/`, not `lib/scoring/`
+- It turns image pixels into board radii, as `TargetMapping` does; the scoring layer never sees pixels. It scores through `TargetModel.katta()` (the higher-ring rule; the blade's reach as `bladeHalfWidth`).
+- The plan said `lib/scoring/`; changed while building, to keep that boundary.
+
+### Decision: the board's plane in closed form
+- The outer ellipse and the camera centre make a cone. Two planes cut it in a circle. Their normals come from the cone's eigenvectors (λ1 ≥ λ2 > 0 > λ3: ±√((λ1−λ2)/(λ1−λ3)) e1 + √((λ2−λ3)/(λ1−λ3)) e3).
+- `ringmap.py` finds the same planes by a Nelder–Mead search from eight starts. On batch 3's answer keys the closed form gives the same normals to 1e-15, deterministically and with no search.
+- The plane whose circle's centre projects nearest the **bull** is kept: the bull ring's (0.2) centre for a locked target, or the outer ring's when there are no inner rings.
+- The circle's centre and radius are then fitted to 90 back-projected points, as the prototype does.
+
+### Decision: a 70° field of view, across the image's longer side
+- The learned scorer was evaluated with `ringmap_for_key(key, 70)` whatever the simulated camera's field of view (55–72°), so the app uses 70° (`PerspectiveRings.defaultHfovDeg`).
+- The optical centre is the image's centre.
+- Flutter's camera plugin doesn't report the field of view. A phone's real one can replace this later if calibration error shows it matters (Task 4, measured in Simulation mode).
+
+### Decision: line calls measured from the reach-adjusted radius
+- `nearestLine` gives the cut's nearest approach to the centre, the ring line nearest it **after the blade's reach**, and the margin to that line in board radii (Task 5's flag).
+- The prototype picked the line nearest the radius *before* reach. The two differ only for cuts about 0.1 board radii from any line, far beyond the ~1.5 px flag.
+
+### Tests
+- `test/vision/perspective_rings_test.dart`: 16 photo-real scenes (1080p, 4K, held out, and the camera-angle test's 2 m / 45° and 3.5 m / 45°), 150 cuts. Radii match `ringmap.py` within 1e-6 board radii, and `score_cut` (with and without reach 0.012) and `nearest_line` match exactly. The expected values are in `test/fixtures/learned/ringmap_expected.json`, made by `tool/learned_entry/make_ringmap_fixture.py` on `prototype/scoring-check`.
+- Test builds draw the perspective rings on Play in magenta over the locked green ones (device check LS3).
+
+**Confirmed:** 2026-12-11 (built within the approved story).

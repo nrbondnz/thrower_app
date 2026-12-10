@@ -31,6 +31,13 @@ From the PC, pushed to `main`: Task 1 of [[story-checkpoint-learned-scoring]] (b
    - Under about 1000 ms a throw for r12c is the target.
    - If it's slower, Task 1's fallback is to average 2 symmetries rather than 8 (measured first on the PC).
 
+### What to test (device check LS3: perspective rings, Task 3)
+Added 2026-12-11 (pushed after build 18's first handoff; `git pull` picks it up).
+1. In the beta build, Play → lock the target (on a board, or on a Simulation round scene).
+2. Magenta rings are drawn over the locked green rings: the perspective rings the learned scorer will score against.
+3. They should sit on or very close to the green ones. Square on, they match; from the side, the inner magenta rings sit a little towards the camera. Send a screenshot.
+4. If the magenta rings are clearly off the paint (a ring or more), report it: calibration error is the new risk this task measures.
+
 ### Known risks
 - "Failed to lookup symbol": the Strip Style setting (step 3) is missing.
 - "object is unsendable" when it runs: report it. The check runs on its own isolate, and the code was arranged to avoid this.
