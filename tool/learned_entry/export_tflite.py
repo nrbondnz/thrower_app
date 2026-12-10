@@ -55,8 +55,9 @@ def main(model, out):
     tmp = os.path.join(out, "tmp")
     for name, net, size in (("A", netA, coarse), ("B", netB, le.WIN)):
         export(net, (TTA, 9, size, size), os.path.join(out, f"{name}.onnx"), os.path.join(tmp, name))
-        src = [f for f in os.listdir(os.path.join(tmp, name)) if f.endswith("_float32.tflite")][0]
-        shutil.copy(os.path.join(tmp, name, src), os.path.join(out, f"{name}.tflite"))
+        for kind, suffix in (("_float32.tflite", ""), ("_float16.tflite", "16")):  # 16: half-size weights
+            src = [f for f in os.listdir(os.path.join(tmp, name)) if f.endswith(kind)][0]
+            shutil.copy(os.path.join(tmp, name, src), os.path.join(out, f"{name}{suffix}.tflite"))
     shutil.rmtree(tmp, ignore_errors=True)
     json.dump({"model": os.path.basename(model.rstrip("/")), "scale": scale, "reach": meta.get("reach", 0.0),
                "crop": crop, "coarse": le.COARSE, "win": le.WIN, "tta": TTA, "layout": "NHWC",

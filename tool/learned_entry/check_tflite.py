@@ -7,6 +7,7 @@ For N throws of the batch: the cut's two ends from PyTorch (learned_entry.predic
 inputs and both answers to <tflite dir>/check.npz, for the app's own test.
 """
 import json
+import os
 import sys
 
 import numpy as np
@@ -64,7 +65,8 @@ def main(model, lite_dir, batch, n=40):
     meta = json.load(open(f"{model}/meta.json"))
     le.set_scale(meta.get("scale", 1))
     netA, netB, _ = le.load_model(model)
-    A, B = Lite(f"{lite_dir}/A.tflite"), Lite(f"{lite_dir}/B.tflite")
+    suffix = os.environ.get("LITE_SUFFIX", "")  # "16": the half-size weights
+    A, B = Lite(f"{lite_dir}/A{suffix}.tflite"), Lite(f"{lite_dir}/B{suffix}.tflite")
     worst, done, saved = 0.0, 0, False
     with torch.no_grad():
         for sid, before, key, throws in le.load(batch):
@@ -76,7 +78,7 @@ def main(model, lite_dir, batch, n=40):
                     e_l = e_l[::-1]
                 d = float(np.abs(e_l - e_t).max())
                 worst = max(worst, d)
-                if not saved:
+                if not saved and not suffix:
                     np.savez_compressed(f"{lite_dir}/check.npz", a_in=xs.transpose(0, 2, 3, 1).astype(np.float32),
                                         b_in=ws.transpose(0, 2, 3, 1).astype(np.float32), a_out=A(xs), b_out=B(ws),
                                         window=np.array(off), cut_torch=e_t, cut_lite=e_l)
