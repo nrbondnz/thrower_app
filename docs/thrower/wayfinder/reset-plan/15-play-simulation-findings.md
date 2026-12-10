@@ -812,6 +812,23 @@ Nigel (2026-12-09): no real footage yet, so try 4K; "we can say only iphone can 
 
 **Next:** the biggest remaining unknown is real footage (the twin, ticket 05). Further simulated training gives little more.
 
+### Prototype results, the camera-angle test (2026-12-11)
+
+The Instructions put the phone about **2 m away and about 45° to the side**, out of the line of throw. r12c was trained only from 3–4 m within 25°, which puts the phone near the throwing line. Batch 3's throws were rendered at 4K from three fixed cameras (`R9_CAM`), the left and right sides in turn, and scored with r12c.
+
+**Results (exact score, 546 throws each):**
+- 3–4 m, 0–25° (batch 3, as trained): **97.4%**
+- 2 m, 45°: **68.7%**. The board is 306–371 px in radius at 4K, against training's 153–246 (median 195). Shrinking the picture so the board is 195 px (`FIT_RADIUS=195`) recovers **89.0%**.
+- 3.5 m, 45°: **90.1%** (fitted 90.5%). The board is 175–211 px, in training's range.
+- 3.5 m, 35°: **91.2%** (fitted 90.1%).
+- Within 0–25°, angle made no difference (97.4–97.9% at every angle).
+
+**The flag doesn't rescue it:** at 3.5 m with ~1.5 px flagging, about 12% are flagged and only 93% of the rest are right (100% as trained). The misses are confident and far off (90th percentile 7–11 px against about 3 as trained): the scorer is lost, not unsure.
+
+**Reading:** two separate losses. (1) **Board size:** the scorer isn't scale-invariant; the app can fix this by scaling the crop from the locked target's radius (`FIT_RADIUS` in the prototype, which costs 0.7 points on normal views). (2) **Angle:** from 35° on, even at the trained size, about 7 points are lost. The fix is to train on the safe setup, not to move the phone toward the throwing line.
+
+**Next (round 13, started 2026-12-11 02:35):** six wide 4K training batches, 23–28 (`R9_WIDE=1`: 2–3.5 m, 30–50°, the left and right sides in turn, 720 px crops), then r12c trained on them with the 15 earlier batches. Tested on the three fixed-camera batches and b3+b4.
+
 ## Evidence
 
 - Test: `test/game/simulated_play_test.dart` (all cases `skip:` with reasons; commit `bb7f0b8`).

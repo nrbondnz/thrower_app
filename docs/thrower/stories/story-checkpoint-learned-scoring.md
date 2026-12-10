@@ -58,6 +58,7 @@ Score each stuck knife with the learned scorer from the reset plan's ticket 15 (
   - Motion detection keeps today's small frames.
   - When a knife settles, take one high-resolution frame of the board for the scorer, from a 4K stream or a still. Which one depends on what the iPhone allows while streaming; check this on the device first.
   - Keep a 4K "before" frame per round.
+  - Scale the board crop so the board's outer radius is the training size (195 px at 4K, from the locked target), as the prototype's `FIT_RADIUS` does, and scale the cut back. A phone 2 m away sees the board much larger than training did (camera-angle test).
   - Fall back to 1080p, with the scorer's 1080p model (`models/r11b_f`), on phones that can't do it.
 - **Verify:** on the iPhone, a debug line shows "Scoring at 3840 × 2160", and throws are still detected at the same speed.
 
@@ -102,10 +103,18 @@ Answered 2026-12-10: the freeze is lifted; Android gets the learned scorer at 10
 ## Camera-Angle Test (2026-12-10, before this plan)
 - The Instructions say to put the phone about **2 m away and about 45° to the side**. The scorer was trained and tested only from 3–4 m and within 25°, so the recommended setup is outside anything it has seen.
 - Within 0–25°, angle makes no difference (r12c: 97.4–97.9% at every angle).
-- Batch 3's throws are being rendered at 2 m/45°, 3.5 m/45° and 3.5 m/35° to measure the effect. Results to follow in [[15-play-simulation-findings]]. They decide whether the advice changes or the scorer trains on wider angles before Task 1.
+- **Results (2026-12-11, r12c, batch 3's throws at 4K; [[15-play-simulation-findings]]):**
+  - 3–4 m, 0–25°: 97.4%.
+  - 2 m, 45°: 68.7%; 89.0% with the board scaled to training's size.
+  - 3.5 m, 45°: 90.1%.
+  - 3.5 m, 35°: 91.2%.
+  - The ~1.5 px flag doesn't rescue the wide views (the rest only 93% right).
+- **Decision:** the 45° advice stays, because it keeps the phone out of the line of throw. Instead, the scorer trains on the safe setup (round 13: 2–3.5 m, 30–50°), and the app scales the board crop from the locked target's radius (Task 2).
+- Task 1's device check (LS1) is unaffected: it tests whether the networks run on the phone, and the model files can be swapped later.
 
 ---
 
 ## Plan Changes Log
 - **2026-12-10:** plan written.
 - **2026-12-10:** approved (Nigel: "yes lift freeze, android 1080p with warning, 1.5 px").
+- **2026-12-11:** camera-angle test done. Task 2 adds scaling the board crop to the training size, from the locked target's radius. The model in the app will be replaced by round 13's (trained on wide views) when it's ready.
