@@ -803,7 +803,14 @@ Nigel (2026-12-09): no real footage yet, so try 4K; "we can say only iphone can 
 
 **Reading:** the way to near 100% is the flag, not resolution. Flagging about 1 throw in 10 leaves the app's own scores 99.5% right. 4K helps a little at a given flag rate. Simulated throws only; real boards unknown.
 
-**Next:** more 4K training batches (10–12, 15, 16, 19, 20 rendering), then retrain and rerun the comparison.
+**More 4K training (r12c, 2026-12-10):** seven more 4K batches (10–12, 15, 16, 19, 20), so the 4K model learns from as many throws as the 1080p one (7254 against 7566). r12b focused on all 15:
+- On the same held-out throws: batches 3 and 4 **97.6%** (r12b 97.0%, 1080p 97.2%); the line-call batch 22 **95.6%** (94.9%, 94.1%).
+- With the flag within ~1 px: 6.8% flagged, the rest **99.9%** right (1 wrong of 1018; 1080p 99.1%). Within ~1.5 px: 9.9% flagged, **100%** (0 of 984). On batch 22, where every throw is near a line: ~1 px flags 9.3%, the rest 99.0%; ~1.5 px flags 15.8%, 99.6%.
+- Validation alone moved little (96.9% → 97.0%), and averaging two 4K models adds nothing (97.1%). Before training, r12b already got only 3.6% of the training throws wrong: 4K is near the picture's limit too.
+
+**Reading:** with enough training 4K is now a little ahead of 1080p (about 0.4 points unflagged, 1.5 on line calls), and **4K plus a ~1–1.5 px flag is the closest to 100%: about 1 throw in 10 flagged, the rest 99.9–100% right.** That supports backlog #26 (4K on the iPhone) together with #25 (the flag). Simulated throws only; real boards unknown.
+
+**Next:** the biggest remaining unknown is real footage (the twin, ticket 05). Further simulated training gives little more.
 
 ## Evidence
 
