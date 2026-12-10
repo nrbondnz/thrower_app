@@ -40,8 +40,12 @@ W, H = 1920 * SCALE, 1080 * SCALE
 # yaw (degrees), to the left and right in turn, outside training's 3-4 m and 25 degrees. The app's
 # Instructions say about 2 m and 45 degrees. R9_BOX: the render crop's side at 1080p (default 480;
 # the board is about 590 px across from 2 m).
+# R9_WIDE=1 (round 13, after the camera-angle test): each batch draws cameras where the app's
+# Instructions put the phone, out of the line of throw: 2-3.5 m, 30-50 degrees to the side, left
+# and right in turn. r12c (trained on 3-4 m within 25 degrees) fell to ~90% there.
+WIDE = os.environ.get("R9_WIDE") == "1"
 FIXED_CAM = tuple(float(x) for x in os.environ["R9_CAM"].split(":")) if os.environ.get("R9_CAM") else None
-_SUFFIX = ("" if BATCH == 1 else f"_b{BATCH}") + ("" if SCALE == 1 else "_4k") + (f"_cam{FIXED_CAM[0]:g}y{FIXED_CAM[1]:g}" if FIXED_CAM else "")
+_SUFFIX = ("" if BATCH == 1 else f"_b{BATCH}") + ("" if SCALE == 1 else "_4k") + ("_wide" if WIDE else "") + (f"_cam{FIXED_CAM[0]:g}y{FIXED_CAM[1]:g}" if FIXED_CAM else "")
 RAW = f"{SIM}/out/r9/photoreal_raw{_SUFFIX}"
 OUTSET = f"{SIM}/out/photoreal9{_SUFFIX}"
 BOARDS = f"{SIM}/out/r9/boards"
@@ -123,6 +127,9 @@ def scenes():
             if VARY:
                 g = np.random.default_rng(5000 + BATCH * 16 + bi * len(SUNS) + si)
                 cam = (round(float(g.uniform(3.0, 4.0)), 2), round(float(g.uniform(-25, 25)), 1))
+                if WIDE:
+                    side = 1 if (bi * len(SUNS) + si) % 2 == 0 else -1
+                    cam = (round(float(g.uniform(2.0, 3.5)), 2), round(side * float(g.uniform(30, 50)), 1))
             if FIXED_CAM:
                 cam = (FIXED_CAM[0], FIXED_CAM[1] * (1 if (bi * len(SUNS) + si) % 2 == 0 else -1))
             if ONLY_SUNS and sun not in ONLY_SUNS:
