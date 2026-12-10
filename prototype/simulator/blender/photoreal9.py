@@ -36,7 +36,12 @@ BATCH = int(os.environ.get("R9_BATCH", "1"))
 # 1080p (Nigel, 2026-12-09: the high-resolution rules for the iPhone and other 4K phones).
 SCALE = int(os.environ.get("R9_SCALE", "1"))
 W, H = 1920 * SCALE, 1080 * SCALE
-_SUFFIX = ("" if BATCH == 1 else f"_b{BATCH}") + ("" if SCALE == 1 else "_4k")
+# R9_CAM=3.5:45 (round 12, the camera-angle test): every scene's camera at this distance (m) and
+# yaw (degrees), to the left and right in turn, outside training's 3-4 m and 25 degrees. The app's
+# Instructions say about 2 m and 45 degrees. R9_BOX: the render crop's side at 1080p (default 480;
+# the board is about 590 px across from 2 m).
+FIXED_CAM = tuple(float(x) for x in os.environ["R9_CAM"].split(":")) if os.environ.get("R9_CAM") else None
+_SUFFIX = ("" if BATCH == 1 else f"_b{BATCH}") + ("" if SCALE == 1 else "_4k") + (f"_cam{FIXED_CAM[0]:g}y{FIXED_CAM[1]:g}" if FIXED_CAM else "")
 RAW = f"{SIM}/out/r9/photoreal_raw{_SUFFIX}"
 OUTSET = f"{SIM}/out/photoreal9{_SUFFIX}"
 BOARDS = f"{SIM}/out/r9/boards"
@@ -101,7 +106,7 @@ def sun_az(sun, idx):
 # from the rendered cut, so a throw may land in either ring.
 NEARLINE = os.environ.get("R9_NEARLINE") == "1"
 PER_SET = 13
-BOX = 480 * SCALE
+BOX = int(os.environ.get("R9_BOX", "480")) * SCALE
 EDGES = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
 
 
@@ -118,6 +123,8 @@ def scenes():
             if VARY:
                 g = np.random.default_rng(5000 + BATCH * 16 + bi * len(SUNS) + si)
                 cam = (round(float(g.uniform(3.0, 4.0)), 2), round(float(g.uniform(-25, 25)), 1))
+            if FIXED_CAM:
+                cam = (FIXED_CAM[0], FIXED_CAM[1] * (1 if (bi * len(SUNS) + si) % 2 == 0 else -1))
             if ONLY_SUNS and sun not in ONLY_SUNS:
                 continue
             out.append((board, sun, cam, bi * len(SUNS) + si))
