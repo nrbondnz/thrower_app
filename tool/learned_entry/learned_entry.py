@@ -497,6 +497,33 @@ FOV = None  # eval --true-fov: the camera's own field of view (phones report the
 _PRED = {}
 
 
+# FIT_RADIUS=195 (camera-angle test, 2026-12-11): scale each crop so the board's outer radius is this
+# many px (4K training's median; 1080p: about 97) before scoring, and the cut back after. From 2 m the
+# board is 306-370 px, outside training's 153-246, and r12c scored 68.7%. The app knows the board's
+# size from calibration, so it can do the same.
+FIT_RADIUS = float(os.environ.get("FIT_RADIUS", "0"))
+
+
+def _resized(full, size):
+    return np.asarray(Image.fromarray(np.asarray(full[:]).astype(np.uint8)).resize((size, size), Image.BILINEAR,
+                                                                               reducing_gap=None))
+
+
+def fitted_predict(netA, netB, models, before, after, key):
+    size = before[0].shape[0]
+    f = FIT_RADIUS / max(key["board"]["outerRadii"])
+    step = COARSE * 8  # A pools its picture 3 times: a multiple of 8 after COARSE
+    new = max(int(round(size * f / step)) * step, WIN)
+    def fr(full):
+        x = _resized(full, new)
+        small = x.reshape(new // COARSE, COARSE, new // COARSE, COARSE, 3).mean((1, 3), dtype=np.float32)
+        return x, small
+    b2, a2 = fr(before[0]), fr(after[0])
+    e, c = predict_many(models, b2, a2) if models else predict(netA, netB, b2, a2)
+    k = size / new
+    return np.array(e) * k, np.array(c) * k
+
+
 def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=0.0, models=None):
     maps = {}
     ok = 0
@@ -507,7 +534,10 @@ def report(netA, netB, items, label, rows=None, cut_scale=1.0, netC=None, delta=
         if sid not in maps:
             maps[sid] = ringmap_for_key(key, FOV or 70) if FOV != "key" else ringmap_for_key(key)
         if id(a) not in _PRED:  # several --reach values score the same predictions
-            _PRED[id(a)] = predict_many(models, before, a) if models else predict(netA, netB, before, a)
+            if FIT_RADIUS:
+                _PRED[id(a)] = fitted_predict(netA, netB, models, before, a, key)
+            else:
+                _PRED[id(a)] = predict_many(models, before, a) if models else predict(netA, netB, before, a)
         e, c = _PRED[id(a)]
         # cutScale lengthens the cut about its middle. r10c's cut runs about 6% short; x1.2 gained
         # 0.9 points on validation (b5) but nothing on b2-b4 (1316 vs 1317 right), so it stays 1.0.
